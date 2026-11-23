@@ -165,7 +165,8 @@
     "Aucune requête GET cloud après une action. Seule la mise à jour locale (selon le mode de rafraîchissement choisi) est appliquée. Utile pour économiser le quota, mais sans vérification cloud.": "Nessuna richiesta GET cloud dopo un'azione. Viene applicato solo l'aggiornamento locale (secondo la modalità di refresh scelta). Utile per risparmiare quota, ma senza verifica cloud.",
     "timer - GET dédié après délai": "timer - GET dedicato dopo ritardo",
     "disabled - Pas de GET cloud": "disabled - Nessun GET cloud",
-    "Délai en secondes avant le rafraîchissement complet depuis le cloud après une action. Utilisé en mode 1 et 3. Valeur par défaut : 60 secondes.": "Ritardo in secondi prima del refresh completo dal cloud dopo un'azione. Usato nelle modalità 1 e 3. Predefinito: 60 secondi."
+    "Délai en secondes avant le rafraîchissement complet depuis le cloud après une action. Utilisé en mode 1 et 3. Valeur par défaut : 60 secondes.": "Ritardo in secondi prima del refresh completo dal cloud dopo un'azione. Usato nelle modalità 1 e 3. Predefinito: 60 secondi.",
+    "Erreur lors du chargement de la configuration : ": "Errore durante il caricamento della configurazione: "
   },
   "plugins/daikinRCCloud/desktop/php/daikinRCCloud.php": {
     "401 - Accès non autorisé": "401 - Accesso non autorizzato",
@@ -219,7 +220,14 @@
     "Unité": "Unità",
     "Supprimer la commande": "Elimina comando",
     "Aucun rapport de debug disponible.": "Nessun rapporto di debug disponibile.",
-    "L'URL du post Community est très longue ; l'ouverture peut échouer selon le navigateur.": "L'URL del post Community è molto lunga; l'apertura può fallire a seconda del browser."
+    "L'URL du post Community est très longue ; l'ouverture peut échouer selon le navigateur.": "L'URL del post Community è molto lunga; l'apertura può fallire a seconda del browser.",
+    "chemin actif": "percorso attivo",
+    "Daikin Onecta": "Daikin Onecta",
+    "Cloud": "Cloud",
+    "Daikin Online Control": "Daikin Online Control",
+    "Local": "Locale",
+    "Daikin Onecta + Daikin Online Control (local prioritaire)": "Daikin Onecta + Daikin Online Control (locale prioritario)",
+    "Les deux": "Entrambi"
   },
   "plugins/daikinRCCloud/core/ajax/daikinRCCloud.ajax.php": {
     "401 - Accès non autorisé": "401 - Accesso non autorizzato",
@@ -234,7 +242,7 @@
     "Format de message MQTT invalide ou préfixe incorrect": "Formato messaggio MQTT non valido o prefisso errato",
     "Événement invalide pour la clé : ": "Evento non valido per la chiave: ",
     "Impossible de créer ou récupérer l'équipement pour : ": "Impossibile creare o recuperare il dispositivo per: ",
-    "Erreur lors de l'évaluation de la valeur pour ": "Errore durante la valutazione del valore per ",
+    "Erreur lors de la mise à jour de la valeur pour ": "Errore durante l'aggiornamento del valore per ",
     "Erreur : ": "Errore: ",
     "Commande info liée introuvable (ID: ": "Comando info collegato non trovato (ID: ",
     "Type 'other' non reconnu pour l'action : ": "Tipo 'other' non riconosciuto per l'azione: ",
@@ -242,16 +250,15 @@
     "Options invalides pour select : ": "Opzioni non valide per select: ",
     "Sous-type non géré : ": "Sottotipo non gestito: ",
     "Impossible de déterminer la valeur de l'action": "Impossibile determinare il valore dell'azione",
-    "Le daemon daikintomqtt >= 2.0.0 est requis. Réinstallez les dépendances du plugin.": "Il daemon daikintomqtt >= 2.0.0 è richiesto. Reinstallare le dipendenze del plugin."
+    "Le daemon daikintomqtt >= 2.0.0 est requis. Réinstallez les dépendances du plugin.": "Il daemon daikintomqtt >= 2.0.0 è richiesto. Reinstallare le dipendenze del plugin.",
+    "Impossible de protéger le dossier data (écriture .htaccess)": "Impossibile proteggere la cartella data (scrittura .htaccess)",
+    "Impossible d'écrire le fichier de configuration du daemon": "Impossibile scrivere il file di configurazione del daemon"
   },
   "plugins/daikinRCCloud/plugin_info/install.php": {
     "Une mise à jour des dépendances sera nécessaire": "Sarà necessario un aggiornamento delle dipendenze",
     "Erreur lors de la suppression du dossier daemon : ": "Errore durante l'eliminazione della cartella daemon: ",
     "Erreur lors de la récupération de la version du plugin : ": "Errore durante il recupero della versione del plugin: ",
     "Migration daemon V1 → V2 : branche mise à jour vers release-beta": "Migrazione daemon V1 → V2: branch aggiornato a release-beta"
-  },
-  "plugins/daikinRCCloud/plugin_info/configuration.php": {
-    "Erreur lors du chargement de la configuration : ": "Errore durante il caricamento della configurazione: "
   },
   "info.json": {
     "Plugin pour gérer les appareils Daikin via le cloud ONECTA": "Plugin per gestire i dispositivi Daikin tramite il cloud ONECTA"

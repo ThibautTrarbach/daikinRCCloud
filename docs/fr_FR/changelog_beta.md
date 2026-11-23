@@ -15,6 +15,17 @@ Toutes les modifications notables de ce plugin seront documentées sur cette pag
 - Pastille équipement **Cloud** / **Local** / **Les deux** (`_device.accessMode`)
 - Réglage **Intervalle polling LAN** (`daikin_local_pollIntervalSeconds`, défaut 60 s) — refresh local indépendant du quota cloud
 
+### Sécurité — Plugin
+- Les valeurs reçues du daemon (MQTT) ne sont plus interprétées comme des expressions Jeedom : elles sont enregistrées telles quelles (corrige une exécution de code possible via une valeur forgée)
+- Accès HTTP au dossier `data/` interdit (`.htaccess`) et `settings.yml` créé en `0600` : il contient le mot de passe Onecta, le client secret et les identifiants MQTT
+- Les identifiants MQTT ne sont plus écrits dans les logs en mode debug
+- Échappement des données affichées dans la pastille d'accès et le widget HVAC (dashboard, mobile, panel)
+- Panel mobile : seuls les équipements autorisés en lecture pour l'utilisateur sont affichés
+
+### Corrigé — Plugin
+- Niveau de log **Erreur** transmis au daemon sous une valeur invalide (`danger`) : il est désormais envoyé comme `error`
+- Traductions de la page de configuration du plugin ignorées (section en double dans les fichiers de langue)
+
 ## [1.0.0] - 2026-10-24
 
 > **Release candidate** vers la branche stable — le plugin **1.0.0** est prêt.

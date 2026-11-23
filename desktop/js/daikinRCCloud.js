@@ -182,14 +182,25 @@ function updateAccessModeBadge() {
   if (!badge) return
   const mode = (readEqConfig('accessMode') || 'cloud').toLowerCase()
   const path = readEqConfig('controlPath') || ''
-  const titleExtra = path ? (' — chemin actif : ' + path) : ''
-  let html = '<span class="label label-info" title="Daikin Onecta' + titleExtra + '">Cloud</span>'
+  const titleExtra = path ? (' — {{chemin actif}} : ' + path) : ''
+  // controlPath vient du daemon (MQTT) : construire via le DOM, jamais via innerHTML
+  let cls = 'label-info'
+  let title = '{{Daikin Onecta}}'
+  let text = '{{Cloud}}'
   if (mode === 'local') {
-    html = '<span class="label label-success" title="Daikin Online Control' + titleExtra + '">Local</span>'
+    cls = 'label-success'
+    title = '{{Daikin Online Control}}'
+    text = '{{Local}}'
   } else if (mode === 'hybrid') {
-    html = '<span class="label label-warning" title="Daikin Onecta + Daikin Online Control (local prioritaire)' + titleExtra + '">Les deux</span>'
+    cls = 'label-warning'
+    title = '{{Daikin Onecta + Daikin Online Control (local prioritaire)}}'
+    text = '{{Les deux}}'
   }
-  badge.innerHTML = html
+  const span = document.createElement('span')
+  span.className = 'label ' + cls
+  span.title = title + titleExtra
+  span.textContent = text
+  badge.replaceChildren(span)
 }
 
 function isLanCompatibleGatewayModel(raw) {

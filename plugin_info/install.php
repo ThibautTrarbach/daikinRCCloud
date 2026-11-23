@@ -82,6 +82,9 @@ function daikinRCCloud_configurePlugin($isUpdate = false) {
     
     // Sauvegarde de la configuration des dépendances
     daikinRCCloud::saveDependencyConfig();
+
+    // Protection HTTP du dossier data/ (secrets et tokens du daemon)
+    daikinRCCloud::secureDataDirectory();
 }
 
 // Fonction commune pour la suppression du dossier daemon

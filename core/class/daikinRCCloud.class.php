@@ -81,7 +81,7 @@ class daikinRCCloud extends eqLogic
             $mode = 'cloud';
         }
         $path = trim((string) $controlPath);
-        $titleExtra = ($path !== '') ? (' — {{chemin actif}} : ' . $path) : '';
+        $titleExtra = ($path !== '') ? (' — {{chemin actif}} : ' . htmlspecialchars($path, ENT_QUOTES, 'UTF-8')) : '';
         if ($mode === 'local') {
             return '<span class="label label-success" title="{{Daikin Online Control}}' . $titleExtra . '">{{Local}}</span>';
         }
@@ -157,8 +157,9 @@ class daikinRCCloud extends eqLogic
         $daikin_path = realpath(dirname(__FILE__) . '/../../resources/daikintomqtt');
         $data_path = dirname(__FILE__) . '/../../data/deamon';
         if (!is_dir($data_path)) {
-            mkdir($data_path, 0755, true);
+            mkdir($data_path, 0750, true);
         }
+        self::secureDataDirectory();
         $data_path = realpath(dirname(__FILE__) . '/../../data/deamon');
         self::assertMinDaemonVersion('2.0.0');
         self::configureSettings($data_path);
@@ -251,6 +252,71 @@ class daikinRCCloud extends eqLogic
         return !empty(system::ps('daikintomqtt/main.js'));
     }
 
+    /**
+     * Interdit l'accès HTTP au dossier data/ (settings.yml avec secrets en clair,
+     * tokensets OAuth du daemon). Le dossier est sous la racine web de Jeedom.
+     * Sans effet sous Nginx (pas de .htaccess).
+     */
+    public static function secureDataDirectory()
+    {
+        $dataDir = dirname(__FILE__) . '/../../data';
+        if (!is_dir($dataDir)) {
+            mkdir($dataDir, 0750, true);
+        }
+        $htaccess = $dataDir . '/.htaccess';
+        $content = "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n"
+            . "<IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n</IfModule>\n";
+        if (!file_exists($htaccess) || file_get_contents($htaccess) !== $content) {
+            if (@file_put_contents($htaccess, $content) === false) {
+                log::add('daikinRCCloud', 'error', '[' . __FUNCTION__ . '] ' . '{{Impossible de protéger le dossier data (écriture .htaccess)}}');
+            }
+        }
+    }
+
+    /**
+     * Copie des infos mqtt2 sans les identifiants, pour les logs.
+     * @param array $mqttInfos
+     * @return array
+     */
+    private static function maskMqttInfosForLog($mqttInfos)
+    {
+        if (!is_array($mqttInfos)) {
+            return $mqttInfos;
+        }
+        foreach (array('password', 'user') as $key) {
+            if (isset($mqttInfos[$key]) && $mqttInfos[$key] !== '') {
+                $mqttInfos[$key] = '***';
+            }
+        }
+        return $mqttInfos;
+    }
+
+    /**
+     * Niveau de log Jeedom (100 debug, 200 info, 300 warning, 400 error, 1000 aucun)
+     * vers un niveau winston accepté par le daemon (error|warn|info|debug|verbose).
+     * @return string
+     */
+    private static function getDaemonLogLevel()
+    {
+        $lvlConfig = config::byKey('log::level::daikinRCCloud', 'core', array());
+        if (!is_array($lvlConfig)) {
+            return 'info';
+        }
+        if (isset($lvlConfig['100']) && $lvlConfig['100'] == '1') {
+            return 'debug';
+        }
+        if (isset($lvlConfig['200']) && $lvlConfig['200'] == '1') {
+            return 'info';
+        }
+        if (isset($lvlConfig['300']) && $lvlConfig['300'] == '1') {
+            return 'warn';
+        }
+        if ((isset($lvlConfig['400']) && $lvlConfig['400'] == '1') || (isset($lvlConfig['1000']) && $lvlConfig['1000'] == '1')) {
+            return 'error';
+        }
+        return 'info';
+    }
+
     public static function configureSettings($_path)
     {
         self::assertMinDaemonVersion('2.0.0');
@@ -273,20 +339,7 @@ class daikinRCCloud extends eqLogic
             unlink($file);
         }
 
-        $lvlConfig = config::byKey('log::level::daikinRCCloud', 'core', '{"100":"0","200":"0","300":"0","400":"0","1000":"0","default":"1"}');
-        if ($lvlConfig['100'] == "1") {
-            $logLevel = "debug";
-        } elseif ($lvlConfig['200'] == "1") {
-            $logLevel = "info";
-        } elseif ($lvlConfig['300'] == "1") {
-            $logLevel = "warn";
-        } elseif ($lvlConfig['400'] == "1") {
-            $logLevel = "danger";
-        } elseif ($lvlConfig['1000'] == "1") {
-            $logLevel = "error";
-        } else {
-            $logLevel = "info";
-        }
+        $logLevel = self::getDaemonLogLevel();
 
         $settings['system'] = array();
         $settings['daikin'] = array();
@@ -296,7 +349,7 @@ class daikinRCCloud extends eqLogic
         $settings['integration']['homeassistant'] = array();
 
         $mqttInfos = mqtt2::getFormatedInfos();
-        log::add('daikinRCCloud', 'debug', '[' . __FUNCTION__ . '] ' . 'Informations reçues de mqtt2 : ' . json_encode($mqttInfos));
+        log::add('daikinRCCloud', 'debug', '[' . __FUNCTION__ . '] ' . 'Informations reçues de mqtt2 : ' . json_encode(self::maskMqttInfosForLog($mqttInfos)));
 
         $authMode = config::byKey('daikin_authMode', 'daikinRCCloud', 'developer_portal');
         $settings['daikin']['authMode'] = $authMode;
@@ -395,7 +448,17 @@ class daikinRCCloud extends eqLogic
         $settings['integration']['jeedom'] = true;
         $settings['integration']['homeassistant']['enabled'] = false;
 
-        @yaml_emit_file($file, $settings, YAML_UTF8_ENCODING, YAML_CRLN_BREAK);
+        // Le fichier contient des secrets en clair (mot de passe Onecta, client secret, MQTT) :
+        // umask 0077 pour qu'il soit créé directement en 0600 (pas de fenêtre en 0644).
+        $previousUmask = umask(0077);
+        try {
+            if (@yaml_emit_file($file, $settings, YAML_UTF8_ENCODING, YAML_CRLN_BREAK) === false) {
+                log::add('daikinRCCloud', 'error', '[' . __FUNCTION__ . '] ' . '{{Impossible d\'écrire le fichier de configuration du daemon}}');
+            }
+        } finally {
+            umask($previousUmask);
+        }
+        @chmod($file, 0600);
     }
 
     public static function preConfig_daikin_password($value)
@@ -484,19 +547,47 @@ class daikinRCCloud extends eqLogic
                 $eqLogic->save();
             }
 
-            $cmds = $eqLogic->getCmd('info');
-            foreach ($cmds as $cmd) {
-                $logicalID = $cmd->getLogicalId();
-                if (!isset($event[$logicalID])) {
-                    continue;
-                }
-                try {
-                    $value = is_bool($event[$logicalID]) ? ($event[$logicalID] ? 1 : 0) : jeedom::evaluateExpression($event[$logicalID]);
-                    log::add('daikinRCCloud_mqtt', 'debug', '[' . __FUNCTION__ . '] ' . "Data Debug => logicalID : " . $logicalID . " | Value : " . json_encode($value));
-                    $cmd->event($value);
-                } catch (Exception $e) {
-                    log::add('daikinRCCloud_mqtt', 'error', '[' . __FUNCTION__ . '] ' . "{{Erreur lors de l'évaluation de la valeur pour }} " . $logicalID . " : " . $e->getMessage());
-                }
+            self::applyInfoValues($eqLogic, $event);
+        }
+    }
+
+    /**
+     * Normalise une valeur reçue du daemon avant cmd::event().
+     * Ne jamais passer ces valeurs à jeedom::evaluateExpression() : elles proviennent
+     * du réseau (broker MQTT, cloud, module LAN) et setTags() appellerait n'importe
+     * quelle fonction PHP présente dans la chaîne (ex. "system(id)").
+     * @param mixed $raw
+     * @return mixed
+     */
+    private static function normalizeIncomingValue($raw)
+    {
+        if (is_bool($raw)) {
+            return $raw ? 1 : 0;
+        }
+        if ($raw === null || is_scalar($raw)) {
+            return $raw;
+        }
+        return json_encode($raw);
+    }
+
+    /**
+     * Applique les valeurs d'un événement MQTT aux commandes info (matchées par logicalId).
+     * @param eqLogic $eqLogic
+     * @param array $event
+     */
+    private static function applyInfoValues($eqLogic, $event)
+    {
+        foreach ($eqLogic->getCmd('info') as $cmd) {
+            $logicalID = $cmd->getLogicalId();
+            if (!array_key_exists($logicalID, $event) || $event[$logicalID] === null) {
+                continue;
+            }
+            try {
+                $value = self::normalizeIncomingValue($event[$logicalID]);
+                log::add('daikinRCCloud_mqtt', 'debug', '[' . __FUNCTION__ . '] ' . "logicalID : " . $logicalID . " | Value : " . json_encode($value));
+                $cmd->event($value);
+            } catch (Throwable $e) {
+                log::add('daikinRCCloud_mqtt', 'error', '[' . __FUNCTION__ . '] ' . "{{Erreur lors de la mise à jour de la valeur pour }} " . $logicalID . " : " . $e->getMessage());
             }
         }
     }
@@ -527,20 +618,7 @@ class daikinRCCloud extends eqLogic
     {
         $eqLogic = self::createEqlogic(self::INSTANCE_ID, $event);
 
-        $cmds = $eqLogic->getCmd('info');
-        foreach ($cmds as $cmd) {
-            $logicalID = $cmd->getLogicalId();
-            if (!isset($event[$logicalID])) {
-                continue;
-            }
-            try {
-                $value = is_bool($event[$logicalID]) ? ($event[$logicalID] ? 1 : 0) : jeedom::evaluateExpression($event[$logicalID]);
-                log::add('daikinRCCloud_mqtt', 'debug', '[' . __FUNCTION__ . '] ' . "System bridge => logicalID : " . $logicalID . " | Value : " . json_encode($value));
-                $cmd->event($value);
-            } catch (Exception $e) {
-                log::add('daikinRCCloud_mqtt', 'error', '[' . __FUNCTION__ . '] ' . "{{Erreur lors de l'évaluation de la valeur pour }} " . $logicalID . " : " . $e->getMessage());
-            }
-        }
+        self::applyInfoValues($eqLogic, $event);
 
         self::notifyAuthorizationIfNeeded($eqLogic, $event);
     }

@@ -34,6 +34,10 @@ try {
 			if (!$eq->getIsEnable() || !$eq->getIsVisible()) {
 				continue;
 			}
+			// Profils restreints : ne renvoyer que les équipements autorisés en lecture
+			if (!$eq->hasRight('r')) {
+				continue;
+			}
 			if ($eq->getConfiguration('usePluginWidget', '0') != '1') {
 				continue;
 			}

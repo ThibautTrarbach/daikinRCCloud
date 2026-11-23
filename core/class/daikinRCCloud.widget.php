@@ -127,20 +127,46 @@ trait daikinRCCloudWidget
 		);
 
 		$data = $this->buildZoneWidgetData($active);
-		$data['#zones-json#'] = json_encode($zones);
+		$data['#zones-json#'] = self::widgetJson($zones);
 		$data['#zones-count#'] = (string) count($zones);
-		$data['#active-zone-key#'] = $active['key'];
-		$data['#active-zone-kind#'] = $active['kind'];
-		$data['#active-zone-label#'] = $active['label'];
+		$data['#active-zone-key#'] = self::widgetJsString($active['key']);
+		$data['#active-zone-kind#'] = self::widgetJsString($active['kind']);
+		$data['#active-zone-label#'] = htmlspecialchars((string) $active['label'], ENT_QUOTES, 'UTF-8');
 		$data['#DRClastUpdate#'] = date('Y-m-d H:i:s');
 
 		$allZonesPayload = array();
 		foreach ($zones as $zone) {
 			$allZonesPayload[$zone['key']] = $this->buildZoneWidgetPayload($zone);
 		}
-		$data['#zones-data-json#'] = json_encode($allZonesPayload);
+		$data['#zones-data-json#'] = self::widgetJson($allZonesPayload);
 
 		return $data;
+	}
+
+	/**
+	 * JSON sûr à injecter dans un <script> du template (pas de </script>, <!--, ni quotes brutes).
+	 *
+	 * @param mixed $value
+	 * @return string
+	 */
+	protected static function widgetJson($value)
+	{
+		$json = json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+		return ($json === false) ? 'null' : $json;
+	}
+
+	/**
+	 * Valeur à placer entre apostrophes dans le JS du template ('#mode-v#').
+	 * Les caractères < > & ' " sont encodés en \uXXXX : sans danger aussi si le
+	 * placeholder est réutilisé dans du HTML (ex. #stemp-v# dans panelM).
+	 *
+	 * @param mixed $value
+	 * @return string
+	 */
+	protected static function widgetJsString($value)
+	{
+		$json = json_encode((string) $value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+		return ($json === false) ? '' : substr($json, 1, -1);
 	}
 
 	/**
@@ -166,18 +192,18 @@ trait daikinRCCloudWidget
 			'#pow-v#' => $payload['pow'],
 			'#pow-off-id#' => $payload['powOffId'],
 			'#pow-on-id#' => $payload['powOnId'],
-			'#mode-v#' => $payload['mode'],
+			'#mode-v#' => self::widgetJsString($payload['mode']),
 			'#mode-select-id#' => $payload['modeSelectId'],
-			'#stemp-v#' => $payload['stemp'],
+			'#stemp-v#' => self::widgetJsString($payload['stemp']),
 			'#stemp-slider-id#' => $payload['stempSliderId'],
-			'#stemp-txt#' => $payload['stempTxt'],
-			'#fan-mode-v#' => $payload['fanMode'],
+			'#stemp-txt#' => htmlspecialchars((string) $payload['stempTxt'], ENT_QUOTES, 'UTF-8'),
+			'#fan-mode-v#' => self::widgetJsString($payload['fanMode']),
 			'#fan-mode-select-id#' => $payload['fanModeSelectId'],
-			'#fan-fixed-v#' => $payload['fanFixed'],
+			'#fan-fixed-v#' => self::widgetJsString($payload['fanFixed']),
 			'#fan-fixed-slider-id#' => $payload['fanFixedSliderId'],
-			'#fan-h-v#' => $payload['fanH'],
+			'#fan-h-v#' => self::widgetJsString($payload['fanH']),
 			'#fan-h-select-id#' => $payload['fanHSelectId'],
-			'#fan-v-v#' => $payload['fanV'],
+			'#fan-v-v#' => self::widgetJsString($payload['fanV']),
 			'#fan-v-select-id#' => $payload['fanVSelectId'],
 			'#powerful-v#' => $payload['powerful'],
 			'#powerful-off-id#' => $payload['powerfulOffId'],
@@ -190,12 +216,12 @@ trait daikinRCCloudWidget
 			'#streamer-on-id#' => $payload['streamerOnId'],
 			'#refresh-id#' => $payload['refreshId'],
 			'#refresh-txt#' => __('Rafraîchir', __FILE__),
-			'#mode-cmd-list#' => json_encode($payload['modeList']),
-			'#frate-cmd-list#' => json_encode($payload['fanRateList']),
-			'#fdir-cmd-list#' => json_encode($payload['fanDirList']),
-			'#extra-cmd-list#' => json_encode($payload['extraList']),
-			'#sensor-info-list#' => json_encode($payload['sensors']),
-			'#onmobil-cmd-list#' => json_encode($payload['onMobileList']),
+			'#mode-cmd-list#' => self::widgetJson($payload['modeList']),
+			'#frate-cmd-list#' => self::widgetJson($payload['fanRateList']),
+			'#fdir-cmd-list#' => self::widgetJson($payload['fanDirList']),
+			'#extra-cmd-list#' => self::widgetJson($payload['extraList']),
+			'#sensor-info-list#' => self::widgetJson($payload['sensors']),
+			'#onmobil-cmd-list#' => self::widgetJson($payload['onMobileList']),
 		);
 		return $replace;
 	}

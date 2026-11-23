@@ -14,6 +14,17 @@ All notable changes to this plugin will be documented on this page.
 - Auth mode **Local only (LAN)**: start without Onecta
 - Equipment badge **Cloud** / **Local** / **Both** from `_device.accessMode`
 
+### Security — Plugin
+- Values received from the daemon (MQTT) are no longer evaluated as Jeedom expressions: they are stored as-is (fixes possible code execution through a crafted value)
+- HTTP access to the `data/` folder is denied (`.htaccess`) and `settings.yml` is created with mode `0600`: it contains the Onecta password, client secret and MQTT credentials
+- MQTT credentials are no longer written to the logs in debug mode
+- Data shown in the access badge and the HVAC widget (dashboard, mobile, panel) is now escaped
+- Mobile panel: only equipment the user is allowed to read is shown
+
+### Fixed — Plugin
+- **Error** log level was sent to the daemon as an invalid value (`danger`); it is now sent as `error`
+- Plugin configuration page translations were ignored (duplicate section in language files)
+
 ## [1.0.0] - 2026-10-24
 
 > **Release candidate** for the stable channel — plugin **1.0.0** is ready.

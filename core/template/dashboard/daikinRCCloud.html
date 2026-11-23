@@ -121,10 +121,13 @@ function DRCsetSubMenu(_eq, _menuId, _typeClass, _active, _list, _pow) {
 	var n = Math.min(_list.length, 8);
 	for (var i = 0; i < n; i++) {
 		var item = _list[i];
-		var $btn = $('<span class="cmd DRC_btn-menu-tabs ' + _typeClass + '" data-cmd_id="' + item.id + '" drc-val="' + item.v + '" title="' + item.txt + '"></span>');
+		// id / v / txt viennent des commandes (daemon) : attributs posés via attr(), jamais concaténés.
+		// item.icone est du HTML généré côté PHP (valeurs échappées dans iconForValue).
+		var $btn = $('<span class="cmd DRC_btn-menu-tabs"></span>').addClass(_typeClass)
+			.attr('data-cmd_id', item.id).attr('drc-val', item.v).attr('title', item.txt);
 		$btn.data('drcItem', item);
 		var style = (_pow == 1) ? '' : _styleBtnDisabledDRC;
-		$btn.append('<a class="btn btn-circle DRC_btn-menu" style="' + style + '">' + item.icone + '</a>');
+		$btn.append($('<a class="btn btn-circle DRC_btn-menu"></a>').attr('style', style).html(item.icone));
 		$menu.append($btn);
 		if (String(item.v) === String(_active)) {
 			$tab.html(item.icone);
@@ -148,16 +151,16 @@ function DRCsetMenu(_eq, _pow, _idMenu) {
 }
 
 function DRCsetTemperature(_eq, _pow, _sliderId, _val, _step) {
-	var html = _val;
+	var $consigne = $('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval', _val);
 	if (parseFloat(_val) > 0 && parseInt(_val, 10) != _val) {
+		// Valeur numérique : parties issues de parseFloat, sans risque en HTML
 		var parts = String(parseFloat(_val)).split('.');
-		html = parts[0] + "<span style='font-size:60%;'>." + (parts[1] || '0') + "</span>°";
+		$consigne.html(parts[0] + "<span style='font-size:60%;'>." + (parts[1] || '0') + "</span>°");
 	} else if (_val !== '' && _val !== null) {
-		html = _val + '°';
+		$consigne.text(_val + '°');
 	} else {
-		html = '?';
+		$consigne.text('?');
 	}
-	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval', _val).html(html);
 	var step = parseFloat(_step) || 0.5;
 	var $btns = $('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp');
 	$btns.off('click');
@@ -200,7 +203,7 @@ function DRCsetInfo(_eq, _sensors, _valOff) {
 	$.each(_sensors, function(k, s) {
 		if (s.kcmd === '1') {
 			var value = (s.v === false) ? _valOff : s.v;
-			$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_z' + s.n + 'Txt').attr('title', s.txt).html(value).show();
+			$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_z' + s.n + 'Txt').attr('title', s.txt).text(value).show();
 			$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_z' + s.n + 'Label').show();
 			if (s.h === '1') {
 				$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_z' + s.n + 'Txt').addClass('history cursor').attr('data-cmd_id', s.id);
@@ -288,7 +291,8 @@ function DRCapplyZone(_eq, _key, _zones, _zonesData) {
 		DRCsetSubMenu(_eq, 3, 'DRC_FanDir', p.fanH || p.fanV, p.fanDirList, p.pow);
 		DRCsetSubMenu(_eq, 4, 'DRC_Extra', '', p.extraList, p.pow);
 		if (p.pow == 1 && p.mode) {
-			$root.find('.DRC_Mode[drc-val="' + p.mode + '"] a').addClass(color.cls).attr('style', color.style);
+			$root.find('.DRC_Mode').filter(function() { return $(this).attr('drc-val') === String(p.mode); })
+				.find('a').addClass(color.cls).attr('style', color.style);
 		}
 	}
 	DRCsetTemperature(_eq, p.pow, p.stempSliderId, p.stemp, p.stempStep || 0.5);
