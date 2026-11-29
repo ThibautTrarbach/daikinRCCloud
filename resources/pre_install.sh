@@ -44,11 +44,9 @@ GIT="git -c credential.helper= -c http.version=HTTP/1.1"
 clone_with_git() {
 	if [ "$DEPENDENCY_TYPE" = "commit" ]; then
 		echo "Clonage du dépôt et checkout du commit: $DEPENDENCY_REF"
-		$GIT clone --depth 1 "$REPOSITORY_URL" daikintomqtt
-		cd daikintomqtt
-		$GIT fetch --depth 1 origin "$DEPENDENCY_REF"
-		$GIT checkout "$DEPENDENCY_REF"
-		cd ..
+		# set -e est ignoré dans une fonction appelée depuis un if : chaîner pour propager l'échec
+		$GIT clone --depth 1 "$REPOSITORY_URL" daikintomqtt &&
+			(cd daikintomqtt && $GIT fetch --depth 1 origin "$DEPENDENCY_REF" && $GIT checkout "$DEPENDENCY_REF")
 	else
 		echo "Clonage de la branche: $DEPENDENCY_REF"
 		$GIT clone --depth 1 -b "$DEPENDENCY_REF" "$REPOSITORY_URL" daikintomqtt
