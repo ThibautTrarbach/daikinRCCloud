@@ -39,4 +39,10 @@ $withoutWidget = new WidgetTestEq();
 receive($withoutWidget, 21);
 check('widget du core : refreshWidget() jamais appelé', $withoutWidget->refreshCount === 0);
 
+// jeedom.eqLogic.refreshValue() (core) lit tile.childNodes[0].getAttribute() : un commentaire ou un blanc en tête casse le redessin
+foreach (array('dashboard', 'mobile', 'panelM') as $version) {
+    $tpl = file_get_contents(__DIR__ . '/../core/template/' . $version . '/daikinRCCloud.html');
+    check("template $version : la div racine est le premier nœud", strncmp($tpl, '<div', 4) === 0);
+}
+
 done();

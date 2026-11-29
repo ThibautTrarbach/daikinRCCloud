@@ -35,6 +35,7 @@ Toutes les modifications notables de ce plugin seront documentées sur cette pag
 - Notification d'authentification : seules les URL Daikin (`daikin.eu`, `daikineurope.com`) ou du serveur de callback local sont affichées
 
 ### Corrigé — Plugin
+- Widget du plugin : l'affichage se met à jour sans recharger la page après une commande (le commentaire en tête des templates bloquait le redessin par le core)
 - Contrôle local : les IP des modules saisies dans la configuration étaient perdues à la sauvegarde (champ en double enregistré en tableau), ce qui empêchait le démarrage en mode **Local uniquement**. Un seul champ subsiste, les valeurs abîmées sont réparées à la mise à jour, et la page de santé du démon indique clairement qu'une IP est requise en mode local
 - Widget HVAC du plugin : il se met désormais à jour à chaque changement de valeur, sans recharger la page, en gardant la zone et l'onglet sélectionnés
 - Installation des dépendances en mode **Commit** : une référence invalide installait silencieusement la branche par défaut ; l'erreur est maintenant détectée et le téléchargement de secours est tenté
