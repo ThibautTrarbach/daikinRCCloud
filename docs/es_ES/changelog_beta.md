@@ -9,6 +9,8 @@ Todas las modificaciones notables de este plugin se documentarán en esta págin
 
 ## [Unreleased]
 
+> Versión mínima del daemon requerida: **2.2.0** (el plugin se niega a iniciar un daemon más antiguo; reinstale las dependencias)
+
 ### Añadido — Plugin
 - Control local LAN (Online Controller): configuración del plugin + override de IP por equipo; el daemon prioriza el LAN si es accesible
 - Modo de autenticación **Solo local (LAN)**: arranque sin Onecta

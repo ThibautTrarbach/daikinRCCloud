@@ -114,11 +114,11 @@ class daikinRCCloud extends eqLogic
      * Vérifie que le daemon installé respecte la version minimale requise
      * @throws Exception
      */
-    public static function assertMinDaemonVersion($minVersion = '2.0.0')
+    public static function assertMinDaemonVersion($minVersion = '2.2.0')
     {
         $version = self::getDeamonVersion();
         if ($version === '0.0.0' || version_compare($version, $minVersion, '<')) {
-            throw new Exception('{{Le daemon daikintomqtt >= 2.0.0 est requis. Réinstallez les dépendances du plugin.}}');
+            throw new Exception('{{Le daemon daikintomqtt >= 2.2.0 est requis. Réinstallez les dépendances du plugin.}}');
         }
     }
 
@@ -133,7 +133,7 @@ class daikinRCCloud extends eqLogic
             $return['state'] = 'nok';
         } elseif (!file_exists(__DIR__ . '/../../resources/daikintomqtt/main.js')) {
             $return['state'] = 'nok';
-        } elseif (!self::isDaemonVersionAtLeast('2.0.0')) {
+        } elseif (!self::isDaemonVersionAtLeast('2.2.0')) {
             $return['state'] = 'nok';
         }
 
@@ -161,7 +161,7 @@ class daikinRCCloud extends eqLogic
         }
         self::secureDataDirectory();
         $data_path = realpath(dirname(__FILE__) . '/../../data/deamon');
-        self::assertMinDaemonVersion('2.0.0');
+        self::assertMinDaemonVersion('2.2.0');
         self::configureSettings($data_path);
         $mainScript = $daikin_path . '/main.js';
         if (!file_exists($mainScript)) {

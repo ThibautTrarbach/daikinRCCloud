@@ -398,7 +398,7 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
                 <label class="col-sm-3 control-label"></label>
                 <div class="col-sm-8">
                     <div class="alert alert-warning" style="margin-bottom: 10px;">
-                        <small><i class="fas fa-exclamation-triangle"></i> {{Le daemon daikintomqtt >= 2.0.0 est obligatoire. Les branches release-stable, dev et release-dev ne sont plus supportées.}}</small>
+                        <small><i class="fas fa-exclamation-triangle"></i> {{Le daemon daikintomqtt >= 2.2.0 est obligatoire. Les branches release-stable, dev et release-dev ne sont plus supportées.}}</small>
                     </div>
                 </div>
             </div>

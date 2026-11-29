@@ -9,6 +9,8 @@ Toutes les modifications notables de ce plugin seront documentées sur cette pag
 
 ## [Unreleased]
 
+> Version minimale du daemon requise : **2.2.0** (le plugin refuse de démarrer un daemon plus ancien ; réinstallez les dépendances)
+
 ### Ajouté — Plugin
 - Contrôle local LAN (Online Controller) : config plugin + override IP par équipement ; le daemon privilégie le LAN si joignable
 - Mode d’auth **Local uniquement (LAN)** : démarrage sans Onecta

@@ -100,7 +100,7 @@
     "Préfixe MQTT": "Prefijo MQTT",
     "Préfixe à utiliser dans MQTT.": "Prefijo a utilizar en MQTT.",
     "Configuration des dépendances": "Configuración de dependencias",
-    "Le daemon daikintomqtt >= 2.0.0 est obligatoire. Les branches release-stable, dev et release-dev ne sont plus supportées.": "El daemon daikintomqtt >= 2.0.0 es obligatorio. Las ramas release-stable, dev y release-dev ya no son compatibles.",
+    "Le daemon daikintomqtt >= 2.2.0 est obligatoire. Les branches release-stable, dev et release-dev ne sont plus supportées.": "El daemon daikintomqtt >= 2.2.0 es obligatorio. Las ramas release-stable, dev y release-dev ya no son compatibles.",
     "Type de référence": "Tipo de referencia",
     "Choisissez si vous voulez installer une branche ou un commit spécifique": "Elija si desea instalar una rama o un commit específico",
     "Branche": "Rama",
@@ -275,7 +275,7 @@
     "Options invalides pour select : ": "Opciones inválidas para select: ",
     "Sous-type non géré : ": "Subtipo no manejado: ",
     "Impossible de déterminer la valeur de l'action": "No se puede determinar el valor de la acción",
-    "Le daemon daikintomqtt >= 2.0.0 est requis. Réinstallez les dépendances du plugin.": "Se requiere el daemon daikintomqtt >= 2.0.0. Reinstale las dependencias del plugin.",
+    "Le daemon daikintomqtt >= 2.2.0 est requis. Réinstallez les dépendances du plugin.": "Se requiere el daemon daikintomqtt >= 2.2.0. Reinstale las dependencias del plugin.",
     "Impossible de protéger le dossier data (écriture .htaccess)": "No se puede proteger la carpeta data (escritura de .htaccess)",
     "Impossible d'écrire le fichier de configuration du daemon": "No se puede escribir el archivo de configuración del daemon",
     "URL d'authentification refusée (ni Daikin, ni serveur local) : ": "URL de autenticación rechazada (ni Daikin ni servidor local): "
