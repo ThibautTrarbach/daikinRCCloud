@@ -764,11 +764,24 @@ class daikinRCCloud extends eqLogic
                 if (isset($cmdData['generic_type'])) $cmd->setGeneric_type($cmdData['generic_type']);
                 if (isset($cmdData['template'])) $cmd->setTemplate("dashboard", $cmdData['template']);
             }
-            // Bornes, unité et liste viennent de l'appareil : toujours à jour. Nom, visibilité, historisation restent à l'utilisateur.
-            if (isset($cmdData['minValue'])) $cmd->setConfiguration("minValue", $cmdData['minValue']);
-            if (isset($cmdData['maxValue'])) $cmd->setConfiguration("maxValue", $cmdData['maxValue']);
-            if (isset($cmdData['unite'])) $cmd->setUnite($cmdData['unite']);
-            if (isset($cmdData['listValue'])) $cmd->setConfiguration("listValue", $cmdData['listValue']);
+            // Bornes, unité et liste suivent l'appareil, sauf si l'utilisateur les a modifiées depuis le dernier envoi
+            // du daemon (mémorisé en daemon_<clé>). Nom, visibilité, historisation restent à l'utilisateur.
+            foreach (array('minValue', 'maxValue', 'listValue', 'unite') as $key) {
+                if (!isset($cmdData[$key])) {
+                    continue;
+                }
+                $current = ($key === 'unite') ? $cmd->getUnite() : $cmd->getConfiguration($key);
+                $lastFromDaemon = $cmd->getConfiguration('daemon_' . $key, null);
+                $userChanged = ($lastFromDaemon !== null && (string) $current !== (string) $lastFromDaemon);
+                if (!$userChanged) {
+                    if ($key === 'unite') {
+                        $cmd->setUnite($cmdData[$key]);
+                    } else {
+                        $cmd->setConfiguration($key, $cmdData[$key]);
+                    }
+                }
+                $cmd->setConfiguration('daemon_' . $key, $cmdData[$key]);
+            }
             if (isset($cmdData['value'])) {
                 $valueCmd = $eqLogics->getCmd('info', $cmdData['value']);
                 if (is_object($valueCmd)) {

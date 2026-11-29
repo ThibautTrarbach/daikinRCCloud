@@ -28,10 +28,10 @@ All notable changes to this plugin will be documented on this page.
 
 ### Fixed — Plugin
 - Local control: module IPs entered in the configuration were lost on save (duplicate field stored as an array), which prevented **Local only** mode from starting. A single field remains, broken values are repaired on update, and the daemon now clearly reports that an IP is required in local mode
-- Plugin HVAC widget: now refreshes on every new value, without reloading the page
+- Plugin HVAC widget: now refreshes on every new value, without reloading the page, keeping the selected zone and tab
 - Dependency installation in **Commit** mode: an invalid reference silently installed the default branch; the error is now detected and the fallback download is attempted
 - Setpoint step: 0.5 °C everywhere (dashboard, mobile, panel); the dashboard wrongly switched to whole degrees on the 18–32 °C range
-- Existing commands: min/max bounds, unit and value lists are refreshed from the daemon (name and display settings stay as set by the user)
+- Existing commands: min/max bounds, unit and value lists are refreshed from the daemon, unless you changed them since the daemon last sent them (name, visibility and history stay yours). On the first sync after the update, a previously customised value is replaced once by the daemon value
 - Translations: polling estimate, support panel and debug report messages are now translated
 - **Error** log level was sent to the daemon as an invalid value (`danger`); it is now sent as `error`
 - Plugin configuration page translations were ignored (duplicate section in language files)

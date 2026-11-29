@@ -29,10 +29,10 @@ Toutes les modifications notables de ce plugin seront documentées sur cette pag
 
 ### Corrigé — Plugin
 - Contrôle local : les IP des modules saisies dans la configuration étaient perdues à la sauvegarde (champ en double enregistré en tableau), ce qui empêchait le démarrage en mode **Local uniquement**. Un seul champ subsiste, les valeurs abîmées sont réparées à la mise à jour, et le démon indique clairement qu'une IP est requise en mode local
-- Widget HVAC du plugin : il se met désormais à jour à chaque nouvelle valeur, sans recharger la page
+- Widget HVAC du plugin : il se met désormais à jour à chaque nouvelle valeur, sans recharger la page, en gardant la zone et l'onglet sélectionnés
 - Installation des dépendances en mode **Commit** : une référence invalide installait silencieusement la branche par défaut ; l'erreur est maintenant détectée et le téléchargement de secours est tenté
 - Pas de consigne : 0,5 °C partout (dashboard, mobile, panel) ; le dashboard passait à tort au degré entier sur la plage 18–32 °C
-- Commandes existantes : bornes min/max, unité et listes de valeurs sont mises à jour depuis le daemon (le nom et les réglages d'affichage restent ceux de l'utilisateur)
+- Commandes existantes : bornes min/max, unité et listes de valeurs sont mises à jour depuis le daemon, sauf si vous les avez modifiées depuis le dernier envoi du daemon (le nom, la visibilité et l'historisation restent les vôtres). Lors de la première synchronisation après la mise à jour, une valeur personnalisée auparavant est remplacée une fois par celle du daemon
 - Traductions : estimation du polling, messages du panneau de support et du rapport de debug désormais traduits
 - Niveau de log **Erreur** transmis au daemon sous une valeur invalide (`danger`) : il est désormais envoyé comme `error`
 - Traductions de la page de configuration du plugin ignorées (section en double dans les fichiers de langue)
