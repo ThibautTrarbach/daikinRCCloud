@@ -114,7 +114,7 @@
     "Affiche les réglages de polling, de synchronisation post-action, MQTT et dépendances. Laissez désactivé si la configuration par défaut vous convient.": "Mostra impostazioni di polling, sincronizzazione post-azione, MQTT e dipendenze. Lasciare disattivato se la configurazione predefinita va bene.",
     "Affiche le polling, le tuning refresh, MQTT et les dépendances": "Mostra polling, tuning refresh, MQTT e dipendenze",
     "Connexion Daikin": "Connessione Daikin",
-    "Developer Portal : OAuth manuel via developer.cloud.daikineurope.com, quota 200 req/jour. Mobile App : email et mot de passe Onecta, quota 3000 req/jour + WebSocket temps réel.": "Developer Portal: OAuth manuale via developer.cloud.daikineurope.com, quota 200 req/giorno. Mobile App: email e password Onecta, quota 3000 req/giorno + WebSocket in tempo reale.",
+    "Developer Portal : OAuth manuel via developer.cloud.daikineurope.com, quota 200 req/jour. Mobile App : email et mot de passe Onecta en plus de la configuration Developer Portal (OAuth), quota 3000 req/jour + WebSocket temps réel.": "Developer Portal: OAuth manuale tramite developer.cloud.daikineurope.com, quota 200 req/giorno. Mobile App: email e password Onecta oltre alla configurazione Developer Portal (OAuth), quota 3000 req/giorno + WebSocket in tempo reale.",
     "Developer Portal : quota API de 200 requêtes/jour. Configuration OAuth requise (Client ID / Secret).": "Developer Portal: quota API di 200 richieste/giorno. Configurazione OAuth richiesta (Client ID / Secret).",
     "Synchronisation et polling": "Sincronizzazione e polling",
     "Comportement après action": "Comportamento post-azione",
@@ -139,7 +139,7 @@
     "Publie sur MQTT les capteurs en lecture seule (températures extérieures, diagnostics, etc.). Désactiver réduit le bruit MQTT si non utilisé. Défaut : activé.": "Pubblica su MQTT sensori in sola lettura (temperature esterne, diagnostica, ecc.). Disattivare riduce il rumore MQTT. Predefinito: attivato.",
     "Publication MQTT si delta": "Pubblicazione MQTT su delta",
     "Ne publie sur MQTT que si la valeur a changé depuis la dernière lecture. Réduit le trafic MQTT. Défaut : activé.": "Pubblica su MQTT solo se il valore è cambiato dall'ultima lettura. Riduce il traffico MQTT. Predefinito: attivato.",
-    "Port local pour le callback OAuth (mode Developer Portal uniquement). Défaut : 8765. Vérifiez que ce port est libre et autorisé par votre pare-feu.": "Porta locale per callback OAuth (solo Developer Portal). Predefinito: 8765. Verificare che la porta sia libera e consentita dal firewall.",
+    "Port local pour le callback OAuth (modes Developer Portal et Mobile App). Défaut : 8765. Vérifiez que ce port est libre et autorisé par votre pare-feu.": "Porta locale per il callback OAuth (modalità Developer Portal e Mobile App). Predefinita: 8765. Verifica che questa porta sia libera e consentita dal firewall.",
     "Préfixe des topics MQTT utilisés par le daemon (ex: daikinToMQTT/deviceId). Doit correspondre à la configuration mqtt2. Défaut : daikinToMQTT.": "Prefisso topic MQTT usato dal daemon (es: daikinToMQTT/deviceId). Deve corrispondere alla configurazione mqtt2. Predefinito: daikinToMQTT.",
     "Reçoit les mises à jour en temps réel depuis le cloud Daikin (mode Mobile App). Réduit fortement le polling nécessaire. Défaut : activé.": "Riceve aggiornamenti in tempo reale dal cloud Daikin (modalità Mobile App). Riduce fortemente il polling necessario. Predefinito: attivato.",
     "Moteur HTTP pour les appels API. Utilisez curl si Node.js est bloqué par le WAF Daikin (erreurs TLS, 403 ou timeouts répétés). Défaut : Node.js.": "Motore HTTP per chiamate API. Usare curl se Node.js è bloccato dal WAF Daikin (errori TLS, 403 o timeout). Predefinito: Node.js.",
@@ -166,7 +166,9 @@
     "timer - GET dédié après délai": "timer - GET dedicato dopo ritardo",
     "disabled - Pas de GET cloud": "disabled - Nessun GET cloud",
     "Délai en secondes avant le rafraîchissement complet depuis le cloud après une action. Utilisé en mode 1 et 3. Valeur par défaut : 60 secondes.": "Ritardo in secondi prima del refresh completo dal cloud dopo un'azione. Usato nelle modalità 1 e 3. Predefinito: 60 secondi.",
-    "Erreur lors du chargement de la configuration : ": "Errore durante il caricamento della configurazione: "
+    "Erreur lors du chargement de la configuration : ": "Errore durante il caricamento della configurazione: ",
+    "Le mode Mobile App utilise vos identifiants Onecta (même compte que l'application mobile). Quota API : 3000 requêtes/jour. La configuration Developer Portal (Client ID / Secret et autorisation OAuth) est aussi requise.": "La modalità Mobile App utilizza le tue credenziali Onecta (stesso account dell'app mobile). Quota API: 3000 richieste/giorno. È richiesta anche la configurazione Developer Portal (Client ID / Secret e autorizzazione OAuth).",
+    "En mode Mobile App, le daemon s'appuie aussi sur l'OAuth Developer Portal : renseignez le Client ID et le Client Secret ci-dessous, puis suivez la procédure d'autorisation (voir le tutoriel).": "In modalità Mobile App, il daemon si basa anche sull'OAuth Developer Portal: inserisci il Client ID e il Client Secret qui sotto, poi segui la procedura di autorizzazione (vedi il tutorial)."
   },
   "plugins/daikinRCCloud/desktop/php/daikinRCCloud.php": {
     "401 - Accès non autorisé": "401 - Accesso non autorizzato",
@@ -252,7 +254,8 @@
     "Impossible de déterminer la valeur de l'action": "Impossibile determinare il valore dell'azione",
     "Le daemon daikintomqtt >= 2.0.0 est requis. Réinstallez les dépendances du plugin.": "Il daemon daikintomqtt >= 2.0.0 è richiesto. Reinstallare le dipendenze del plugin.",
     "Impossible de protéger le dossier data (écriture .htaccess)": "Impossibile proteggere la cartella data (scrittura .htaccess)",
-    "Impossible d'écrire le fichier de configuration du daemon": "Impossibile scrivere il file di configurazione del daemon"
+    "Impossible d'écrire le fichier de configuration du daemon": "Impossibile scrivere il file di configurazione del daemon",
+    "URL d'authentification refusée (ni Daikin, ni serveur local) : ": "URL di autenticazione rifiutato (né Daikin né server locale): "
   },
   "plugins/daikinRCCloud/plugin_info/install.php": {
     "Une mise à jour des dépendances sera nécessaire": "Sarà necessario un aggiornamento delle dipendenze",

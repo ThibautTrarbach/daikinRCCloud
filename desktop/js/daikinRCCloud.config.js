@@ -8,6 +8,16 @@
         return document.getElementById('div_plugin_configuration') || document.getElementById('div_confPlugin') || document;
     }
 
+    /**
+     * N'écrit que si le texte change : une écriture identique crée quand même une mutation
+     * childList, que le MutationObserver de watchConfigContainer() transformerait en boucle infinie.
+     */
+    function setTextIfChanged(el, text) {
+        if (el && el.textContent !== text) {
+            el.textContent = text;
+        }
+    }
+
     function initTooltips() {
         if (typeof jeedomUtils !== 'undefined' && typeof jeedomUtils.initTooltips === 'function') {
             jeedomUtils.initTooltips(getConfigRoot());
@@ -145,9 +155,7 @@
         if (cronInput) {
             cronInput.value = String(estimate.pollsCron);
         }
-        if (detailEl) {
-            detailEl.textContent = formatPollingEstimateDetail(estimate);
-        }
+        setTextIfChanged(detailEl, formatPollingEstimateDetail(estimate));
     }
 
     function updateVersionsDisplay() {
@@ -156,11 +164,11 @@
         var daemonVersion = root.querySelector('.configKey[data-l1key="deamonVersion"]');
         var pluginEl = root.querySelector('.daikin-version-plugin');
         var daemonEl = root.querySelector('.daikin-version-daemon');
-        if (pluginEl && pluginVersion) {
-            pluginEl.textContent = pluginVersion.value || '—';
+        if (pluginVersion) {
+            setTextIfChanged(pluginEl, pluginVersion.value || '—');
         }
-        if (daemonEl && daemonVersion) {
-            daemonEl.textContent = daemonVersion.value || '—';
+        if (daemonVersion) {
+            setTextIfChanged(daemonEl, daemonVersion.value || '—');
         }
     }
 
@@ -173,8 +181,11 @@
         var isDeveloper = authSelect.value === 'developer_portal';
         var isMobile = authSelect.value === 'mobile_app';
         var isLocal = authSelect.value === 'local';
+        // Le mode Mobile App s'appuie aussi sur l'OAuth Developer Portal (Client ID / Secret, callback)
+        var needsDeveloperOAuth = isDeveloper || isMobile;
 
         var developerBlock = root.querySelector('#daikin-auth-developer');
+        var developerMobileNote = root.querySelector('#daikin-auth-developer-mobile-note');
         var mobileBlock = root.querySelector('#daikin-auth-mobile');
         var localBlock = root.querySelector('#daikin-auth-local');
         var hintDeveloper = root.querySelector('#daikin-auth-quota-hint-developer');
@@ -182,7 +193,10 @@
         var hintLocal = root.querySelector('#daikin-auth-quota-hint-local');
 
         if (developerBlock) {
-            developerBlock.style.display = isDeveloper ? '' : 'none';
+            developerBlock.style.display = needsDeveloperOAuth ? '' : 'none';
+        }
+        if (developerMobileNote) {
+            developerMobileNote.style.display = isMobile ? '' : 'none';
         }
         if (mobileBlock) {
             mobileBlock.style.display = isMobile ? '' : 'none';
@@ -201,7 +215,7 @@
         }
 
         root.querySelectorAll('.daikin-auth-port').forEach(function(el) {
-            el.style.display = isDeveloper ? '' : 'none';
+            el.style.display = needsDeveloperOAuth ? '' : 'none';
         });
 
         updatePollingEstimate();
@@ -268,8 +282,14 @@
             return;
         }
         container.setAttribute('data-daikin-watch', '1');
+        var pending = null;
         var observer = new MutationObserver(function() {
-            setTimeout(function() {
+            // Anti-rebond : une rafale de mutations (chargement de la page de config) = un seul boot()
+            if (pending) {
+                clearTimeout(pending);
+            }
+            pending = setTimeout(function() {
+                pending = null;
                 boot(8);
             }, 100);
         });

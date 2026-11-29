@@ -16,11 +16,13 @@ Per consentire a Jeedom di controllare i tuoi dispositivi Daikin, il plugin deve
 | | Developer Portal (consigliata) | Mobile App |
 |---|-------------------------------|------------|
 | **Stato** | Ufficiale Daikin | Non ufficiale — può smettere di funzionare in qualsiasi momento |
-| **Credenziali** | Client ID + Client Secret | Email Onecta + password |
-| **Stesso account dell'app mobile?** | No (account sviluppatore separato) | Sì |
+| **Credenziali** | Client ID + Client Secret | Email Onecta + password **e** Client ID + Client Secret |
+| **Stesso account dell'app mobile?** | No (account sviluppatore separato) | Sì (+ applicazione sul portale sviluppatori) |
 | **Quota giornaliera** | 200 richieste | 3000 richieste |
 | **Aggiornamenti in tempo reale** | No | Sì |
-| **Configurazione** | Procedura OAuth | Semplice (2 campi) |
+| **Configurazione** | Procedura OAuth | Procedura OAuth + 2 campi |
+
+> **Importante:** la modalità **Mobile App** si basa anche sull'OAuth del portale sviluppatori. Devi **completare la procedura Developer Portal** (creazione dell'applicazione, Client ID / Secret, Redirect URI e autorizzazione) **oltre** a inserire email e password Onecta.
 
 ---
 
@@ -98,18 +100,22 @@ Un messaggio di successo conferma che la connessione è stabilita. I tuoi dispos
 
 Questa modalità utilizza lo stesso account dell'app **Daikin Onecta** o **Daikin Residential Controller** sul telefono.
 
+> **È necessaria anche la configurazione Developer Portal.** La modalità Mobile App si basa in parte sull'OAuth del portale sviluppatori: senza Client ID / Client Secret e senza autorizzazione OAuth, la connessione non funziona completamente.
+
 ### Configurazione
 
 1. Apri **Plugin → Daikin ONECTA → Configurazione**.
 2. Seleziona **Mobile App**.
 3. Inserisci la tua **email Onecta**.
 4. Inserisci la tua **password Onecta**.
-5. Fai clic su **Salva**.
-6. Avvia o riavvia il servizio del plugin.
+5. Nel blocco **Developer Portal (OAuth)** mostrato subito sotto, inserisci il **Client ID** e il **Client Secret** della tua applicazione (passaggi da 1 a 4 del [tutorial Developer Portal](#modalità-developer-portal)).
+6. Fai clic su **Salva**.
+7. Avvia o riavvia il servizio del plugin.
+8. Completa la procedura OAuth con i passaggi da 5 a 8 del [tutorial Developer Portal](#modalità-developer-portal): URL di autenticazione nei log, Redirect URI, autorizzazione.
 
 ### Come funziona
 
-- La connessione avviene automaticamente all'avvio del plugin.
+- Una volta completata la procedura OAuth, la connessione avviene automaticamente all'avvio del plugin.
 - La password è archiviata in modo sicuro in Jeedom.
 - Gli aggiornamenti in tempo reale sono attivati per impostazione predefinita, rendendo il plugin molto reattivo senza consumare molta quota.
 
@@ -117,6 +123,7 @@ Questa modalità utilizza lo stesso account dell'app **Daikin Onecta** o **Daiki
 
 - Verifica di poter accedere all'app Daikin Onecta sul telefono con le stesse credenziali.
 - Se hai cambiato la password Onecta, aggiornala nella configurazione del plugin.
+- Verifica che **Client ID** / **Client Secret** siano inseriti e che l'autorizzazione OAuth sia stata completata (vedi «Risoluzione problemi» della [modalità Developer Portal](#modalità-developer-portal)).
 - Riavvia il servizio del plugin dopo ogni modifica.
 
 ---

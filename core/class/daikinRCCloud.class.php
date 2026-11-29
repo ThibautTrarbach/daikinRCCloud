@@ -630,8 +630,15 @@ class daikinRCCloud extends eqLogic
         }
 
         $authRequest = !empty($event['_authorizationRequest']);
-        $authUrl = isset($event['_authorizationUrl']) ? trim($event['_authorizationUrl']) : '';
+        $authUrl = (isset($event['_authorizationUrl']) && is_string($event['_authorizationUrl'])) ? trim($event['_authorizationUrl']) : '';
         $authTimeout = !empty($event['_authorizationTimeout']);
+
+        // Anti-phishing : quiconque peut publier sur le broker pourrait sinon faire afficher
+        // « Authentification Daikin requise : https://site-pirate » dans le centre de messages.
+        if ($authUrl !== '' && !self::isTrustedAuthorizationUrl($authUrl)) {
+            log::add('daikinRCCloud', 'warning', '[' . __FUNCTION__ . '] ' . '{{URL d\'authentification refusée (ni Daikin, ni serveur local) : }}' . $authUrl);
+            $authUrl = '';
+        }
 
         if ($authRequest && $authUrl !== '') {
             if ($eqLogic->getConfiguration('authNotified', 0) != 1 || $eqLogic->getConfiguration('authNotifiedUrl', '') !== $authUrl) {
@@ -653,6 +660,58 @@ class daikinRCCloud extends eqLogic
             $eqLogic->setConfiguration('authTimeoutNotified', 1);
             $eqLogic->save();
         }
+    }
+
+    /**
+     * URL d'authentification acceptée pour notification : HTTPS uniquement, et
+     * - soit un domaine Daikin (daikin.eu, daikineurope.com et sous-domaines),
+     * - soit le serveur de callback local du daemon (mode developer_portal) :
+     *   IPv4 privée / loopback ou IP interne Jeedom, sur le port daikin_clientPort.
+     * @param string $url
+     * @return bool
+     */
+    public static function isTrustedAuthorizationUrl($url)
+    {
+        $url = (string) $url;
+        // Antislash, espaces et caractères de contrôle : interprétés différemment par les navigateurs
+        if ($url === '' || preg_match('/[\\\\\s\x00-\x1f\x7f]/', $url)) {
+            return false;
+        }
+        $parts = parse_url($url);
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host']) || strtolower($parts['scheme']) !== 'https') {
+            return false;
+        }
+        if (isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+        $host = strtolower(rtrim($parts['host'], '.'));
+        foreach (array('daikin.eu', 'daikineurope.com') as $domain) {
+            if ($host === $domain || substr($host, -strlen('.' . $domain)) === '.' . $domain) {
+                return true;
+            }
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+            return false;
+        }
+        $isLocal = false;
+        $ip = ip2long($host);
+        foreach (array(array('10.0.0.0', 8), array('172.16.0.0', 12), array('192.168.0.0', 16), array('127.0.0.0', 8)) as $range) {
+            $mask = -1 << (32 - $range[1]);
+            if (($ip & $mask) === (ip2long($range[0]) & $mask)) {
+                $isLocal = true;
+                break;
+            }
+        }
+        if (!$isLocal && class_exists('network')) {
+            $isLocal = ($host === (string) network::getNetworkAccess('internal', 'ip'));
+        }
+        $port = isset($parts['port']) ? intval($parts['port']) : 443;
+        $expectedPort = intval(config::byKey('daikin_clientPort', 'daikinRCCloud', 8765));
+        if ($expectedPort <= 0) {
+            $expectedPort = 8765; // même défaut que configureSettingsV2()
+        }
+        return $isLocal && $port === $expectedPort;
     }
 
     /**

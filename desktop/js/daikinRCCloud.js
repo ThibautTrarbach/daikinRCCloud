@@ -157,6 +157,30 @@ function readEqConfig(key) {
   return el.value !== undefined ? el.value : (el.textContent || '')
 }
 
+/*
+ * Les infos venant du daemon sont portées par des <input type="hidden" class="eqLogicAttr"> :
+ * le core écrit les span/div/pre eqLogicAttr via innerHTML (XSS) et les relit via innerHTML
+ * à la sauvegarde (corruption de & < >). L'affichage passe par [data-daikin-display], en textContent.
+ */
+function setDaikinDisplay(key, value) {
+  document.querySelectorAll('[data-daikin-display="' + String(key).replaceAll('"', '') + '"]').forEach(function(el) {
+    el.textContent = value || ''
+  })
+}
+
+function refreshDaikinDisplays() {
+  document.querySelectorAll('[data-daikin-display]').forEach(function(el) {
+    el.textContent = readEqConfig(el.getAttribute('data-daikin-display')) || ''
+  })
+}
+
+document.getElementById('div_pageContainer').addEventListener('change', function(event) {
+  const target = event.target
+  if (target && target.matches && target.matches('input[type="hidden"].eqLogicAttr[data-l1key="configuration"][data-l2key]')) {
+    setDaikinDisplay(target.getAttribute('data-l2key'), target.value)
+  }
+})
+
 function updateDaikinDeviceInfoPanel() {
   const panel = document.querySelector('.eqDefault')
   if (!panel) return
@@ -225,6 +249,7 @@ function updateLocalIpOverrideVisibility() {
 }
 
 function updateDaikinSupportUi() {
+  refreshDaikinDisplays()
   updateDaikinDeviceInfoPanel()
   updateAccessModeBadge()
   updateLocalIpOverrideVisibility()

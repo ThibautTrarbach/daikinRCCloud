@@ -73,7 +73,7 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
         <legend><i class="fas fa-key"></i> {{Connexion Daikin}}</legend>
         <div class="form-group">
             <label class="col-sm-3 control-label">{{Mode d'authentification}}
-                <sup><i class="fas fa-question-circle tooltips" title="{{Developer Portal : OAuth manuel via developer.cloud.daikineurope.com, quota 200 req/jour. Mobile App : email et mot de passe Onecta, quota 3000 req/jour + WebSocket temps réel.}}"></i></sup>
+                <sup><i class="fas fa-question-circle tooltips" title="{{Developer Portal : OAuth manuel via developer.cloud.daikineurope.com, quota 200 req/jour. Mobile App : email et mot de passe Onecta en plus de la configuration Developer Portal (OAuth), quota 3000 req/jour + WebSocket temps réel.}}"></i></sup>
             </label>
             <div class="col-sm-4">
                 <select class="configKey form-control" data-l1key="daikin_authMode" id="daikin_authMode">
@@ -90,7 +90,7 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
                     <small><i class="fas fa-info-circle"></i> {{Developer Portal : quota API de 200 requêtes/jour. Configuration OAuth requise (Client ID / Secret).}}</small>
                 </div>
                 <div id="daikin-auth-quota-hint-mobile" class="alert alert-info" style="margin-bottom: 0; display:none;">
-                    <small><i class="fas fa-info-circle"></i> {{Le mode Mobile App utilise vos identifiants Onecta (même compte que l'application mobile). Quota API : 3000 requêtes/jour. Aucune configuration OAuth manuelle requise.}}</small>
+                    <small><i class="fas fa-info-circle"></i> {{Le mode Mobile App utilise vos identifiants Onecta (même compte que l'application mobile). Quota API : 3000 requêtes/jour. La configuration Developer Portal (Client ID / Secret et autorisation OAuth) est aussi requise.}}</small>
                 </div>
                 <div id="daikin-auth-quota-hint-local" class="alert alert-info" style="margin-bottom: 0; display:none;">
                     <small><i class="fas fa-info-circle"></i> {{Mode local : aucun compte Onecta. Le daemon pilote uniquement les modules Online Controller via HTTP LAN (BRP069A42/A43/B41). Pas de quota cloud.}}</small>
@@ -109,7 +109,36 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
             </div>
         </div>
 
+        <div id="daikin-auth-mobile" style="display:none;">
+            <div class="form-group">
+                <label class="col-sm-3 control-label">{{Email Onecta}}
+                    <sup><i class="fas fa-question-circle tooltips" title="{{Adresse email de votre compte application Daikin Onecta / Daikin Residential Controller}}"></i></sup>
+                </label>
+                <div class="col-sm-4">
+                    <input type="text" class="configKey form-control" data-l1key="daikin_onectaEmail"
+                        placeholder="{{email@exemple.com}}" autocomplete="username" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">{{Mot de passe Onecta}}
+                    <sup><i class="fas fa-question-circle tooltips" title="{{Mot de passe de votre compte Onecta. Stocké chiffré dans Jeedom.}}"></i></sup>
+                </label>
+                <div class="col-sm-4">
+                    <input type="password" class="configKey form-control" data-l1key="daikin_onectaPassword"
+                        placeholder="{{Mot de passe Onecta}}" autocomplete="current-password" />
+                </div>
+            </div>
+        </div>
+
         <div id="daikin-auth-developer">
+            <div class="form-group" id="daikin-auth-developer-mobile-note" style="display:none;">
+                <label class="col-sm-3 control-label">{{Developer Portal (OAuth)}}</label>
+                <div class="col-sm-8">
+                    <div class="alert alert-warning" style="margin-bottom: 0;">
+                        <small><i class="fas fa-exclamation-triangle"></i> {{En mode Mobile App, le daemon s'appuie aussi sur l'OAuth Developer Portal : renseignez le Client ID et le Client Secret ci-dessous, puis suivez la procédure d'autorisation (voir le tutoriel).}}</small>
+                    </div>
+                </div>
+            </div>
             <div class="form-group">
                 <label class="col-sm-3 control-label">{{Client ID}}
                     <sup><i class="fas fa-question-circle tooltips" title="{{Client ID de votre application Daikin Cloud. Obtenez-le sur developer.cloud.daikineurope.com}}"></i></sup>
@@ -152,27 +181,6 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
                             </small>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="daikin-auth-mobile" style="display:none;">
-            <div class="form-group">
-                <label class="col-sm-3 control-label">{{Email Onecta}}
-                    <sup><i class="fas fa-question-circle tooltips" title="{{Adresse email de votre compte application Daikin Onecta / Daikin Residential Controller}}"></i></sup>
-                </label>
-                <div class="col-sm-4">
-                    <input type="text" class="configKey form-control" data-l1key="daikin_onectaEmail"
-                        placeholder="{{email@exemple.com}}" autocomplete="username" />
-                </div>
-            </div>
-            <div class="form-group">
-                <label class="col-sm-3 control-label">{{Mot de passe Onecta}}
-                    <sup><i class="fas fa-question-circle tooltips" title="{{Mot de passe de votre compte Onecta. Stocké chiffré dans Jeedom.}}"></i></sup>
-                </label>
-                <div class="col-sm-4">
-                    <input type="password" class="configKey form-control" data-l1key="daikin_onectaPassword"
-                        placeholder="{{Mot de passe Onecta}}" autocomplete="current-password" />
                 </div>
             </div>
         </div>
@@ -393,7 +401,7 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
             <legend><i class="fas fa-sliders-h"></i> {{Options plugin}}</legend>
             <div class="form-group daikin-auth-port">
                 <label class="col-sm-3 control-label">{{Port pour l'authentication}}
-                    <sup><i class="fas fa-question-circle tooltips" title="{{Port local pour le callback OAuth (mode Developer Portal uniquement). Défaut : 8765. Vérifiez que ce port est libre et autorisé par votre pare-feu.}}"></i></sup>
+                    <sup><i class="fas fa-question-circle tooltips" title="{{Port local pour le callback OAuth (modes Developer Portal et Mobile App). Défaut : 8765. Vérifiez que ce port est libre et autorisé par votre pare-feu.}}"></i></sup>
                 </label>
                 <div class="input-group col-sm-4">
                     <input class="configKey roundedLeft form-control" data-l1key="daikin_clientPort"

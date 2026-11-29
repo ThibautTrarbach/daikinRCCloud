@@ -22,7 +22,7 @@ Two modes are available:
 | Mode | Description | Daily quota |
 |------|-------------|-------------|
 | **Developer Portal** | App on the [Daikin developer portal](https://developer.cloud.daikineurope.com/) | 200 requests/day |
-| **Mobile App** | Onecta account credentials (mobile app) | 3000 requests/day |
+| **Mobile App** | Onecta account credentials (mobile app) **+ Developer Portal (OAuth) setup** | 3000 requests/day |
 
 See the [Authentication]({{ site.baseurl }}/en_US/authentification.html) page for details on each mode.
 
@@ -32,8 +32,8 @@ See the [Authentication]({{ site.baseurl }}/en_US/authentification.html) page fo
 
 Depending on the chosen mode:
 
-- **Mobile App:** enter your **Onecta email** and **Onecta password**.
 - **Developer Portal:** enter the **Client ID** and **Client Secret** of your Daikin Developer application.
+- **Mobile App:** enter your **Onecta email** and **Onecta password**, **then** the **Client ID** and **Client Secret** in the **Developer Portal (OAuth)** block shown below. This mode also relies on the developer portal OAuth: the authorization procedure is the same as in Developer Portal mode (see [Authentication]({{ site.baseurl }}/en_US/authentification.html)).
 
 ### Daily API quota
 
@@ -104,7 +104,7 @@ Disable **Unknown models** only if you encounter abnormal behavior with an unrec
 | Option | Default | Description |
 |--------|--------|-------------|
 | **Real-time WebSocket** | Enabled | Receives state changes live (Mobile App mode only) |
-| **Authentication port** | 8765 | Local port for Developer Portal connection only |
+| **Authentication port** | 8765 | Local OAuth callback port (Developer Portal and Mobile App modes) |
 | **MQTT prefix** | daikinToMQTT | Leave default unless conflict with another plugin |
 
 ---

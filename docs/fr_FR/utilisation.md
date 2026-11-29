@@ -67,6 +67,8 @@ Les commandes sont créées automatiquement selon votre modèle d'appareil. Elle
 
 > **Note :** toutes les commandes ci-dessous ne sont pas forcément disponibles sur votre appareil. Cela dépend du modèle.
 
+Pour un inventaire exhaustif (info / action, liaisons, types) par famille de modèle, voir le catalogue maintenu côté daemon : [jeedom-commands-catalog.md](https://github.com/ThibautTrarbach/daikintomqtt/blob/master/docs/jeedom-commands-catalog.md) (dépôt daikintomqtt).
+
 ### Pilotage principal
 
 | Ce que vous voulez faire | Commande dans Jeedom |

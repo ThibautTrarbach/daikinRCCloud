@@ -22,7 +22,7 @@ Deux modes sont disponibles :
 | Mode | Description | Quota journalier |
 |------|-------------|------------------|
 | **Developer Portal** | Application sur le [portail développeur Daikin](https://developer.cloud.daikineurope.com/) | 200 interrogations/jour |
-| **Mobile App** | Identifiants du compte Onecta (application mobile) | 3000 interrogations/jour |
+| **Mobile App** | Identifiants du compte Onecta (application mobile) **+ configuration Developer Portal (OAuth)** | 3000 interrogations/jour |
 | **Local uniquement (LAN)** | Aucun compte Onecta : modules Online Controller via HTTP local | Aucun (pas de cloud) |
 
 Consultez la page [Authentification]({{ site.baseurl }}/fr_FR/authentification.html) pour le détail de chaque mode.
@@ -31,8 +31,8 @@ Consultez la page [Authentification]({{ site.baseurl }}/fr_FR/authentification.h
 
 Selon le mode choisi :
 
-- **Mobile App :** saisissez votre **email Onecta** et votre **mot de passe Onecta**.
 - **Developer Portal :** saisissez le **Client ID** et le **Client Secret** de votre application Daikin Developer.
+- **Mobile App :** saisissez votre **email Onecta** et votre **mot de passe Onecta**, **puis** le **Client ID** et le **Client Secret** dans le bloc **Developer Portal (OAuth)** affiché en dessous. Ce mode s’appuie aussi sur l’OAuth du portail développeur : la procédure d’autorisation est la même qu’en Developer Portal (voir [Authentification]({{ site.baseurl }}/fr_FR/authentification.html)).
 
 ### Quota API journalier
 
@@ -119,7 +119,7 @@ Désactivez **Modèles inconnus** uniquement si vous rencontrez un comportement 
 | Option | Défaut | Description |
 |--------|--------|-------------|
 | **WebSocket temps réel** | Activé | Reçoit les changements d'état en direct (mode Mobile App uniquement) |
-| **Port d'authentification** | 8765 | Port local pour la connexion Developer Portal uniquement |
+| **Port d'authentification** | 8765 | Port local du callback OAuth (modes Developer Portal et Mobile App) |
 | **Préfixe MQTT** | daikinToMQTT | Laisser par défaut sauf conflit avec un autre plugin |
 
 ---

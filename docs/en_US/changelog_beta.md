@@ -14,16 +14,23 @@ All notable changes to this plugin will be documented on this page.
 - Auth mode **Local only (LAN)**: start without Onecta
 - Equipment badge **Cloud** / **Local** / **Both** from `_device.accessMode`
 
+### Changed — Plugin
+- **Mobile App** mode: the configuration page now also shows the **Developer Portal (OAuth)** block (Client ID / Client Secret, tutorial, authentication port), since this mode also relies on the developer portal OAuth. Documentation updated accordingly
+
 ### Security — Plugin
 - Values received from the daemon (MQTT) are no longer evaluated as Jeedom expressions: they are stored as-is (fixes possible code execution through a crafted value)
 - HTTP access to the `data/` folder is denied (`.htaccess`) and `settings.yml` is created with mode `0600`: it contains the Onecta password, client secret and MQTT credentials
 - MQTT credentials are no longer written to the logs in debug mode
 - Data shown in the access badge and the HVAC widget (dashboard, mobile, panel) is now escaped
 - Mobile panel: only equipment the user is allowed to read is shown
+- Equipment page: information received from the daemon (model, serial number, SSID, debug report…) is shown as plain text and no longer interpreted as HTML
+- Authentication notification: only Daikin URLs (`daikin.eu`, `daikineurope.com`) or the local callback server are shown
 
 ### Fixed — Plugin
 - **Error** log level was sent to the daemon as an invalid value (`danger`); it is now sent as `error`
 - Plugin configuration page translations were ignored (duplicate section in language files)
+- Saving an equipment altered daemon information (`&`, `<`, `>` turned into HTML entities, including in the debug report)
+- Plugin configuration page: permanent refresh loop (dozens per second) while the page stayed open
 
 ## [1.0.0] - 2026-10-24
 

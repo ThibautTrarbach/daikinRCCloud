@@ -12,7 +12,7 @@ This guide walks you through installing the plugin and making your Daikin device
 Make sure you have:
 
 - Jeedom **4.4** or newer
-- Cloud Daikin access: **Developer Portal** (Client ID / Client Secret) or **Mobile App** (Onecta email / password) — see [Authentication]({{ site.baseurl }}/en_US/authentification.html)
+- Cloud Daikin access: **Developer Portal** (Client ID / Client Secret) or **Mobile App** (Onecta email / password + Client ID / Client Secret) — see [Authentication]({{ site.baseurl }}/en_US/authentification.html)
 - Your Daikin devices already configured and visible in the Onecta app
 
 ## Step 1: Install the plugin
@@ -43,9 +43,9 @@ The plugin needs additional components to work. Jeedom installs them automatical
 
 1. Open **Plugins → Daikin ONECTA → Configuration**.
 2. Choose the authentication mode: **Developer Portal (OAuth)** or **Mobile App**.
-3. Enter the corresponding credentials (Client ID / Client Secret, or Onecta email / password).
+3. Enter the corresponding credentials: Client ID / Client Secret in Developer Portal mode; Onecta email / password **and** Client ID / Client Secret in Mobile App mode.
 4. Click **Save**.
-5. Start the plugin service. For Developer Portal mode, follow the OAuth procedure in [Authentication]({{ site.baseurl }}/en_US/authentification.html).
+5. Start the plugin service, then follow the OAuth procedure in [Authentication]({{ site.baseurl }}/en_US/authentification.html). It is required in Developer Portal **and** Mobile App modes.
 
 ## Step 5: Start the plugin service
 

@@ -49,9 +49,10 @@ Après correction, redémarrez le service du plugin.
 
 - Vérifiez que vous pouvez vous connecter à l'application Daikin Onecta sur votre téléphone.
 - Si vous avez changé votre mot de passe, mettez-le à jour dans la configuration du plugin.
+- Vérifiez que le Client ID et le Client Secret sont renseignés et que la procédure OAuth a été faite : le mode Mobile App en a aussi besoin (voir ci-dessous).
 - Redémarrez le service après modification.
 
-### Mode Developer Portal
+### Mode Developer Portal (et partie OAuth du mode Mobile App)
 
 - Vérifiez que le Client ID et le Client Secret sont corrects.
 - Si Daikin a invalidé votre clé, recommencez la procédure de connexion (voir [Authentification]({{ site.baseurl }}/fr_FR/authentification.html)).

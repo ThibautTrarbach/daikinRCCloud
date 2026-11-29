@@ -22,7 +22,7 @@ Zwei Modi sind verfügbar:
 | Modus | Beschreibung | Tageskontingent |
 |------|-------------|-----------------|
 | **Developer Portal** | Anwendung auf dem [Daikin-Entwicklerportal](https://developer.cloud.daikineurope.com/) | 200 Anfragen/Tag |
-| **Mobile App** | Onecta-Kontozugangsdaten (Mobile App) | 3000 Anfragen/Tag |
+| **Mobile App** | Onecta-Kontozugangsdaten (Mobile App) **+ Developer-Portal-Konfiguration (OAuth)** | 3000 Anfragen/Tag |
 
 Details zu jedem Modus finden Sie auf der Seite [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html).
 
@@ -32,8 +32,8 @@ Details zu jedem Modus finden Sie auf der Seite [Authentifizierung]({{ site.base
 
 Je nach gewähltem Modus:
 
-- **Mobile App:** Geben Sie Ihre **Onecta-E-Mail** und Ihr **Onecta-Passwort** ein.
 - **Developer Portal:** Geben Sie die **Client ID** und das **Client Secret** Ihrer Daikin-Developer-Anwendung ein.
+- **Mobile App:** Geben Sie Ihre **Onecta-E-Mail** und Ihr **Onecta-Passwort** ein, **danach** die **Client ID** und das **Client Secret** im darunter angezeigten Block **Developer Portal (OAuth)**. Dieser Modus stützt sich ebenfalls auf das OAuth des Developer Portals: Das Autorisierungsverfahren ist dasselbe wie im Developer-Portal-Modus (siehe [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html)).
 
 ### Tägliches API-Kontingent
 
@@ -104,7 +104,7 @@ Deaktivieren Sie **Unbekannte Modelle** nur, wenn Sie abnormalen Verhalten bei e
 | Option | Standard | Beschreibung |
 |--------|--------|-------------|
 | **Echtzeit-WebSocket** | Aktiviert | Empfängt Zustandsänderungen live (nur Mobile-App-Modus) |
-| **Authentifizierungsport** | 8765 | Lokaler Port nur für Developer-Portal-Verbindung |
+| **Authentifizierungsport** | 8765 | Lokaler Port für den OAuth-Callback (Modi Developer Portal und Mobile App) |
 | **MQTT-Präfix** | daikinToMQTT | Standard beibehalten, sofern kein Konflikt mit einem anderen Plugin besteht |
 
 ---

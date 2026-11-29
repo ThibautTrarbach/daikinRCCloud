@@ -205,40 +205,40 @@
                                     <div class="form-group">
                                         <label class="col-sm-6 control-label">{{Modèle : }}</label>
                                         <div class="col-sm-6">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="modelInfo"></span>
+                                            <span class="daikin-display" data-daikin-display="modelInfo"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="modelInfo" />
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-6 control-label">{{Numéro de série : }}</label>
                                         <div class="col-sm-6">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="serialNumber"></span>
+                                            <span class="daikin-display" data-daikin-display="serialNumber"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="serialNumber" />
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-6 control-label">{{Firmware Version : }}</label>
                                         <div class="col-sm-6">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="firmwareVersion"></span>
+                                            <span class="daikin-display" data-daikin-display="firmwareVersion"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="firmwareVersion" />
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-6 control-label">{{Indoor Unit Software Version : }}</label>
                                         <div class="col-sm-6">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="indoorUnitSoftwareVersion"></span>
+                                            <span class="daikin-display" data-daikin-display="indoorUnitSoftwareVersion"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="indoorUnitSoftwareVersion" />
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-6 control-label">{{Gateway IP Address : }}</label>
                                         <div class="col-sm-6">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="ipAddress"></span>
+                                            <span class="daikin-display" data-daikin-display="ipAddress"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="ipAddress" />
                                             <span style="margin-left:8px;" id="daikin_accessModeBadge"></span>
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="accessMode" style="display:none;"></span>
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="controlPath" style="display:none;"></span>
+                                            <input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="accessMode" />
+                                            <input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="controlPath" />
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-6 control-label">{{Gateway MAC Address : }}</label>
                                         <div class="col-sm-6">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="macAddress"></span>
+                                            <span class="daikin-display" data-daikin-display="macAddress"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="macAddress" />
                                         </div>
                                     </div>
                                     <div class="form-group" id="daikin_localIpOverride_group" style="display:none;">
@@ -252,19 +252,19 @@
                                     <div class="form-group">
                                         <label class="col-sm-6 control-label">{{Gateway SSID : }}</label>
                                         <div class="col-sm-6">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="wifiConnectionSSID"></span>
+                                            <span class="daikin-display" data-daikin-display="wifiConnectionSSID"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="wifiConnectionSSID" />
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-6 control-label">{{Support Status : }}</label>
                                         <div class="col-sm-6">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="supportStatus"></span>
+                                            <span class="daikin-display" data-daikin-display="supportStatus"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="supportStatus" />
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-6 control-label">{{Code Erreur : }}</label>
                                         <div class="col-sm-6">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="errorCode"></span>
+                                            <span class="daikin-display" data-daikin-display="errorCode"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="errorCode" />
                                         </div>
                                     </div>
                                 </fieldset>
@@ -277,7 +277,7 @@
                                     <legend style="margin-bottom:0;border:0;"><i class="fas fa-info-circle"></i> {{Informations API / diagnostic}}</legend>
                                 </div>
                                 <div class="panel-body form-horizontal">
-                                    <span class="eqLogicAttr" data-l1key="configuration" data-l2key="githubIssueUrl" style="display:none;"></span>
+                                    <input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="githubIssueUrl" />
                                     <div id="daikin_support_alert" style="display:none;margin-bottom:15px;">
                                         <div class="alert" id="daikin_support_alert_box" style="margin-bottom:0;">
                                             <strong id="daikin_support_alert_title"></strong>
@@ -288,8 +288,8 @@
                                         <label class="col-sm-3 control-label">{{Écarts settable}}</label>
                                         <div class="col-sm-9">
                                             <pre id="daikin_settable_mismatches_display" class="daikin-pre" style="max-height:180px;overflow:auto;"></pre>
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="settableMismatches" style="display:none;"></span>
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="settableMismatchesDetail" style="display:none;"></span>
+                                            <input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="settableMismatches" />
+                                            <input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="settableMismatchesDetail" />
                                             <small class="text-muted">{{Datapoints settable côté API mais mappés en lecture seule par le daemon.}}</small>
                                         </div>
                                     </div>
@@ -297,38 +297,38 @@
                                         <label class="col-sm-3 control-label">{{Message support}}</label>
                                         <div class="col-sm-9">
                                             <p id="daikin_support_message_display" class="form-control-static"></p>
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="supportMessage" style="display:none;"></span>
+                                            <input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="supportMessage" />
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-3 control-label">{{Statut support}}</label>
                                         <div class="col-sm-9">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="supportStatus"></span>
+                                            <span class="daikin-display" data-daikin-display="supportStatus"></span>
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-3 control-label">{{Couverture config}}</label>
                                         <div class="col-sm-9">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="configCoverage"></span>
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="configCoverageDetail"></span>
+                                            <span class="daikin-display" data-daikin-display="configCoverage"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="configCoverage" />
+                                            <span class="daikin-display" data-daikin-display="configCoverageDetail"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="configCoverageDetail" />
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-3 control-label">{{Modèle gateway (API)}}</label>
                                         <div class="col-sm-9">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="gatewayModelRaw"></span>
+                                            <span class="daikin-display" data-daikin-display="gatewayModelRaw"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="gatewayModelRaw" />
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-3 control-label">{{Modèle gateway (résolu)}}</label>
                                         <div class="col-sm-9">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="gatewayModelResolved"></span>
+                                            <span class="daikin-display" data-daikin-display="gatewayModelResolved"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="gatewayModelResolved" />
                                         </div>
                                     </div>
                                     <div class="form-group">
                                         <label class="col-sm-3 control-label">{{Points de gestion}}</label>
                                         <div class="col-sm-9">
-                                            <span class="eqLogicAttr" data-l1key="configuration" data-l2key="managementPointsList"></span>
+                                            <span class="daikin-display" data-daikin-display="managementPointsList"></span><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="managementPointsList" />
                                         </div>
                                     </div>
                                     <div class="form-group">
@@ -336,7 +336,7 @@
                                             <details class="daikin-details">
                                                 <summary>{{Unités détectées}}</summary>
                                                 <pre id="daikin_unit_models_display" class="daikin-pre"></pre>
-                                                <span class="eqLogicAttr" data-l1key="configuration" data-l2key="unitModels" style="display:none;"></span>
+                                                <input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="unitModels" />
                                             </details>
                                         </div>
                                     </div>
@@ -345,7 +345,7 @@
                                             <details class="daikin-details">
                                                 <summary>{{Inventaire API (settable / min-max)}}</summary>
                                                 <pre id="daikin_api_datapoints_display" class="daikin-pre" style="max-height:260px;overflow:auto;"></pre>
-                                                <span class="eqLogicAttr" data-l1key="configuration" data-l2key="apiDatapointsDetail" style="display:none;"></span>
+                                                <input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="apiDatapointsDetail" />
                                                 <small class="text-muted">{{Liste des leaves API découvertes avec settable, valueType, values, min/max.}}</small>
                                             </details>
                                         </div>
@@ -354,7 +354,7 @@
                                         <div class="col-sm-12">
                                             <details class="daikin-details">
                                                 <summary>{{Datapoints non mappés}}</summary>
-                                                <pre class="eqLogicAttr daikin-pre" data-l1key="configuration" data-l2key="unmappedDatapoints" style="max-height:120px;overflow:auto;"></pre>
+                                                <pre class="daikin-pre daikin-display" data-daikin-display="unmappedDatapoints" style="max-height:120px;overflow:auto;"></pre><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="unmappedDatapoints" />
                                             </details>
                                         </div>
                                     </div>
@@ -363,7 +363,7 @@
                                             <details class="daikin-details">
                                                 <summary>{{Détail datapoints non mappés}}</summary>
                                                 <pre id="daikin_unmapped_detail_display" class="daikin-pre" style="max-height:220px;overflow:auto;"></pre>
-                                                <span class="eqLogicAttr" data-l1key="configuration" data-l2key="unmappedDatapointsDetail" style="display:none;"></span>
+                                                <input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="unmappedDatapointsDetail" />
                                             </details>
                                         </div>
                                     </div>
@@ -372,7 +372,7 @@
                                             <details class="daikin-details">
                                                 <summary>{{Rapport de debug}}</summary>
                                                 <pre id="daikin_debug_report_display" class="daikin-pre" style="max-height:310px;overflow:auto;"></pre>
-                                                <span class="eqLogicAttr" data-l1key="configuration" data-l2key="debugReport" style="display:none;"></span>
+                                                <input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="debugReport" />
                                                 <button type="button" class="btn btn-default btn-sm" id="daikin_copy_debug_report" style="margin-top:8px;">
                                                     <i class="fas fa-copy"></i> {{Copier le rapport}}
                                                 </button>

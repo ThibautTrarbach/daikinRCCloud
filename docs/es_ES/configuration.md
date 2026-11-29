@@ -22,7 +22,7 @@ Hay dos modos disponibles:
 | Modo | Descripción | Cuota diaria |
 |------|-------------|--------------|
 | **Developer Portal** | Aplicación en el [portal de desarrolladores Daikin](https://developer.cloud.daikineurope.com/) | 200 consultas/día |
-| **Mobile App** | Credenciales de la cuenta Onecta (aplicación móvil) | 3000 consultas/día |
+| **Mobile App** | Credenciales de la cuenta Onecta (aplicación móvil) **+ configuración Developer Portal (OAuth)** | 3000 consultas/día |
 
 Consulte la página [Autenticación]({{ site.baseurl }}/es_ES/authentification.html) para el detalle de cada modo.
 
@@ -32,8 +32,8 @@ Consulte la página [Autenticación]({{ site.baseurl }}/es_ES/authentification.h
 
 Según el modo elegido:
 
-- **Mobile App:** introduzca su **email Onecta** y su **contraseña Onecta**.
 - **Developer Portal:** introduzca el **Client ID** y el **Client Secret** de su aplicación Daikin Developer.
+- **Mobile App:** introduzca su **email Onecta** y su **contraseña Onecta**, **y luego** el **Client ID** y el **Client Secret** en el bloque **Developer Portal (OAuth)** mostrado debajo. Este modo también se apoya en el OAuth del portal de desarrolladores: el procedimiento de autorización es el mismo que en Developer Portal (consulte [Autenticación]({{ site.baseurl }}/es_ES/authentification.html)).
 
 ### Cuota API diaria
 
@@ -104,7 +104,7 @@ Desactive **Modelos desconocidos** únicamente si encuentra un comportamiento an
 | Opción | Predeterminado | Descripción |
 |--------|--------|-------------|
 | **WebSocket tiempo real** | Activado | Recibe cambios de estado en directo (solo modo Mobile App) |
-| **Puerto de autenticación** | 8765 | Puerto local para la conexión Developer Portal únicamente |
+| **Puerto de autenticación** | 8765 | Puerto local del callback OAuth (modos Developer Portal y Mobile App) |
 | **Prefijo MQTT** | daikinToMQTT | Dejar predeterminado salvo conflicto con otro plugin |
 
 ---

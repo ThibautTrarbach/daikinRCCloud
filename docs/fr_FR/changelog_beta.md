@@ -15,16 +15,23 @@ Toutes les modifications notables de ce plugin seront documentées sur cette pag
 - Pastille équipement **Cloud** / **Local** / **Les deux** (`_device.accessMode`)
 - Réglage **Intervalle polling LAN** (`daikin_local_pollIntervalSeconds`, défaut 60 s) — refresh local indépendant du quota cloud
 
+### Modifié — Plugin
+- Mode **Mobile App** : la page de configuration affiche aussi le bloc **Developer Portal (OAuth)** (Client ID / Client Secret, tutoriel, port d'authentification), car ce mode s'appuie également sur l'OAuth du portail développeur. Documentation mise à jour en conséquence
+
 ### Sécurité — Plugin
 - Les valeurs reçues du daemon (MQTT) ne sont plus interprétées comme des expressions Jeedom : elles sont enregistrées telles quelles (corrige une exécution de code possible via une valeur forgée)
 - Accès HTTP au dossier `data/` interdit (`.htaccess`) et `settings.yml` créé en `0600` : il contient le mot de passe Onecta, le client secret et les identifiants MQTT
 - Les identifiants MQTT ne sont plus écrits dans les logs en mode debug
 - Échappement des données affichées dans la pastille d'accès et le widget HVAC (dashboard, mobile, panel)
 - Panel mobile : seuls les équipements autorisés en lecture pour l'utilisateur sont affichés
+- Page équipement : les informations reçues du daemon (modèle, n° de série, SSID, rapport de debug…) sont affichées en texte brut et ne sont plus interprétées comme du HTML
+- Notification d'authentification : seules les URL Daikin (`daikin.eu`, `daikineurope.com`) ou du serveur de callback local sont affichées
 
 ### Corrigé — Plugin
 - Niveau de log **Erreur** transmis au daemon sous une valeur invalide (`danger`) : il est désormais envoyé comme `error`
 - Traductions de la page de configuration du plugin ignorées (section en double dans les fichiers de langue)
+- Enregistrer un équipement altérait les informations du daemon (`&`, `<`, `>` convertis en entités HTML, y compris dans le rapport de debug)
+- Page de configuration du plugin : boucle de rafraîchissement permanente (plusieurs dizaines par seconde) tant que la page restait ouverte
 
 ## [1.0.0] - 2026-10-24
 
