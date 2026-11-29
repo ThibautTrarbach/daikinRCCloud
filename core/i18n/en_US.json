@@ -1,5 +1,16 @@
 {
+  "plugins/daikinRCCloud/desktop/js/daikinRCCloud.config.js": {
+    "Intervalles invalides — estimation indisponible": "Invalid intervals — estimate unavailable",
+    "polls jour (intervalle": "day polls (interval",
+    "min)": "min)",
+    "polls nuit (intervalle": "night polls (interval",
+    "stats énergie =": "energy stats =",
+    "GET planifiés/jour": "scheduled GETs/day",
+    "Filet WebSocket actif (Mobile App)": "WebSocket safety net active (Mobile App)",
+    "Hors commandes, refresh post-action et redémarrage du daemon (+1 GET).": "Excluding commands, post-action refresh and daemon restart (+1 GET)."
+  },
   "plugins/daikinRCCloud/plugin_info/configuration.php": {
+    "Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local, optionnel avec le contrôle local activé.": "IPv4 addresses of the Online Controller modules, separated by space, comma or new line. Required in local mode, optional with local control enabled.",
     "401 - Accès non autorisé": "401 - Unauthorized access",
     "Informations globales": "Global information",
     "Version du plugin": "Plugin version",
@@ -66,7 +77,7 @@
     "Utilisez curl si Node.js est bloqué par le WAF Daikin (erreurs TLS ou 403).": "Use curl if Node.js is blocked by Daikin WAF (TLS errors or 403).",
     "Node.js (défaut)": "Node.js (default)",
     "curl (fallback WAF)": "curl (WAF fallback)",
-    "Le mode Mobile App utilise vos identifiants Onecta (même compte que l'application mobile). Quota API : 3000 requêtes/jour. Aucune configuration OAuth manuelle requise.": "Mobile App mode uses your Onecta credentials (same account as the mobile app). API quota: 3000 requests/day. No manual OAuth setup required.",
+    "Le mode Mobile App utilise vos identifiants Onecta (même compte que l'application mobile). Quota API : 3000 requêtes/jour. La configuration Developer Portal (Client ID / Secret et autorisation OAuth) est aussi requise.": "Mobile App mode uses your Onecta credentials (same account as the mobile app). API quota: 3000 requests/day. The Developer Portal setup (Client ID / Secret and OAuth authorization) is also required.",
     "Utilisé uniquement en mode Developer Portal pour le callback OAuth.": "Used only in Developer Portal mode for OAuth callback.",
     "Client ID": "Client ID",
     "Client ID de votre application Daikin Cloud. Obtenez-le sur developer.cloud.daikineurope.com": "Client ID of your Daikin Cloud application. Get it on developer.cloud.daikineurope.com",
@@ -106,7 +117,7 @@
     "Préfixe MQTT": "MQTT Prefix",
     "Préfixe à utiliser dans MQTT.": "Prefix to use in MQTT.",
     "Configuration des dépendances": "Dependency Configuration",
-    "Le daemon daikintomqtt >= 2.0.0 est obligatoire. Les branches release-stable, dev et release-dev ne sont plus supportées.": "daikintomqtt daemon >= 2.0.0 is required. release-stable, dev and release-dev branches are no longer supported.",
+    "Le daemon daikintomqtt >= 2.2.0 est obligatoire. Les branches release-stable, dev et release-dev ne sont plus supportées.": "daikintomqtt daemon >= 2.2.0 is required. release-stable, dev and release-dev branches are no longer supported.",
     "Type de référence": "Reference Type",
     "Choisissez si vous voulez installer une branche ou un commit spécifique": "Choose whether you want to install a branch or a specific commit",
     "Branche": "Branch",
@@ -131,7 +142,7 @@
     "Affiche les réglages de polling, de synchronisation post-action, MQTT et dépendances. Laissez désactivé si la configuration par défaut vous convient.": "Shows polling, post-action sync, MQTT and dependency settings. Leave disabled if default settings work for you.",
     "Affiche le polling, le tuning refresh, MQTT et les dépendances": "Shows polling, refresh tuning, MQTT and dependencies",
     "Connexion Daikin": "Daikin connection",
-    "Developer Portal : OAuth manuel via developer.cloud.daikineurope.com, quota 200 req/jour. Mobile App : email et mot de passe Onecta, quota 3000 req/jour + WebSocket temps réel.": "Developer Portal: manual OAuth via developer.cloud.daikineurope.com, 200 req/day quota. Mobile App: Onecta email and password, 3000 req/day quota + real-time WebSocket.",
+    "Developer Portal : OAuth manuel via developer.cloud.daikineurope.com, quota 200 req/jour. Mobile App : email et mot de passe Onecta en plus de la configuration Developer Portal (OAuth), quota 3000 req/jour + WebSocket temps réel.": "Developer Portal: manual OAuth via developer.cloud.daikineurope.com, 200 req/day quota. Mobile App: Onecta email and password in addition to the Developer Portal (OAuth) setup, 3000 req/day quota + real-time WebSocket.",
     "Developer Portal : quota API de 200 requêtes/jour. Configuration OAuth requise (Client ID / Secret).": "Developer Portal: 200 API requests/day quota. OAuth setup required (Client ID / Secret).",
     "Synchronisation et polling": "Synchronization and polling",
     "Comportement après action": "Post-action behavior",
@@ -156,7 +167,7 @@
     "Publie sur MQTT les capteurs en lecture seule (températures extérieures, diagnostics, etc.). Désactiver réduit le bruit MQTT si non utilisé. Défaut : activé.": "Publishes read-only sensors on MQTT (outdoor temperatures, diagnostics, etc.). Disabling reduces MQTT noise if unused. Default: enabled.",
     "Publication MQTT si delta": "MQTT publish on delta",
     "Ne publie sur MQTT que si la valeur a changé depuis la dernière lecture. Réduit le trafic MQTT. Défaut : activé.": "Only publishes on MQTT if the value changed since last read. Reduces MQTT traffic. Default: enabled.",
-    "Port local pour le callback OAuth (mode Developer Portal uniquement). Défaut : 8765. Vérifiez que ce port est libre et autorisé par votre pare-feu.": "Local port for OAuth callback (Developer Portal mode only). Default: 8765. Ensure this port is free and allowed by your firewall.",
+    "Port local pour le callback OAuth (modes Developer Portal et Mobile App). Défaut : 8765. Vérifiez que ce port est libre et autorisé par votre pare-feu.": "Local port for OAuth callback (Developer Portal and Mobile App modes). Default: 8765. Ensure this port is free and allowed by your firewall.",
     "Préfixe des topics MQTT utilisés par le daemon (ex: daikinToMQTT/deviceId). Doit correspondre à la configuration mqtt2. Défaut : daikinToMQTT.": "MQTT topic prefix used by the daemon (e.g. daikinToMQTT/deviceId). Must match mqtt2 configuration. Default: daikinToMQTT.",
     "Reçoit les mises à jour en temps réel depuis le cloud Daikin (mode Mobile App). Réduit fortement le polling nécessaire. Défaut : activé.": "Receives real-time updates from Daikin cloud (Mobile App mode). Greatly reduces polling needs. Default: enabled.",
     "Moteur HTTP pour les appels API. Utilisez curl si Node.js est bloqué par le WAF Daikin (erreurs TLS, 403 ou timeouts répétés). Défaut : Node.js.": "HTTP engine for API calls. Use curl if Node.js is blocked by Daikin WAF (TLS errors, 403 or repeated timeouts). Default: Node.js.",
@@ -182,7 +193,9 @@
     "Aucune requête GET cloud après une action. Seule la mise à jour locale (selon le mode de rafraîchissement choisi) est appliquée. Utile pour économiser le quota, mais sans vérification cloud.": "No cloud GET request after an action. Only the local update (according to the chosen refresh mode) is applied. Useful to save quota, but without cloud verification.",
     "timer - GET dédié après délai": "timer - Dedicated GET after delay",
     "disabled - Pas de GET cloud": "disabled - No cloud GET",
-    "Délai en secondes avant le rafraîchissement complet depuis le cloud après une action. Utilisé en mode 1 et 3. Valeur par défaut : 60 secondes.": "Delay in seconds before full cloud refresh after an action. Used in modes 1 and 3. Default: 60 seconds."
+    "Délai en secondes avant le rafraîchissement complet depuis le cloud après une action. Utilisé en mode 1 et 3. Valeur par défaut : 60 secondes.": "Delay in seconds before full cloud refresh after an action. Used in modes 1 and 3. Default: 60 seconds.",
+    "Erreur lors du chargement de la configuration : ": "Error loading configuration: ",
+    "En mode Mobile App, le daemon s'appuie aussi sur l'OAuth Developer Portal : renseignez le Client ID et le Client Secret ci-dessous, puis suivez la procédure d'autorisation (voir le tutoriel).": "In Mobile App mode, the daemon also relies on the Developer Portal OAuth: enter the Client ID and Client Secret below, then follow the authorization procedure (see the tutorial)."
   },
   "plugins/daikinRCCloud/desktop/php/daikinRCCloud.php": {
     "401 - Accès non autorisé": "401 - Unauthorized access",
@@ -238,6 +251,17 @@
     "Copiez ce rapport dans votre post Community pour aider au support.": "Copy this report into your Community post to help support."
   },
   "plugins/daikinRCCloud/desktop/js/daikinRCCloud.js": {
+    "Fourni par le daemon, mis à jour à chaque démarrage": "Provided by the daemon, updated at each start",
+    "Appareil non supporté": "Unsupported device",
+    "Cet appareil n'est pas pilotable. Créez un post sur la communauté Jeedom avec le rapport de debug ci-dessous.": "This device cannot be controlled. Create a post on the Jeedom community with the debug report below.",
+    "Support partiel": "Partial support",
+    "Cet appareil utilise un mapping automatique. Créez un post sur la communauté Jeedom pour améliorer la prise en charge.": "This device uses automatic mapping. Create a post on the Jeedom community to improve support.",
+    "Écarts settable détectés": "Settable mismatches detected",
+    "Certains datapoints sont settable côté API mais mappés en lecture seule. Consultez le détail ci-dessous.": "Some datapoints are settable in the API but mapped as read-only. See the details below.",
+    "Configuration incomplète": "Incomplete configuration",
+    "La configuration statique ne couvre pas tous les datapoints API. Signalez-le sur la communauté Jeedom avec le rapport de debug.": "The static configuration does not cover all API datapoints. Report it on the Jeedom community with the debug report.",
+    "Rapport de debug copié dans le presse-papiers.": "Debug report copied to the clipboard.",
+    "Impossible de copier le rapport de debug.": "Unable to copy the debug report.",
     "Nom de la commande": "Command name",
     "Choisir une icône": "Choose an icon",
     "Commande info liée": "Linked info command",
@@ -250,13 +274,21 @@
     "Unité": "Unit",
     "Supprimer la commande": "Delete command",
     "Aucun rapport de debug disponible.": "No debug report available.",
-    "L'URL du post Community est très longue ; l'ouverture peut échouer selon le navigateur.": "The Community post URL is very long; opening it may fail depending on the browser."
+    "L'URL du post Community est très longue ; l'ouverture peut échouer selon le navigateur.": "The Community post URL is very long; opening it may fail depending on the browser.",
+    "chemin actif": "active path",
+    "Daikin Onecta": "Daikin Onecta",
+    "Cloud": "Cloud",
+    "Daikin Online Control": "Daikin Online Control",
+    "Local": "Local",
+    "Daikin Onecta + Daikin Online Control (local prioritaire)": "Daikin Onecta + Daikin Online Control (local preferred)",
+    "Les deux": "Both"
   },
   "plugins/daikinRCCloud/core/ajax/daikinRCCloud.ajax.php": {
     "401 - Accès non autorisé": "401 - Unauthorized access",
     "Aucune méthode correspondante à": "No method corresponding to"
   },
   "plugins/daikinRCCloud/core/class/daikinRCCloud.class.php": {
+    "Mode local : renseignez au moins une adresse IP de module": "Local mode: enter at least one module IP address",
     "Veuillez vérifier la configuration": "Please check the configuration",
     "Le plugin mqtt2 n'est pas installé": "The mqtt2 plugin is not installed",
     "Le démon mqtt2 n'est pas demarré": "The mqtt2 daemon is not started",
@@ -265,7 +297,7 @@
     "Format de message MQTT invalide ou préfixe incorrect": "Invalid MQTT message format or incorrect prefix",
     "Événement invalide pour la clé : ": "Invalid event for key: ",
     "Impossible de créer ou récupérer l'équipement pour : ": "Unable to create or retrieve equipment for: ",
-    "Erreur lors de l'évaluation de la valeur pour ": "Error evaluating value for ",
+    "Erreur lors de la mise à jour de la valeur pour ": "Error updating value for ",
     "Erreur : ": "Error: ",
     "Commande info liée introuvable (ID: ": "Linked info command not found (ID: ",
     "Type 'other' non reconnu pour l'action : ": "Type 'other' not recognized for action: ",
@@ -273,7 +305,7 @@
     "Options invalides pour select : ": "Invalid options for select: ",
     "Sous-type non géré : ": "Unhandled subtype: ",
     "Impossible de déterminer la valeur de l'action": "Unable to determine action value",
-    "Le daemon daikintomqtt >= 2.0.0 est requis. Réinstallez les dépendances du plugin.": "daikintomqtt daemon >= 2.0.0 is required. Reinstall the plugin dependencies.",
+    "Le daemon daikintomqtt >= 2.2.0 est requis. Réinstallez les dépendances du plugin.": "daikintomqtt daemon >= 2.2.0 is required. Reinstall the plugin dependencies.",
     "Appareil non supporté détecté : ": "Unsupported device detected: ",
     "Créez un post sur la communauté Jeedom avec les informations de debug de l'équipement.": "Create a post on the Jeedom community with the equipment debug information.",
     "Support partiel détecté : ": "Partial support detected: ",
@@ -281,16 +313,16 @@
     "Configuration incomplète détectée : ": "Incomplete configuration detected: ",
     "Signalez-le sur la communauté Jeedom avec le rapport de debug.": "Report it on the Jeedom community with the debug report.",
     "Authentification Daikin requise : ": "Daikin authentication required: ",
-    "Authentification Daikin expirée. Le délai est dépassé. Redémarrez le daemon et réessayez.": "Daikin authentication expired. The timeout was reached. Restart the daemon and try again."
+    "Authentification Daikin expirée. Le délai est dépassé. Redémarrez le daemon et réessayez.": "Daikin authentication expired. The timeout was reached. Restart the daemon and try again.",
+    "Impossible de protéger le dossier data (écriture .htaccess)": "Unable to protect the data folder (.htaccess write)",
+    "Impossible d'écrire le fichier de configuration du daemon": "Unable to write the daemon configuration file",
+    "URL d'authentification refusée (ni Daikin, ni serveur local) : ": "Authentication URL rejected (neither Daikin nor local server): "
   },
   "plugins/daikinRCCloud/plugin_info/install.php": {
     "Une mise à jour des dépendances sera nécessaire": "A dependency update will be necessary",
     "Erreur lors de la suppression du dossier daemon : ": "Error deleting daemon folder: ",
     "Erreur lors de la récupération de la version du plugin : ": "Error retrieving plugin version: ",
     "Migration daemon V1 → V2 : branche mise à jour vers release-beta": "Daemon V1 → V2 migration: branch updated to release-beta"
-  },
-  "plugins/daikinRCCloud/plugin_info/configuration.php": {
-    "Erreur lors du chargement de la configuration : ": "Error loading configuration: "
   },
   "info.json": {
     "Plugin pour gérer les appareils Daikin via le cloud ONECTA": "Plugin to manage Daikin devices via ONECTA cloud"

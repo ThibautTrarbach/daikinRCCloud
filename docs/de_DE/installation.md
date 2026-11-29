@@ -12,8 +12,9 @@ Diese Anleitung führt Sie durch die Installation des Plugins und das Sichtbarma
 Stellen Sie sicher, dass Sie Folgendes haben:
 
 - Jeedom **4.4** oder neuer
-- Zugang zur Daikin-Cloud: **Developer Portal** (Client ID / Client Secret) oder **Mobile App** (Onecta-E-Mail / Passwort) — siehe [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html)
-- Ihre Daikin-Geräte bereits konfiguriert und in der Onecta-App sichtbar
+- Zugang zur Daikin-Cloud: **Developer Portal** (Client ID / Client Secret) oder **Mobile App** (Onecta-E-Mail / Passwort + Client ID / Client Secret) — siehe [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html)
+- Oder, ohne Cloud: **Online-Controller**-Module (`BRP069A42` / `A43` / `B41`), die im LAN erreichbar sind, für den Modus **Nur lokal (LAN)**
+- Im Cloud-Modus: Ihre Daikin-Geräte bereits konfiguriert und in der Onecta-App sichtbar
 
 ## Schritt 1: Plugin installieren
 
@@ -42,10 +43,10 @@ Das Plugin benötigt zusätzliche Komponenten, um zu funktionieren. Jeedom insta
 ## Schritt 4: Daikin-Verbindung konfigurieren
 
 1. Öffnen Sie **Plugins → Daikin ONECTA → Konfiguration**.
-2. Wählen Sie den Authentifizierungsmodus: **Developer Portal (OAuth)** oder **Mobile App**.
-3. Geben Sie die entsprechenden Zugangsdaten ein (Client ID / Client Secret oder Onecta-E-Mail / Passwort).
+2. Wählen Sie den Authentifizierungsmodus: **Developer Portal (OAuth)**, **Mobile App** oder **Nur lokal (LAN)**.
+3. Geben Sie die entsprechenden Zugangsdaten ein: Client ID / Client Secret im Developer-Portal-Modus; Onecta-E-Mail / Passwort **und** Client ID / Client Secret im Mobile-App-Modus; im Modus „Nur lokal“ die IPs der Module im Abschnitt **Lokale Steuerung (LAN)** (kein OAuth-Verfahren).
 4. Klicken Sie auf **Speichern**.
-5. Starten Sie den Plugin-Dienst. Für den Developer-Portal-Modus folgen Sie dem OAuth-Verfahren in [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html).
+5. Starten Sie den Plugin-Dienst und folgen Sie dem OAuth-Verfahren in [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html). Es ist im Developer-Portal- **und** im Mobile-App-Modus erforderlich, nicht im Modus „Nur lokal“.
 
 ## Schritt 5: Plugin-Dienst starten
 

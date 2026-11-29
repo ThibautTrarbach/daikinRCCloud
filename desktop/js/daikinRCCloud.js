@@ -45,9 +45,9 @@ function addCmdToTable(_cmd) {
   tr += '<label class="checkbox-inline"><input type="checkbox" class="cmdAttr" data-l1key="isHistorized" checked/>{{Historiser}}</label> '
   tr += '<label class="checkbox-inline"><input type="checkbox" class="cmdAttr" data-l1key="display" data-l2key="invertBinary"/>{{Inverser}}</label> '
   tr += '<div style="margin-top:7px;">'
-  tr += '<input class="tooltips cmdAttr form-control input-sm" data-l1key="configuration" data-l2key="minValue" placeholder="{{Min}}" title="{{Min}}" style="width:30%;max-width:80px;display:inline-block;margin-right:2px;">'
-  tr += '<input class="tooltips cmdAttr form-control input-sm" data-l1key="configuration" data-l2key="maxValue" placeholder="{{Max}}" title="{{Max}}" style="width:30%;max-width:80px;display:inline-block;margin-right:2px;">'
-  tr += '<input class="tooltips cmdAttr form-control input-sm" data-l1key="unite" placeholder="{{Unité}}" title="{{Unité}}" style="width:30%;max-width:80px;display:inline-block;margin-right:2px;">'
+  tr += '<input class="tooltips cmdAttr form-control input-sm" data-l1key="configuration" data-l2key="minValue" placeholder="{{Min}}" title="{{Min}} : {{Fourni par le daemon, mis à jour à chaque démarrage}}" readonly style="width:30%;max-width:80px;display:inline-block;margin-right:2px;">'
+  tr += '<input class="tooltips cmdAttr form-control input-sm" data-l1key="configuration" data-l2key="maxValue" placeholder="{{Max}}" title="{{Max}} : {{Fourni par le daemon, mis à jour à chaque démarrage}}" readonly style="width:30%;max-width:80px;display:inline-block;margin-right:2px;">'
+  tr += '<input class="tooltips cmdAttr form-control input-sm" data-l1key="unite" placeholder="{{Unité}}" title="{{Unité}} : {{Fourni par le daemon, mis à jour à chaque démarrage}}" readonly style="width:30%;max-width:80px;display:inline-block;margin-right:2px;">'
   tr += '</div>'
   tr += '</td>'
   tr += '<td>'
@@ -108,14 +108,14 @@ document.getElementById('div_pageContainer').addEventListener('click', function(
   if (debugTarget) {
     const report = readEqConfig('debugReport')
     if (!report) {
-      jeedomUtils.showAlert({ message: '{{Aucun rapport de debug disponible.}}', level: 'warning' })
+      jeedomUtils.showAlert({ message: "{{Aucun rapport de debug disponible.}}", level: 'warning' })
       return
     }
     const gatewayModelResolved = readEqConfig('gatewayModelResolved') || 'none'
     const url = buildDebugCommunityPostUrl(report, gatewayModelResolved)
     if (url.length > 8000) {
       jeedomUtils.showAlert({
-        message: '{{L\'URL du post Community est très longue ; l\'ouverture peut échouer selon le navigateur.}}',
+        message: "{{L'URL du post Community est très longue ; l'ouverture peut échouer selon le navigateur.}}",
         level: 'warning'
       })
     }
@@ -157,6 +157,30 @@ function readEqConfig(key) {
   return el.value !== undefined ? el.value : (el.textContent || '')
 }
 
+/*
+ * Les infos venant du daemon sont portées par des <input type="hidden" class="eqLogicAttr"> :
+ * le core écrit les span/div/pre eqLogicAttr via innerHTML (XSS) et les relit via innerHTML
+ * à la sauvegarde (corruption de & < >). L'affichage passe par [data-daikin-display], en textContent.
+ */
+function setDaikinDisplay(key, value) {
+  document.querySelectorAll('[data-daikin-display="' + String(key).replaceAll('"', '') + '"]').forEach(function(el) {
+    el.textContent = value || ''
+  })
+}
+
+function refreshDaikinDisplays() {
+  document.querySelectorAll('[data-daikin-display]').forEach(function(el) {
+    el.textContent = readEqConfig(el.getAttribute('data-daikin-display')) || ''
+  })
+}
+
+document.getElementById('div_pageContainer').addEventListener('change', function(event) {
+  const target = event.target
+  if (target && target.matches && target.matches('input[type="hidden"].eqLogicAttr[data-l1key="configuration"][data-l2key]')) {
+    setDaikinDisplay(target.getAttribute('data-l2key'), target.value)
+  }
+})
+
 function updateDaikinDeviceInfoPanel() {
   const panel = document.querySelector('.eqDefault')
   if (!panel) return
@@ -177,8 +201,58 @@ function formatJsonConfig(raw) {
   }
 }
 
+function updateAccessModeBadge() {
+  const badge = document.getElementById('daikin_accessModeBadge')
+  if (!badge) return
+  const mode = (readEqConfig('accessMode') || 'cloud').toLowerCase()
+  const path = readEqConfig('controlPath') || ''
+  const titleExtra = path ? (' — {{chemin actif}} : ' + path) : ''
+  // controlPath vient du daemon (MQTT) : construire via le DOM, jamais via innerHTML
+  let cls = 'label-info'
+  let title = '{{Daikin Onecta}}'
+  let text = '{{Cloud}}'
+  if (mode === 'local') {
+    cls = 'label-success'
+    title = '{{Daikin Online Control}}'
+    text = '{{Local}}'
+  } else if (mode === 'hybrid') {
+    cls = 'label-warning'
+    title = '{{Daikin Onecta + Daikin Online Control (local prioritaire)}}'
+    text = '{{Les deux}}'
+  }
+  const span = document.createElement('span')
+  span.className = 'label ' + cls
+  span.title = title + titleExtra
+  span.textContent = text
+  badge.replaceChildren(span)
+}
+
+function isLanCompatibleGatewayModel(raw) {
+  const model = String(raw || '').trim().toUpperCase().replace(/\s+/g, '')
+  return model === 'BRP069A42' || model === 'BRP069A43' || model === 'BRP069B41'
+}
+
+function updateLocalIpOverrideVisibility() {
+  const group = document.getElementById('daikin_localIpOverride_group')
+  if (!group) return
+  const isBridge = readEqAttr('logicalId') === DAIKIN_BRIDGE_LOGICAL_ID
+  if (isBridge) {
+    group.style.display = 'none'
+    return
+  }
+  const accessMode = (readEqConfig('accessMode') || '').toLowerCase()
+  const show = accessMode === 'local'
+    || isLanCompatibleGatewayModel(readEqConfig('modelInfo'))
+    || isLanCompatibleGatewayModel(readEqConfig('gatewayModelResolved'))
+    || isLanCompatibleGatewayModel(readEqConfig('gatewayModelRaw'))
+  group.style.display = show ? '' : 'none'
+}
+
 function updateDaikinSupportUi() {
+  refreshDaikinDisplays()
   updateDaikinDeviceInfoPanel()
+  updateAccessModeBadge()
+  updateLocalIpOverrideVisibility()
 
   const supportStatus = readEqConfig('supportStatus') || 'full'
   const configCoverage = readEqConfig('configCoverage') || 'complete'
@@ -221,20 +295,20 @@ function updateDaikinSupportUi() {
 
     if (supportStatus === 'unsupported') {
       alertInner.classList.add('alert-danger')
-      alertTitle.textContent = 'Appareil non supporté'
-      alertMessage.textContent = 'Cet appareil n\'est pas pilotable. Créez un post sur la communauté Jeedom avec le rapport de debug ci-dessous.'
+      alertTitle.textContent = "{{Appareil non supporté}}"
+      alertMessage.textContent = "{{Cet appareil n'est pas pilotable. Créez un post sur la communauté Jeedom avec le rapport de debug ci-dessous.}}"
     } else if (supportStatus === 'partial') {
       alertInner.classList.add('alert-warning')
-      alertTitle.textContent = 'Support partiel'
-      alertMessage.textContent = 'Cet appareil utilise un mapping automatique. Créez un post sur la communauté Jeedom pour améliorer la prise en charge.'
+      alertTitle.textContent = "{{Support partiel}}"
+      alertMessage.textContent = "{{Cet appareil utilise un mapping automatique. Créez un post sur la communauté Jeedom pour améliorer la prise en charge.}}"
     } else if (settableMismatches && !unmappedDatapoints) {
       alertInner.classList.add('alert-warning')
-      alertTitle.textContent = 'Écarts settable détectés'
-      alertMessage.textContent = 'Certains datapoints sont settable côté API mais mappés en lecture seule. Consultez le détail ci-dessous.'
+      alertTitle.textContent = "{{Écarts settable détectés}}"
+      alertMessage.textContent = "{{Certains datapoints sont settable côté API mais mappés en lecture seule. Consultez le détail ci-dessous.}}"
     } else {
       alertInner.classList.add('alert-warning')
-      alertTitle.textContent = 'Configuration incomplète'
-      alertMessage.textContent = 'La configuration statique ne couvre pas tous les datapoints API. Signalez-le sur la communauté Jeedom avec le rapport de debug.'
+      alertTitle.textContent = "{{Configuration incomplète}}"
+      alertMessage.textContent = "{{La configuration statique ne couvre pas tous les datapoints API. Signalez-le sur la communauté Jeedom avec le rapport de debug.}}"
     }
   }
 
@@ -315,15 +389,15 @@ document.getElementById('div_pageContainer').addEventListener('click', function(
 
   const report = readEqConfig('debugReport')
   if (!report) {
-    jeedomUtils.showAlert({ message: 'Aucun rapport de debug disponible.', level: 'warning' })
+    jeedomUtils.showAlert({ message: "{{Aucun rapport de debug disponible.}}", level: 'warning' })
     return
   }
 
   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
     navigator.clipboard.writeText(report).then(function() {
-      jeedomUtils.showAlert({ message: 'Rapport de debug copié dans le presse-papiers.', level: 'success' })
+      jeedomUtils.showAlert({ message: "{{Rapport de debug copié dans le presse-papiers.}}", level: 'success' })
     }).catch(function() {
-      jeedomUtils.showAlert({ message: 'Impossible de copier le rapport de debug.', level: 'danger' })
+      jeedomUtils.showAlert({ message: "{{Impossible de copier le rapport de debug.}}", level: 'danger' })
     })
     return
   }
@@ -336,9 +410,9 @@ document.getElementById('div_pageContainer').addEventListener('click', function(
   textarea.select()
   try {
     document.execCommand('copy')
-    jeedomUtils.showAlert({ message: 'Rapport de debug copié dans le presse-papiers.', level: 'success' })
+    jeedomUtils.showAlert({ message: "{{Rapport de debug copié dans le presse-papiers.}}", level: 'success' })
   } catch (e) {
-    jeedomUtils.showAlert({ message: 'Impossible de copier le rapport de debug.', level: 'danger' })
+    jeedomUtils.showAlert({ message: "{{Impossible de copier le rapport de debug.}}", level: 'danger' })
   }
   document.body.removeChild(textarea)
 })

@@ -7,6 +7,49 @@ title: Changelog Daikin ONECTA (Beta)
 
 Toutes les modifications notables de ce plugin seront documentées sur cette page.
 
+## [1.1.0] - 2026-11-29
+
+> Version minimale du daemon requise : **2.2.0** (le plugin refuse de démarrer un daemon plus ancien ; réinstallez les dépendances)
+
+### Ajouté — Plugin
+- Contrôle local LAN (Online Controller) : config plugin + override IP par équipement ; le daemon privilégie le LAN si joignable
+- Mode d’auth **Local uniquement (LAN)** : démarrage sans Onecta
+- Pastille équipement **Cloud** / **Local** / **Les deux** (`_device.accessMode`)
+- Réglage **Intervalle polling LAN** (`daikin_local_pollIntervalSeconds`, défaut 60 s) — refresh local indépendant du quota cloud
+
+### Modifié — Plugin
+- Mode **Mobile App** : la page de configuration affiche aussi le bloc **Developer Portal (OAuth)** (Client ID / Client Secret, tutoriel, port d'authentification), car ce mode s'appuie également sur l'OAuth du portail développeur. Documentation mise à jour en conséquence
+- Page de configuration : section **Contrôle local (LAN)** dédiée, visible sans cocher **Configuration avancée**. La case **Activer le contrôle local** est masquée en mode **Local uniquement** ; IP, timeout et polling LAN s'affichent quand le LAN est actif
+- Logs : les versions du plugin et du daemon ne sont plus écrites en niveau info à chaque lecture (niveau debug)
+
+### Modifié — Documentation
+- Contrôle local (LAN), mode **Local uniquement**, pastille d'accès, champs Min/Max/Unité grisés et rafraîchissement du widget documentés (installation, configuration, authentification, utilisation, quotas, dépannage) dans toutes les langues
+
+### Sécurité — Plugin
+- Les valeurs reçues du daemon (MQTT) ne sont plus interprétées comme des expressions Jeedom : elles sont enregistrées telles quelles (corrige une exécution de code possible via une valeur forgée)
+- Accès HTTP au dossier `data/` interdit (`.htaccess`) et `settings.yml` créé en `0600` : il contient le mot de passe Onecta, le client secret et les identifiants MQTT
+- Les identifiants MQTT ne sont plus écrits dans les logs en mode debug
+- Échappement des données affichées dans la pastille d'accès et le widget HVAC (dashboard, mobile, panel)
+- Panel mobile : seuls les équipements autorisés en lecture pour l'utilisateur sont affichés
+- Page équipement : les informations reçues du daemon (modèle, n° de série, SSID, rapport de debug…) sont affichées en texte brut et ne sont plus interprétées comme du HTML
+- Notification d'authentification : seules les URL Daikin (`daikin.eu`, `daikineurope.com`) ou du serveur de callback local sont affichées
+
+### Corrigé — Plugin
+- Widget du plugin : icônes dédiées pour les directions (oscillation horizontale / verticale, arrêt, windNice, flux sol) ; les valeurs sans icône dédiée (fixed, valeurs inconnues) affichent leur texte sous l'icône dans la bulle au lieu de déborder en blanc sur blanc ; libellé complet en infobulle ; dans l'onglet Direction, seul le bouton actif de chaque axe est surligné
+- Widget du plugin (dashboard, mobile, panel) : les boutons +/− de consigne s'affichent tout de suite et se cumulent (ex. 4 clics = +2 °C) ; une seule commande part 1 s après le dernier clic
+- Widget du plugin : l'affichage se met à jour sans recharger la page après une commande (le commentaire en tête des templates bloquait le redessin par le core)
+- Contrôle local : les IP des modules saisies dans la configuration étaient perdues à la sauvegarde (champ en double enregistré en tableau), ce qui empêchait le démarrage en mode **Local uniquement**. Un seul champ subsiste, les valeurs abîmées sont réparées à la mise à jour, et la page de santé du démon indique clairement qu'une IP est requise en mode local
+- Widget HVAC du plugin : il se met désormais à jour à chaque changement de valeur, sans recharger la page, en gardant la zone et l'onglet sélectionnés
+- Installation des dépendances en mode **Commit** : une référence invalide installait silencieusement la branche par défaut ; l'erreur est maintenant détectée et le téléchargement de secours est tenté
+- Pas de consigne : 0,5 °C partout (dashboard, mobile, panel) ; le dashboard passait à tort au degré entier sur la plage 18–32 °C
+- Commandes existantes : bornes min/max, unité et listes de valeurs suivent désormais le daemon à chaque démarrage. Sur la page équipement, les champs Min, Max et Unité sont grisés : une valeur personnalisée auparavant est remplacée par celle du daemon (le nom, la visibilité et l'historisation restent les vôtres)
+- Traductions : estimation du polling, messages du panneau de support et du rapport de debug désormais traduits
+- Niveau de log **Erreur** transmis au daemon sous une valeur invalide (`danger`) : il est désormais envoyé comme `error`
+- Traductions de la page de configuration du plugin ignorées (section en double dans les fichiers de langue)
+- Enregistrer un équipement altérait les informations du daemon (`&`, `<`, `>` convertis en entités HTML, y compris dans le rapport de debug)
+- Page de configuration du plugin : boucle de rafraîchissement permanente (plusieurs dizaines par seconde) tant que la page restait ouverte
+- Alerte de support partiel : plus d'avertissement PHP quand le daemon n'envoie pas `supportStatus` (support considéré complet)
+
 ## [1.0.0] - 2026-10-24
 
 > **Release candidate** vers la branche stable — le plugin **1.0.0** est prêt.

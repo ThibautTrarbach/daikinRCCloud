@@ -12,7 +12,15 @@ Cette page explique comment utiliser vos appareils Daikin au quotidien dans Jeed
 1. Ouvrez **Plugins → Daikin ONECTA**.
 2. Vos appareils apparaissent sous **Mes équipements**, sous forme de cartes.
 
-Ils sont ajoutés **automatiquement** lors de la première synchronisation. Il n'y a pas de bouton « Ajouter un équipement ».
+Ils sont ajoutés **automatiquement** lors de la première synchronisation (cloud Onecta). Les modules **locaux uniquement** (Online Controller) s’ajoutent via les IP renseignées dans la configuration plugin.
+
+Chaque carte affiche une pastille :
+
+| Pastille | Signification |
+|----------|----------------|
+| **Cloud** | Pilotage via Onecta uniquement |
+| **Local** | Pilotage LAN uniquement (module non lié au cloud) |
+| **Les deux** | Cloud + LAN ; le daemon privilégie le local si joignable |
 
 ### Pont système Daikin2MQTT Bridge
 
@@ -58,6 +66,8 @@ Dans l'onglet **Équipement**, un encadré affiche les informations remontées p
 Les commandes sont créées automatiquement selon votre modèle d'appareil. Elles se trouvent dans l'onglet **Commandes** de chaque équipement.
 
 > **Note :** toutes les commandes ci-dessous ne sont pas forcément disponibles sur votre appareil. Cela dépend du modèle.
+
+Pour un inventaire exhaustif (info / action, liaisons, types) par famille de modèle, voir le catalogue maintenu côté daemon : [jeedom-commands-catalog.md](https://github.com/ThibautTrarbach/daikintomqtt/blob/master/docs/jeedom-commands-catalog.md) (dépôt daikintomqtt).
 
 ### Pilotage principal
 
@@ -142,6 +152,8 @@ Ces options se trouvent dans l'onglet **Équipement** de chaque appareil Daikin 
 
 Sur les appareils multi-zones (ex. Altherma), un **sélecteur de zone** apparaît en haut de la tuile. Les onglets absents (pas de ventilateur, etc.) sont masqués automatiquement.
 
+Le widget se met à jour dès qu'une valeur change, sans recharger la page, en conservant la zone et l'onglet sélectionnés. La consigne se règle par pas de **0,5 °C** (dashboard, mobile et panel).
+
 > Le widget HVAC est **désactivé par défaut** pour ne pas changer le comportement des installations existantes.
 
 ### Tuiles Jeedom standard
@@ -188,8 +200,10 @@ Pour créer un scénario, allez dans **Outils → Scénarios** et utilisez les c
 Les commandes sont générées automatiquement par le plugin. Vous pouvez :
 
 - Renommer une commande
-- Changer sa visibilité
-- Modifier son unité ou son icône
+- Changer sa visibilité et son historisation
+- Modifier son icône
+
+Les champs **Min**, **Max** et **Unité** sont grisés : ils sont fournis par le daemon et réappliqués à chaque démarrage (une valeur personnalisée auparavant est remplacée). Les listes de valeurs suivent aussi le daemon.
 
 > **Attention :** évitez de supprimer des commandes générées automatiquement. Elles peuvent être recréées lors de la prochaine synchronisation.
 

@@ -53,7 +53,43 @@ class daikinRCCloud extends eqLogic
         'ipAddress',
         'macAddress',
         'indoorUnitSoftwareVersion',
+        'accessMode',
+        'controlPath',
     );
+
+    /**
+     * Modèles Online Controller compatibles LAN (aligné daemon).
+     * @param string $model
+     * @return bool
+     */
+    public static function isLanCompatibleGatewayModel($model)
+    {
+        $normalized = strtoupper(preg_replace('/\s+/', '', trim((string) $model)));
+        return in_array($normalized, array('BRP069A42', 'BRP069A43', 'BRP069B41'), true);
+    }
+
+    /**
+     * Pastille Cloud / Local / Les deux selon _device.accessMode
+     * @param string $accessMode
+     * @param string $controlPath
+     * @return string HTML
+     */
+    public static function accessModeBadgeHtml($accessMode, $controlPath = '')
+    {
+        $mode = strtolower(trim((string) $accessMode));
+        if ($mode === '') {
+            $mode = 'cloud';
+        }
+        $path = trim((string) $controlPath);
+        $titleExtra = ($path !== '') ? (' — {{chemin actif}} : ' . htmlspecialchars($path, ENT_QUOTES, 'UTF-8')) : '';
+        if ($mode === 'local') {
+            return '<span class="label label-success" title="{{Daikin Online Control}}' . $titleExtra . '">{{Local}}</span>';
+        }
+        if ($mode === 'hybrid') {
+            return '<span class="label label-warning" title="{{Daikin Onecta + Daikin Online Control (local prioritaire)}}' . $titleExtra . '">{{Les deux}}</span>';
+        }
+        return '<span class="label label-info" title="{{Daikin Onecta}}' . $titleExtra . '">{{Cloud}}</span>';
+    }
     const DEVICE_INFO_CMD_LOGICAL_IDS = array(
         '_gatewayIpAddress',
         '_gatewayMacAddress',
@@ -78,11 +114,11 @@ class daikinRCCloud extends eqLogic
      * Vérifie que le daemon installé respecte la version minimale requise
      * @throws Exception
      */
-    public static function assertMinDaemonVersion($minVersion = '2.0.0')
+    public static function assertMinDaemonVersion($minVersion = '2.2.0')
     {
         $version = self::getDeamonVersion();
         if ($version === '0.0.0' || version_compare($version, $minVersion, '<')) {
-            throw new Exception('{{Le daemon daikintomqtt >= 2.0.0 est requis. Réinstallez les dépendances du plugin.}}');
+            throw new Exception('{{Le daemon daikintomqtt >= 2.2.0 est requis. Réinstallez les dépendances du plugin.}}');
         }
     }
 
@@ -97,7 +133,7 @@ class daikinRCCloud extends eqLogic
             $return['state'] = 'nok';
         } elseif (!file_exists(__DIR__ . '/../../resources/daikintomqtt/main.js')) {
             $return['state'] = 'nok';
-        } elseif (!self::isDaemonVersionAtLeast('2.0.0')) {
+        } elseif (!self::isDaemonVersionAtLeast('2.2.0')) {
             $return['state'] = 'nok';
         }
 
@@ -121,10 +157,11 @@ class daikinRCCloud extends eqLogic
         $daikin_path = realpath(dirname(__FILE__) . '/../../resources/daikintomqtt');
         $data_path = dirname(__FILE__) . '/../../data/deamon';
         if (!is_dir($data_path)) {
-            mkdir($data_path, 0755, true);
+            mkdir($data_path, 0750, true);
         }
+        self::secureDataDirectory();
         $data_path = realpath(dirname(__FILE__) . '/../../data/deamon');
-        self::assertMinDaemonVersion('2.0.0');
+        self::assertMinDaemonVersion('2.2.0');
         self::configureSettings($data_path);
         $mainScript = $daikin_path . '/main.js';
         if (!file_exists($mainScript)) {
@@ -207,6 +244,12 @@ class daikinRCCloud extends eqLogic
                 $return['launchable_message'] = '{{Le démon mqtt2 n\'est pas demarré}}';
             }
         }
+        // Le daemon refuse de démarrer en mode local sans IP : le dire ici plutôt qu'un simple NOK
+        if (config::byKey('daikin_authMode', 'daikinRCCloud', 'developer_portal') === 'local'
+            && count(self::parseLocalDeviceIps(config::byKey('daikin_local_devices', 'daikinRCCloud', ''))) === 0) {
+            $return['launchable'] = 'nok';
+            $return['launchable_message'] = '{{Mode local : renseignez au moins une adresse IP de module}}';
+        }
         return $return;
     }
 
@@ -215,21 +258,75 @@ class daikinRCCloud extends eqLogic
         return !empty(system::ps('daikintomqtt/main.js'));
     }
 
-    public static function configureSettings($_path)
+    /**
+     * Interdit l'accès HTTP au dossier data/ (settings.yml avec secrets en clair,
+     * tokensets OAuth du daemon). Le dossier est sous la racine web de Jeedom.
+     * Sans effet sous Nginx (pas de .htaccess).
+     */
+    public static function secureDataDirectory()
     {
-        self::assertMinDaemonVersion('2.0.0');
-        // V3 — décommenter quand le daemon >= 3.0.0 sera disponible
-        // if (self::isDaemonVersionAtLeast('3.0.0')) {
-        //     self::configureSettingsV3($_path);
-        //     return;
-        // }
-        self::configureSettingsV2($_path);
+        $dataDir = dirname(__FILE__) . '/../../data';
+        if (!is_dir($dataDir)) {
+            mkdir($dataDir, 0750, true);
+        }
+        $htaccess = $dataDir . '/.htaccess';
+        $content = "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n"
+            . "<IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n</IfModule>\n";
+        if (!file_exists($htaccess) || file_get_contents($htaccess) !== $content) {
+            if (@file_put_contents($htaccess, $content) === false) {
+                log::add('daikinRCCloud', 'error', '[' . __FUNCTION__ . '] ' . '{{Impossible de protéger le dossier data (écriture .htaccess)}}');
+            }
+        }
     }
 
     /**
-     * Configuration pour daemon version 2.0.0+
+     * Copie des infos mqtt2 sans les identifiants, pour les logs.
+     * @param array $mqttInfos
+     * @return array
      */
-    private static function configureSettingsV2($_path)
+    private static function maskMqttInfosForLog($mqttInfos)
+    {
+        if (!is_array($mqttInfos)) {
+            return $mqttInfos;
+        }
+        foreach (array('password', 'user') as $key) {
+            if (isset($mqttInfos[$key]) && $mqttInfos[$key] !== '') {
+                $mqttInfos[$key] = '***';
+            }
+        }
+        return $mqttInfos;
+    }
+
+    /**
+     * Niveau de log Jeedom (100 debug, 200 info, 300 warning, 400 error, 1000 aucun)
+     * vers un niveau winston accepté par le daemon (error|warn|info|debug|verbose).
+     * @return string
+     */
+    private static function getDaemonLogLevel()
+    {
+        $lvlConfig = config::byKey('log::level::daikinRCCloud', 'core', array());
+        if (!is_array($lvlConfig)) {
+            return 'info';
+        }
+        if (isset($lvlConfig['100']) && $lvlConfig['100'] == '1') {
+            return 'debug';
+        }
+        if (isset($lvlConfig['200']) && $lvlConfig['200'] == '1') {
+            return 'info';
+        }
+        if (isset($lvlConfig['300']) && $lvlConfig['300'] == '1') {
+            return 'warn';
+        }
+        if ((isset($lvlConfig['400']) && $lvlConfig['400'] == '1') || (isset($lvlConfig['1000']) && $lvlConfig['1000'] == '1')) {
+            return 'error';
+        }
+        return 'info';
+    }
+
+    /**
+     * Écrit data/deamon/settings.yml à partir des clés de config daikin_*
+     */
+    private static function configureSettings($_path)
     {
         $file = $_path . '/settings.yml';
         $settings = array();
@@ -237,20 +334,7 @@ class daikinRCCloud extends eqLogic
             unlink($file);
         }
 
-        $lvlConfig = config::byKey('log::level::daikinRCCloud', 'core', '{"100":"0","200":"0","300":"0","400":"0","1000":"0","default":"1"}');
-        if ($lvlConfig['100'] == "1") {
-            $logLevel = "debug";
-        } elseif ($lvlConfig['200'] == "1") {
-            $logLevel = "info";
-        } elseif ($lvlConfig['300'] == "1") {
-            $logLevel = "warn";
-        } elseif ($lvlConfig['400'] == "1") {
-            $logLevel = "danger";
-        } elseif ($lvlConfig['1000'] == "1") {
-            $logLevel = "error";
-        } else {
-            $logLevel = "info";
-        }
+        $logLevel = self::getDaemonLogLevel();
 
         $settings['system'] = array();
         $settings['daikin'] = array();
@@ -260,10 +344,11 @@ class daikinRCCloud extends eqLogic
         $settings['integration']['homeassistant'] = array();
 
         $mqttInfos = mqtt2::getFormatedInfos();
-        log::add('daikinRCCloud', 'debug', '[' . __FUNCTION__ . '] ' . 'Informations reçues de mqtt2 : ' . json_encode($mqttInfos));
+        log::add('daikinRCCloud', 'debug', '[' . __FUNCTION__ . '] ' . 'Informations reçues de mqtt2 : ' . json_encode(self::maskMqttInfosForLog($mqttInfos)));
 
         $authMode = config::byKey('daikin_authMode', 'daikinRCCloud', 'developer_portal');
         $settings['daikin']['authMode'] = $authMode;
+        $isLocalOnly = ($authMode === 'local');
         $settings['daikin']['clientID'] = config::byKey('daikin_clientID', 'daikinRCCloud', null);
         $settings['daikin']['clientSecret'] = config::byKey('daikin_clientSecret', 'daikinRCCloud', null);
         $settings['daikin']['clientURL'] = network::getNetworkAccess('internal', 'ip');
@@ -279,6 +364,50 @@ class daikinRCCloud extends eqLogic
         }
         $settings['daikin']['enableWebSocket'] = (bool) config::byKey('daikin_enableWebSocket', 'daikinRCCloud', 1);
         $settings['daikin']['httpTransport'] = config::byKey('daikin_httpTransport', 'daikinRCCloud', 'node');
+
+        $localEnabled = $isLocalOnly || (bool) config::byKey('daikin_local_enabled', 'daikinRCCloud', 0);
+        $localDevices = array_map(function ($ip) {
+            return array('ip' => $ip);
+        }, self::parseLocalDeviceIps(config::byKey('daikin_local_devices', 'daikinRCCloud', '')));
+        $localOverrides = array();
+        if (!$isLocalOnly) {
+            foreach (eqLogic::byType('daikinRCCloud') as $eq) {
+                if ($eq->getLogicalId() === self::INSTANCE_ID) {
+                    continue;
+                }
+                $modelOk = self::isLanCompatibleGatewayModel($eq->getConfiguration('modelInfo', ''))
+                    || self::isLanCompatibleGatewayModel($eq->getConfiguration('gatewayModelResolved', ''))
+                    || self::isLanCompatibleGatewayModel($eq->getConfiguration('gatewayModelRaw', ''))
+                    || strtolower((string) $eq->getConfiguration('accessMode', '')) === 'local';
+                if (!$modelOk) {
+                    continue;
+                }
+                $overrideIp = trim((string) $eq->getConfiguration('localIpOverride', ''));
+                if ($overrideIp !== '' && filter_var($overrideIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                    $localOverrides[$eq->getLogicalId()] = $overrideIp;
+                    $localEnabled = true;
+                }
+            }
+        }
+        if (count($localDevices) > 0) {
+            $localEnabled = true;
+        }
+        // Ne pas caster en (object) : yaml_emit émettrait !php/object illisible par js-yaml.
+        // Tableau associatif vide → [] ; non vide → mapping YAML { uuid: ip }.
+        $pollInterval = intval(config::byKey('daikin_local_pollIntervalSeconds', 'daikinRCCloud', 60) ?? 60);
+        if ($pollInterval < 5) {
+            $pollInterval = 5;
+        } elseif ($pollInterval > 300) {
+            $pollInterval = 300;
+        }
+        $settings['daikin']['local'] = array(
+            'enabled' => $localEnabled,
+            'timeoutMs' => intval(config::byKey('daikin_local_timeoutMs', 'daikinRCCloud', 5000) ?? 5000),
+            'probeIntervalMinutes' => intval(config::byKey('daikin_local_probeIntervalMinutes', 'daikinRCCloud', 5) ?? 5),
+            'pollIntervalSeconds' => $pollInterval,
+            'devices' => $localDevices,
+            'overrides' => $localOverrides,
+        );
 
         $settings['mqtt']['host'] = $mqttInfos['ip'];
         $settings['mqtt']['port'] = intval($mqttInfos['port']);
@@ -307,12 +436,53 @@ class daikinRCCloud extends eqLogic
         $settings['integration']['jeedom'] = true;
         $settings['integration']['homeassistant']['enabled'] = false;
 
-        @yaml_emit_file($file, $settings, YAML_UTF8_ENCODING, YAML_CRLN_BREAK);
+        // Le fichier contient des secrets en clair (mot de passe Onecta, client secret, MQTT) :
+        // umask 0077 pour qu'il soit créé directement en 0600 (pas de fenêtre en 0644).
+        $previousUmask = umask(0077);
+        try {
+            if (@yaml_emit_file($file, $settings, YAML_UTF8_ENCODING, YAML_CRLN_BREAK) === false) {
+                log::add('daikinRCCloud', 'error', '[' . __FUNCTION__ . '] ' . '{{Impossible d\'écrire le fichier de configuration du daemon}}');
+            }
+        } finally {
+            umask($previousUmask);
+        }
+        @chmod($file, 0600);
     }
 
-    public static function preConfig_daikin_password($value)
+    /**
+     * IPv4 des modules locaux, uniques et dans l'ordre de saisie.
+     * Accepte aussi un tableau : valeur héritée de l'ancien double champ de la page de configuration.
+     * @param mixed $raw
+     * @return string[]
+     */
+    public static function parseLocalDeviceIps($raw)
     {
-        return utils::encrypt($value);
+        $ips = array();
+        foreach ((array) $raw as $chunk) {
+            foreach (preg_split('/[\s,;]+/', trim((string) $chunk)) as $ip) {
+                if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                    $ips[$ip] = $ip;
+                }
+            }
+        }
+        return array_values($ips);
+    }
+
+    /**
+     * Répare daikin_local_devices enregistré en tableau JSON par l'ancien double champ.
+     */
+    public static function migrateLocalDevicesConfig()
+    {
+        $raw = config::byKey('daikin_local_devices', 'daikinRCCloud', '');
+        if (is_array($raw)) {
+            // Ordre des anciens champs : [0] bloc « mode local », [1] section LAN. Le champ visible est celui que l'utilisateur a modifié.
+            $visible = (config::byKey('daikin_authMode', 'daikinRCCloud', 'developer_portal') === 'local') ? 0 : 1;
+            $ips = self::parseLocalDeviceIps($raw[$visible] ?? '');
+            if (count($ips) === 0) {
+                $ips = self::parseLocalDeviceIps($raw);
+            }
+            config::save('daikin_local_devices', implode("\n", $ips), 'daikinRCCloud');
+        }
     }
 
     public static function preConfig_daikin_onectaPassword($value)
@@ -329,20 +499,10 @@ class daikinRCCloud extends eqLogic
         return utils::encrypt($value);
     }
 
-    public static function handleMqttMessage($_message)
-    {
-        // V3 — décommenter quand le daemon >= 3.0.0 sera disponible
-        // if (self::isDaemonVersionAtLeast('3.0.0')) {
-        //     self::handleMqttMessageV3($_message);
-        //     return;
-        // }
-        self::handleMqttMessageV2($_message);
-    }
-
     /**
-     * Gestion des messages MQTT pour daemon version 2.0.0+
+     * Appelée par mqtt2 pour chaque message reçu sous le préfixe du plugin
      */
-    private static function handleMqttMessageV2($_message)
+    public static function handleMqttMessage($_message)
     {
         log::add('daikinRCCloud_mqtt', 'info', '[' . __FUNCTION__ . '] ' . 'Message Mqtt reçu');
         log::add('daikinRCCloud_mqtt', 'debug', json_encode($_message));
@@ -380,7 +540,9 @@ class daikinRCCloud extends eqLogic
             log::add('daikinRCCloud_mqtt', 'debug', '[' . __FUNCTION__ . '] ' . "ID : " . $key . " | Value : " . json_encode($event));
 
             $eqLogic = eqLogic::byLogicalId($key, 'daikinRCCloud');
-            if (!is_object($eqLogic) || ($eqLogic->getName() == $key)) {
+            // createEqlogic() synchronise déjà _device et sauvegarde
+            $created = !is_object($eqLogic) || ($eqLogic->getName() == $key);
+            if ($created) {
                 $eqLogic = self::createEqlogic($key, $event);
             }
 
@@ -389,28 +551,66 @@ class daikinRCCloud extends eqLogic
                 continue;
             }
 
-            if (isset($event['_device']) && is_array($event['_device'])) {
+            if (!$created && isset($event['_device']) && is_array($event['_device'])) {
                 self::syncDeviceInfoConfiguration($eqLogic, $event['_device']);
                 self::syncSupportDeviceConfiguration($eqLogic, $event['_device'], $event);
                 self::notifySupportStatusIfNeeded($eqLogic, $event['_device']);
                 $eqLogic->save();
             }
 
-            $cmds = $eqLogic->getCmd('info');
-            foreach ($cmds as $cmd) {
-                $logicalID = $cmd->getLogicalId();
-                if (!isset($event[$logicalID])) {
-                    continue;
-                }
-                try {
-                    $value = is_bool($event[$logicalID]) ? ($event[$logicalID] ? 1 : 0) : jeedom::evaluateExpression($event[$logicalID]);
-                    log::add('daikinRCCloud_mqtt', 'debug', '[' . __FUNCTION__ . '] ' . "Data Debug => logicalID : " . $logicalID . " | Value : " . json_encode($value));
-                    $cmd->event($value);
-                } catch (Exception $e) {
-                    log::add('daikinRCCloud_mqtt', 'error', '[' . __FUNCTION__ . '] ' . "{{Erreur lors de l'évaluation de la valeur pour }} " . $logicalID . " : " . $e->getMessage());
-                }
+            $changed = self::applyInfoValues($eqLogic, $event);
+            // Le core ne redessine pas un widget d'équipement sur cmd::event() ; inutile si rien n'a changé
+            if ($changed && $eqLogic->getConfiguration('usePluginWidget', '0') == '1') {
+                $eqLogic->refreshWidget();
             }
         }
+    }
+
+    /**
+     * Normalise une valeur reçue du daemon avant cmd::event().
+     * Ne jamais passer ces valeurs à jeedom::evaluateExpression() : elles proviennent
+     * du réseau (broker MQTT, cloud, module LAN) et setTags() appellerait n'importe
+     * quelle fonction PHP présente dans la chaîne (ex. "system(id)").
+     * @param mixed $raw
+     * @return mixed
+     */
+    private static function normalizeIncomingValue($raw)
+    {
+        if (is_bool($raw)) {
+            return $raw ? 1 : 0;
+        }
+        if ($raw === null || is_scalar($raw)) {
+            return $raw;
+        }
+        return json_encode($raw);
+    }
+
+    /**
+     * Applique les valeurs d'un événement MQTT aux commandes info (matchées par logicalId).
+     * @param eqLogic $eqLogic
+     * @param array $event
+     * @return bool vrai si au moins une valeur a changé
+     */
+    private static function applyInfoValues($eqLogic, $event)
+    {
+        $changed = false;
+        foreach ($eqLogic->getCmd('info') as $cmd) {
+            $logicalID = $cmd->getLogicalId();
+            if (!array_key_exists($logicalID, $event) || $event[$logicalID] === null) {
+                continue;
+            }
+            try {
+                $value = self::normalizeIncomingValue($event[$logicalID]);
+                log::add('daikinRCCloud_mqtt', 'debug', '[' . __FUNCTION__ . '] ' . "logicalID : " . $logicalID . " | Value : " . json_encode($value));
+                if ((string) $cmd->execCmd() !== (string) $value) {
+                    $changed = true;
+                }
+                $cmd->event($value);
+            } catch (Throwable $e) {
+                log::add('daikinRCCloud_mqtt', 'error', '[' . __FUNCTION__ . '] ' . "{{Erreur lors de la mise à jour de la valeur pour }} " . $logicalID . " : " . $e->getMessage());
+            }
+        }
+        return $changed;
     }
 
     /**
@@ -419,9 +619,6 @@ class daikinRCCloud extends eqLogic
     public static function cleanupPhantomEqLogics()
     {
         foreach (self::PHANTOM_LOGICAL_IDS as $logicalId) {
-            if ($logicalId === self::INSTANCE_ID) {
-                continue;
-            }
             $eqLogic = eqLogic::byLogicalId($logicalId, 'daikinRCCloud');
             if (!is_object($eqLogic)) {
                 continue;
@@ -439,20 +636,7 @@ class daikinRCCloud extends eqLogic
     {
         $eqLogic = self::createEqlogic(self::INSTANCE_ID, $event);
 
-        $cmds = $eqLogic->getCmd('info');
-        foreach ($cmds as $cmd) {
-            $logicalID = $cmd->getLogicalId();
-            if (!isset($event[$logicalID])) {
-                continue;
-            }
-            try {
-                $value = is_bool($event[$logicalID]) ? ($event[$logicalID] ? 1 : 0) : jeedom::evaluateExpression($event[$logicalID]);
-                log::add('daikinRCCloud_mqtt', 'debug', '[' . __FUNCTION__ . '] ' . "System bridge => logicalID : " . $logicalID . " | Value : " . json_encode($value));
-                $cmd->event($value);
-            } catch (Exception $e) {
-                log::add('daikinRCCloud_mqtt', 'error', '[' . __FUNCTION__ . '] ' . "{{Erreur lors de l'évaluation de la valeur pour }} " . $logicalID . " : " . $e->getMessage());
-            }
-        }
+        self::applyInfoValues($eqLogic, $event);
 
         self::notifyAuthorizationIfNeeded($eqLogic, $event);
     }
@@ -464,8 +648,15 @@ class daikinRCCloud extends eqLogic
         }
 
         $authRequest = !empty($event['_authorizationRequest']);
-        $authUrl = isset($event['_authorizationUrl']) ? trim($event['_authorizationUrl']) : '';
+        $authUrl = (isset($event['_authorizationUrl']) && is_string($event['_authorizationUrl'])) ? trim($event['_authorizationUrl']) : '';
         $authTimeout = !empty($event['_authorizationTimeout']);
+
+        // Anti-phishing : quiconque peut publier sur le broker pourrait sinon faire afficher
+        // « Authentification Daikin requise : https://site-pirate » dans le centre de messages.
+        if ($authUrl !== '' && !self::isTrustedAuthorizationUrl($authUrl)) {
+            log::add('daikinRCCloud', 'warning', '[' . __FUNCTION__ . '] ' . '{{URL d\'authentification refusée (ni Daikin, ni serveur local) : }}' . $authUrl);
+            $authUrl = '';
+        }
 
         if ($authRequest && $authUrl !== '') {
             if ($eqLogic->getConfiguration('authNotified', 0) != 1 || $eqLogic->getConfiguration('authNotifiedUrl', '') !== $authUrl) {
@@ -487,6 +678,58 @@ class daikinRCCloud extends eqLogic
             $eqLogic->setConfiguration('authTimeoutNotified', 1);
             $eqLogic->save();
         }
+    }
+
+    /**
+     * URL d'authentification acceptée pour notification : HTTPS uniquement, et
+     * - soit un domaine Daikin (daikin.eu, daikineurope.com et sous-domaines),
+     * - soit le serveur de callback local du daemon (mode developer_portal) :
+     *   IPv4 privée / loopback ou IP interne Jeedom, sur le port daikin_clientPort.
+     * @param string $url
+     * @return bool
+     */
+    public static function isTrustedAuthorizationUrl($url)
+    {
+        $url = (string) $url;
+        // Antislash, espaces et caractères de contrôle : interprétés différemment par les navigateurs
+        if ($url === '' || preg_match('/[\\\\\s\x00-\x1f\x7f]/', $url)) {
+            return false;
+        }
+        $parts = parse_url($url);
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host']) || strtolower($parts['scheme']) !== 'https') {
+            return false;
+        }
+        if (isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+        $host = strtolower(rtrim($parts['host'], '.'));
+        foreach (array('daikin.eu', 'daikineurope.com') as $domain) {
+            if ($host === $domain || substr($host, -strlen('.' . $domain)) === '.' . $domain) {
+                return true;
+            }
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+            return false;
+        }
+        $isLocal = false;
+        $ip = ip2long($host);
+        foreach (array(array('10.0.0.0', 8), array('172.16.0.0', 12), array('192.168.0.0', 16), array('127.0.0.0', 8)) as $range) {
+            $mask = -1 << (32 - $range[1]);
+            if (($ip & $mask) === (ip2long($range[0]) & $mask)) {
+                $isLocal = true;
+                break;
+            }
+        }
+        if (!$isLocal && class_exists('network')) {
+            $isLocal = ($host === (string) network::getNetworkAccess('internal', 'ip'));
+        }
+        $port = isset($parts['port']) ? intval($parts['port']) : 443;
+        $expectedPort = intval(config::byKey('daikin_clientPort', 'daikinRCCloud', 8765));
+        if ($expectedPort <= 0) {
+            $expectedPort = 8765; // même défaut que configureSettings()
+        }
+        return $isLocal && $port === $expectedPort;
     }
 
     /**
@@ -514,7 +757,6 @@ class daikinRCCloud extends eqLogic
 
     public static function generateCMD($eqLogics, $data)
     {
-        //$cmdDatas = json_decode($data, TRUE);
         $incomingLogicalIds = array();
 
         foreach ($data as $cmdData) {
@@ -533,11 +775,13 @@ class daikinRCCloud extends eqLogic
                 if (isset($cmdData['isVisible'])) $cmd->setIsVisible($cmdData['isVisible'] ? 1 : 0);
                 if (isset($cmdData['generic_type'])) $cmd->setGeneric_type($cmdData['generic_type']);
                 if (isset($cmdData['template'])) $cmd->setTemplate("dashboard", $cmdData['template']);
-                if (isset($cmdData['minValue'])) $cmd->setConfiguration("minValue", $cmdData['minValue']);
-                if (isset($cmdData['maxValue'])) $cmd->setConfiguration("maxValue", $cmdData['maxValue']);
-                if (isset($cmdData['unite'])) $cmd->setUnite($cmdData['unite']);
-                if (isset($cmdData['listValue'])) $cmd->setConfiguration("listValue", $cmdData['listValue']);
             }
+            // Bornes, unité et liste viennent de l'appareil : toujours à jour (champs grisés sur la page équipement).
+            // Nom, visibilité, historisation restent à l'utilisateur.
+            if (isset($cmdData['minValue'])) $cmd->setConfiguration("minValue", $cmdData['minValue']);
+            if (isset($cmdData['maxValue'])) $cmd->setConfiguration("maxValue", $cmdData['maxValue']);
+            if (isset($cmdData['unite'])) $cmd->setUnite($cmdData['unite']);
+            if (isset($cmdData['listValue'])) $cmd->setConfiguration("listValue", $cmdData['listValue']);
             if (isset($cmdData['value'])) {
                 $valueCmd = $eqLogics->getCmd('info', $cmdData['value']);
                 if (is_object($valueCmd)) {
@@ -632,7 +876,7 @@ class daikinRCCloud extends eqLogic
             return;
         }
 
-        $supportStatus = $deviceInfo['supportStatus'];
+        $supportStatus = $deviceInfo['supportStatus'] ?? 'full';
         $configCoverage = isset($deviceInfo['configCoverage']) ? $deviceInfo['configCoverage'] : 'complete';
         $deviceName = $eqLogic->getName();
 
@@ -670,14 +914,6 @@ class daikinRCCloud extends eqLogic
             $eqLogic->setIsEnable(1);
         }
 
-        $deviceConfigKeys = self::DEVICE_INFO_CONFIG_KEYS;
-
-        foreach ($deviceConfigKeys as $configKey) {
-            if (isset($event['_device'][$configKey])) {
-                $eqLogic->setConfiguration($configKey, $event['_device'][$configKey]);
-            }
-        }
-
         if (isset($event['_device']) && is_array($event['_device'])) {
             self::syncDeviceInfoConfiguration($eqLogic, $event['_device']);
             self::syncSupportDeviceConfiguration($eqLogic, $event['_device'], $event);
@@ -688,31 +924,6 @@ class daikinRCCloud extends eqLogic
         return $eqLogic;
     }
 
-    public function preInsert() {}
-
-    /*
-    * Permet de déclencher une action après modification d'une variable de configuration du plugin
-    * Exemple avec la variable "param3"
-    public static function postConfig_daikin_password($value) {
-      // no return value
-    }
-    */
-
-    /*     * **********************Getteur Setteur*************************** */
-
-    public function postInsert() {}
-
-    public function preUpdate() {}
-
-    public function postUpdate() {}
-
-    public function preSave() {}
-
-    public function postSave() {}
-
-    public function preRemove() {}
-
-    public function postRemove() {}
 
     public function publishMqttValue($_node, $_args = array())
     {
@@ -722,25 +933,13 @@ class daikinRCCloud extends eqLogic
 
     public static function getPluginVersion()
     {
-        $pluginVersion = '0.0.0';
-        try {
-            if (!file_exists(dirname(__FILE__) . '/../../plugin_info/info.json')) {
-                log::add('daikinRCCloud', "warning", '[Plugin-Version] fichier info.json manquant');
-            }
-            $data = json_decode(file_get_contents(dirname(__FILE__) . '/../../plugin_info/info.json'), true);
-            if (!is_array($data)) {
-                log::add('daikinRCCloud', "warning", '[Plugin-Version] Impossible de décoder le fichier info.json');
-            }
-            try {
-                $pluginVersion = $data['pluginVersion'];
-            } catch (\Exception $e) {
-                log::add('daikinRCCloud', "warning", '[Plugin-Version] Impossible de récupérer la version du plugin');
-            }
-        } catch (\Exception $e) {
-            log::add('daikinRCCloud', 'debug', '[Plugin-Version] Get ERROR :: ' . $e->getMessage());
+        $data = json_decode((string) @file_get_contents(dirname(__FILE__) . '/../../plugin_info/info.json'), true);
+        if (!is_array($data) || !isset($data['pluginVersion'])) {
+            log::add('daikinRCCloud', 'warning', '[Plugin-Version] info.json manquant ou illisible');
+            return '0.0.0';
         }
-        log::add('daikinRCCloud', 'info', '[Plugin-Version] PluginVersion :: ' . $pluginVersion);
-        return $pluginVersion;
+        log::add('daikinRCCloud', 'debug', '[Plugin-Version] PluginVersion :: ' . $data['pluginVersion']);
+        return $data['pluginVersion'];
     }
 
     public static function getDeamonVersion()
@@ -765,7 +964,7 @@ class daikinRCCloud extends eqLogic
         } catch (\Exception $e) {
             log::add('daikinRCCloud', 'debug', '[Deamon-Version] Get ERROR :: ' . $e->getMessage());
         }
-        log::add('daikinRCCloud', 'info', '[Deamon-Version] DeamonVersion :: ' . $deamonVersion);
+        log::add('daikinRCCloud', 'debug', '[Deamon-Version] DeamonVersion :: ' . $deamonVersion);
         return $deamonVersion;
     }
 
@@ -818,107 +1017,6 @@ class daikinRCCloud extends eqLogic
         self::saveDependencyConfig();
     }
 
-    /**
-     * Estime le nombre de requêtes GET planifiées par jour (miroir daikintomqtt cron.ts).
-     *
-     * @param array $params dayInterval, nightInterval, nightStart, nightEnd, authMode, enableWebSocket, dailyQuotaLimit
-     * @return array
-     */
-    public static function computePollingEstimate(array $params = array())
-    {
-        $dayInterval = isset($params['dayInterval']) ? intval($params['dayInterval']) : 15;
-        $nightInterval = isset($params['nightInterval']) ? intval($params['nightInterval']) : 30;
-        $nightStart = isset($params['nightStart']) ? intval($params['nightStart']) : 22;
-        $nightEnd = isset($params['nightEnd']) ? intval($params['nightEnd']) : 7;
-        $authMode = isset($params['authMode']) ? $params['authMode'] : 'developer_portal';
-        $enableWebSocket = array_key_exists('enableWebSocket', $params) ? (bool) $params['enableWebSocket'] : true;
-        $dailyQuotaLimit = isset($params['dailyQuotaLimit']) ? intval($params['dailyQuotaLimit']) : 200;
-
-        $invalid = ($dayInterval <= 0 || $nightInterval <= 0 || $nightStart < 0 || $nightStart > 23 || $nightEnd < 0 || $nightEnd > 23);
-        if ($invalid) {
-            return array(
-                'valid' => false,
-                'pollsDay' => 0,
-                'pollsNight' => 0,
-                'pollsCron' => 0,
-                'energyStats' => 1,
-                'total' => $dailyQuotaLimit,
-                'effectiveDayInterval' => $dayInterval,
-                'effectiveNightInterval' => $nightInterval,
-                'wsSafetyNetApplied' => false,
-                'dayHours' => 0,
-                'nightHours' => 0,
-            );
-        }
-
-        if ($nightStart > $nightEnd) {
-            $nightHours = (24 - $nightStart) + $nightEnd;
-        } else {
-            $nightHours = max(0, $nightEnd - $nightStart);
-        }
-        $dayHours = 24 - $nightHours;
-
-        $effectiveDayInterval = $dayInterval;
-        $effectiveNightInterval = $nightInterval;
-        $wsSafetyNetApplied = false;
-        if ($authMode === 'mobile_app' && $enableWebSocket) {
-            $newDayInterval = max($dayInterval, 30);
-            $newNightInterval = max($nightInterval, 60);
-            $wsSafetyNetApplied = ($newDayInterval !== $dayInterval || $newNightInterval !== $nightInterval);
-            $effectiveDayInterval = $newDayInterval;
-            $effectiveNightInterval = $newNightInterval;
-        }
-
-        $pollsDay = (int) ceil($dayHours * 60 / $effectiveDayInterval);
-        $pollsNight = (int) ceil($nightHours * 60 / $effectiveNightInterval);
-        $pollsCron = $pollsDay + $pollsNight;
-        $energyStats = 1;
-
-        return array(
-            'valid' => true,
-            'pollsDay' => $pollsDay,
-            'pollsNight' => $pollsNight,
-            'pollsCron' => $pollsCron,
-            'energyStats' => $energyStats,
-            'total' => $pollsCron + $energyStats,
-            'effectiveDayInterval' => $effectiveDayInterval,
-            'effectiveNightInterval' => $effectiveNightInterval,
-            'wsSafetyNetApplied' => $wsSafetyNetApplied,
-            'dayHours' => $dayHours,
-            'nightHours' => $nightHours,
-        );
-    }
-
-    /**
-     * Texte descriptif de l'estimation polling pour l'UI de configuration.
-     *
-     * @param array $estimate Résultat de computePollingEstimate()
-     * @return string
-     */
-    public static function formatPollingEstimateDetail(array $estimate)
-    {
-        if (empty($estimate['valid'])) {
-            return '{{Intervalles invalides — estimation indisponible}}';
-        }
-
-        $detail = $estimate['pollsDay'] . ' {{polls jour (intervalle}} ' . $estimate['effectiveDayInterval'] . ' {{min)}} + '
-            . $estimate['pollsNight'] . ' {{polls nuit (intervalle}} ' . $estimate['effectiveNightInterval'] . ' {{min)}} + '
-            . $estimate['energyStats'] . ' {{stats énergie =}} ' . $estimate['total'] . ' {{GET planifiés/jour}}';
-
-        if (!empty($estimate['wsSafetyNetApplied'])) {
-            $detail .= ' — {{Filet WebSocket actif (Mobile App)}}';
-        }
-
-        $detail .= '. {{Hors commandes, refresh post-action et redémarrage du daemon (+1 GET).}}';
-
-        return $detail;
-    }
-
-    // --- Daemon V3 (à implémenter quand daikintomqtt >= 3.0.0) ---
-    // private static function configureSettingsV3($_path) { ... }
-    // private static function handleMqttMessageV3($_message) { ... }
-    // private static function handleSystemJeedomEventV3($event) { ... }
-
 }
 
 class daikinRCCloudCmd extends cmd
@@ -929,13 +1027,6 @@ class daikinRCCloudCmd extends cmd
 
 
     /*     * *********************Methode d'instance************************* */
-
-    /*
-    * Permet d'empêcher la suppression des commandes même si elles ne sont pas dans la nouvelle configuration de l'équipement envoyé en JS
-    public function dontRemoveCmd() {
-      return true;
-    }
-    */
 
     // Exécution d'une commande
     public function execute($_options = array())

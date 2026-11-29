@@ -7,6 +7,15 @@ title: Dépannage - Daikin ONECTA
 
 Cette page répond aux problèmes les plus fréquents rencontrés avec le plugin Daikin ONECTA.
 
+## Contrôle local (LAN)
+
+| Symptôme | Piste |
+|----------|--------|
+| Pastille **Les deux** mais commandes via le cloud | LAN injoignable (`controlPath` = `degraded_cloud`) : vérifier IP / VLAN / firewall, ou renseigner **IP locale (override)** |
+| Module local n’apparaît pas | Vérifier les IP dans **Contrôle local (LAN)**, redémarrer le daemon, logs `localTransport` |
+| Pastille reste **Cloud** sur un A42/A43/B41 | Activer le contrôle local ; confirmer le modèle ; sinon override IP |
+| Le daemon ne démarre pas en mode **Local uniquement** | La page Santé du démon indique « renseignez au moins une adresse IP de module » : saisissez au moins une IP dans **Modules locaux (IP)**, sauvegardez, redémarrez |
+
 ## Mes équipements n'apparaissent pas
 
 **Vérifications à faire dans l'ordre :**
@@ -41,9 +50,10 @@ Après correction, redémarrez le service du plugin.
 
 - Vérifiez que vous pouvez vous connecter à l'application Daikin Onecta sur votre téléphone.
 - Si vous avez changé votre mot de passe, mettez-le à jour dans la configuration du plugin.
+- Vérifiez que le Client ID et le Client Secret sont renseignés et que la procédure OAuth a été faite : le mode Mobile App en a aussi besoin (voir ci-dessous).
 - Redémarrez le service après modification.
 
-### Mode Developer Portal
+### Mode Developer Portal (et partie OAuth du mode Mobile App)
 
 - Vérifiez que le Client ID et le Client Secret sont corrects.
 - Si Daikin a invalidé votre clé, recommencez la procédure de connexion (voir [Authentification]({{ site.baseurl }}/fr_FR/authentification.html)).

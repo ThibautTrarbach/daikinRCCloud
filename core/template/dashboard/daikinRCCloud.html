@@ -1,8 +1,8 @@
+<div class="eqLogic-widget eqLogic DRC_widget allowResize #eqLogic_class#" data-eqTyle="#eqType#" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="#version#" data-translate-category="#translate_category#" data-category="#category#" data-tags="#tags#" style="width:#width#;border:#border#;border-radius:#border-radius#;height:#height#;color:#color#;#style#">
 <!--
   Dashboard widget for daikinRCCloud — inspired by DaikinOnlineCtrl (AGPL, Masterfion & A.Barrau).
   Adapted for ONECTA MQTT commands (_onOffMode, _operationMode, …).
 -->
-<div class="eqLogic-widget eqLogic DRC_widget allowResize #eqLogic_class#" data-eqTyle="#eqType#" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="#version#" data-translate-category="#translate_category#" data-category="#category#" data-tags="#tags#" style="width:#width#;border:#border#;border-radius:#border-radius#;height:#height#;color:#color#;#style#">
 	<span class="cmd refresh pull-right cursor DRC_Refresh" style="margin-top:-2px!important;"><i class="fas fa-sync" title="#refresh-txt#"></i></span>
 	<center class="widget-name">
 		<span class="reportModeVisible" style="font-size:1.2em;display:none;">#name_display# <span class="object_name">#object_name#</span></span>
@@ -55,6 +55,24 @@
 	<span class="statusCmd" style="position:absolute;left:5px;bottom:0px;width:30px;z-index:1030;height:30px;"></span>
 	<script type="text/javascript">
 var _styleBtnDisabledDRC = "color:#ADADAD!important;";
+// Zone et onglet choisis par l'utilisateur : refreshWidget() redessine le widget à chaque message MQTT
+window.DRCstate = window.DRCstate || {};
+
+function DRCremember(_eq, _key, _value) {
+	window.DRCstate[_eq] = window.DRCstate[_eq] || {};
+	window.DRCstate[_eq][_key] = _value;
+}
+
+function DRCrestoreZone(_eq, _defaultKey, _zonesData) {
+	var st = window.DRCstate[_eq];
+	return (st && st.zone && _zonesData[st.zone]) ? st.zone : _defaultKey;
+}
+
+function DRCrestoreMenu(_eq, _isShown) {
+	var st = window.DRCstate[_eq];
+	var menu = (st && st.menu) ? st.menu : 1;
+	return _isShown(menu) ? menu : 1;
+}
 
 function DRCexecCmd(_id, _opts) {
 	if (!_id) { return; }
@@ -121,12 +139,17 @@ function DRCsetSubMenu(_eq, _menuId, _typeClass, _active, _list, _pow) {
 	var n = Math.min(_list.length, 8);
 	for (var i = 0; i < n; i++) {
 		var item = _list[i];
-		var $btn = $('<span class="cmd DRC_btn-menu-tabs ' + _typeClass + '" data-cmd_id="' + item.id + '" drc-val="' + item.v + '" title="' + item.txt + '"></span>');
+		// id / v / txt viennent des commandes (daemon) : attributs posés via attr(), jamais concaténés.
+		// item.icone est du HTML généré côté PHP (valeurs échappées dans iconForValue).
+		var $btn = $('<span class="cmd DRC_btn-menu-tabs"></span>').addClass(_typeClass)
+			.attr('data-cmd_id', item.id).attr('drc-val', item.v).attr('title', item.txt);
 		$btn.data('drcItem', item);
 		var style = (_pow == 1) ? '' : _styleBtnDisabledDRC;
-		$btn.append('<a class="btn btn-circle DRC_btn-menu" style="' + style + '">' + item.icone + '</a>');
+		$btn.append($('<a class="btn btn-circle DRC_btn-menu"></a>').attr('style', style).html(item.icone));
 		$menu.append($btn);
-		if (String(item.v) === String(_active)) {
+		// Direction : _active = {h, v}, chaque bouton se compare à la valeur de son axe
+		var active = (_active !== null && typeof _active === 'object') ? _active[item.a] : _active;
+		if (String(item.v) === String(active)) {
 			$tab.html(item.icone);
 			if (_pow == 1) {
 				$btn.find('a').addClass('disabled DRC_btn-active').attr('style', 'border-color:#3F2790!important;color:#3F2790!important;');
@@ -139,6 +162,7 @@ function DRCsetSubMenu(_eq, _menuId, _typeClass, _active, _list, _pow) {
 }
 
 function DRCsetMenu(_eq, _pow, _idMenu) {
+	DRCremember(_eq, 'menu', _idMenu);
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_zMenuAct').css({display: 'none'});
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_onglet-menu').removeClass('DRC_Menu-active-on DRC_Menu-active-off').addClass('cursor')
 		.off('click').on('click', function() { DRCsetMenu(_eq, _pow, $(this).attr('drc-menuId')); });
@@ -147,17 +171,36 @@ function DRCsetMenu(_eq, _pow, _idMenu) {
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_zMenuAct[drc-menuId="' + _idMenu + '"]').css({display: 'table'});
 }
 
-function DRCsetTemperature(_eq, _pow, _sliderId, _val, _step) {
-	var html = _val;
+// Clics +/- rapprochés : une seule commande, 1 s après le dernier clic (quota API)
+function DRCdelaySend(_key, _fn) {
+	window.DRCtimers = window.DRCtimers || {};
+	clearTimeout(window.DRCtimers[_key]);
+	window.DRCtimers[_key] = setTimeout(_fn, 1000);
+}
+
+// Affiche la consigne tout de suite, sans attendre le retour du daemon
+function DRCbumpTemp(_eq, _sliderId, _delta) {
+	var cur = parseFloat($('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval'));
+	var v = Math.round((cur + _delta) * 100) / 100;
+	DRCshowTemp(_eq, v);
+	DRCdelaySend('t' + _eq, function() { DRCexecCmd(_sliderId, {slider: v}); });
+}
+
+function DRCshowTemp(_eq, _val) {
+	var $consigne = $('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval', _val);
 	if (parseFloat(_val) > 0 && parseInt(_val, 10) != _val) {
+		// Valeur numérique : parties issues de parseFloat, sans risque en HTML
 		var parts = String(parseFloat(_val)).split('.');
-		html = parts[0] + "<span style='font-size:60%;'>." + (parts[1] || '0') + "</span>°";
+		$consigne.html(parts[0] + "<span style='font-size:60%;'>." + (parts[1] || '0') + "</span>°");
 	} else if (_val !== '' && _val !== null) {
-		html = _val + '°';
+		$consigne.text(_val + '°');
 	} else {
-		html = '?';
+		$consigne.text('?');
 	}
-	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval', _val).html(html);
+}
+
+function DRCsetTemperature(_eq, _pow, _sliderId, _val, _step) {
+	DRCshowTemp(_eq, _val);
 	var step = parseFloat(_step) || 0.5;
 	var $btns = $('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp');
 	$btns.off('click');
@@ -173,12 +216,10 @@ function DRCsetTemperature(_eq, _pow, _sliderId, _val, _step) {
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="+"]').show().parent().attr('data-cmd_id', _sliderId);
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="-"]').show().parent().attr('data-cmd_id', _sliderId);
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="+"]').on('click', function() {
-		var v = parseFloat($('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval')) + step;
-		DRCexecCmd(_sliderId, {slider: v});
+		DRCbumpTemp(_eq, _sliderId, step);
 	});
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="-"]').on('click', function() {
-		var v = parseFloat($('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval')) - step;
-		DRCexecCmd(_sliderId, {slider: v});
+		DRCbumpTemp(_eq, _sliderId, -step);
 	});
 }
 
@@ -200,7 +241,7 @@ function DRCsetInfo(_eq, _sensors, _valOff) {
 	$.each(_sensors, function(k, s) {
 		if (s.kcmd === '1') {
 			var value = (s.v === false) ? _valOff : s.v;
-			$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_z' + s.n + 'Txt').attr('title', s.txt).html(value).show();
+			$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_z' + s.n + 'Txt').attr('title', s.txt).text(value).show();
 			$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_z' + s.n + 'Label').show();
 			if (s.h === '1') {
 				$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_z' + s.n + 'Txt').addClass('history cursor').attr('data-cmd_id', s.id);
@@ -267,6 +308,7 @@ function DRCapplyZone(_eq, _key, _zones, _zonesData) {
 	}
 	var kind = p.kind || (zoneMeta ? zoneMeta.kind : 'climate');
 	var $root = $('.eqLogic[data-eqLogic_id=' + _eq + ']');
+	DRCremember(_eq, 'zone', _key);
 	$root.attr('data-drc-zone', _key).attr('data-drc-kind', kind);
 	$root.find('.DRC_zoneBtn').removeClass('btn-primary').addClass('btn-default');
 	$root.find('.DRC_zoneBtn[drc-zone="' + _key + '"]').removeClass('btn-default').addClass('btn-primary');
@@ -285,15 +327,18 @@ function DRCapplyZone(_eq, _key, _zones, _zonesData) {
 	} else {
 		DRCsetSubMenu(_eq, 1, 'DRC_Mode', p.mode, p.modeList, p.pow);
 		DRCsetSubMenu(_eq, 2, 'DRC_FanRate', p.fanMode, p.fanRateList, p.pow);
-		DRCsetSubMenu(_eq, 3, 'DRC_FanDir', p.fanH || p.fanV, p.fanDirList, p.pow);
+		DRCsetSubMenu(_eq, 3, 'DRC_FanDir', {h: p.fanH, v: p.fanV}, p.fanDirList, p.pow);
 		DRCsetSubMenu(_eq, 4, 'DRC_Extra', '', p.extraList, p.pow);
 		if (p.pow == 1 && p.mode) {
-			$root.find('.DRC_Mode[drc-val="' + p.mode + '"] a').addClass(color.cls).attr('style', color.style);
+			$root.find('.DRC_Mode').filter(function() { return $(this).attr('drc-val') === String(p.mode); })
+				.find('a').addClass(color.cls).attr('style', color.style);
 		}
 	}
 	DRCsetTemperature(_eq, p.pow, p.stempSliderId, p.stemp, p.stempStep || 0.5);
 	DRCsetPowerful(_eq, p.pow, kind, p.powerful, p.powerfulOffId, p.powerfulOnId, p.stemp);
-	DRCsetMenu(_eq, p.pow, 1);
+	DRCsetMenu(_eq, p.pow, DRCrestoreMenu(_eq, function(_menu) {
+		return $root.find('.DRC_onglet-menu[drc-menuId="' + _menu + '"]').css('display') !== 'none';
+	}));
 	DRCsetInfo(_eq, p.sensors, 'off');
 	DRCsetOther(_eq, p.refreshId);
 	if (kind === 'tank') {
@@ -304,8 +349,9 @@ function DRCapplyZone(_eq, _key, _zones, _zonesData) {
 }
 
 function DRCboot(_eq, _zones, _activeKey, _zonesData, _bg, _color) {
-	DRCsetZones(_eq, _zones, _activeKey, _zonesData);
-	DRCapplyZone(_eq, _activeKey, _zones, _zonesData);
+	var key = DRCrestoreZone(_eq, _activeKey, _zonesData);
+	DRCsetZones(_eq, _zones, key, _zonesData);
+	DRCapplyZone(_eq, key, _zones, _zonesData);
 	DRCsetDesign(_eq, _bg, _color);
 }
 </script>
@@ -342,6 +388,13 @@ function DRCboot(_eq, _zones, _activeKey, _zonesData, _bg, _color) {
 .DRC_btn-menu { -webkit-border-radius:50%; -moz-border-radius:50%; border-radius:50%!important; width:35px!important; height:34px!important; padding:7px 0 !important; color:#888888!important; border:1px solid #ADADAD; max-height:34px!important; }
 .DRC_zMenuAct { background-color:#FFFFFF; border:1px solid #ADADAD; text-align:center; border-radius:0px 7px 7px 7px; width:315px; height:44px; }
 .DRC_btn-menu-tabs { display:table-cell; vertical-align:middle; }
+/* Libellé sous l'icône, dans la bulle ; coupé avec … si trop long (texte complet en infobulle) */
+.DRC_ico2 { display:flex; flex-direction:column; align-items:center; line-height:1; margin-top:-2px; }
+.DRC_widget .DRC_ico2 i { font-size:14px; }
+.DRC_iconLbl { display:block; font-size:7px; line-height:8px; max-width:31px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:inherit; }
+.DRC_onglet-menu .DRC_iconLbl { display:none; }
+.DRC_onglet-menu .DRC_ico2 { margin-top:0; }
+.DRC_widget .DRC_onglet-menu .DRC_ico2 i { font-size:22px; }
 .DRC_btn-bleu, .DRC_btn-active { border-color:#3F2790!important; color:#3F2790!important; }
 .DRC_btn-rouge { border-color:#F09797!important; color:#F09797!important; }
 .DRC_btn-vert { border-color:#83F483!important; color:#83F483!important; }

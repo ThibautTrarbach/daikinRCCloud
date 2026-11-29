@@ -12,7 +12,15 @@ Esta página explica cómo utilizar sus dispositivos Daikin a diario en Jeedom: 
 1. Abra **Plugins → Daikin ONECTA**.
 2. Sus dispositivos aparecen en **Mis equipos**, en forma de tarjetas.
 
-Se añaden **automáticamente** durante la primera sincronización. No hay botón «Añadir un equipo».
+Se añaden **automáticamente** durante la primera sincronización (nube Onecta). Los módulos **solo locales** (Online Controller) se añaden mediante las IP introducidas en la configuración del plugin.
+
+Cada tarjeta muestra una insignia:
+
+| Insignia | Significado |
+|----------|----------------|
+| **Cloud** | Control solo mediante Onecta |
+| **Local** | Control solo por LAN (módulo no vinculado a la nube) |
+| **Ambos** | Nube + LAN; el daemon prioriza el local si es accesible |
 
 ### Puente del sistema Daikin2MQTT Bridge
 
@@ -58,6 +66,8 @@ En la pestaña **Equipo**, un recuadro muestra la información remontada por Dai
 Los comandos se crean automáticamente según el modelo de su dispositivo. Se encuentran en la pestaña **Comandos** de cada equipo.
 
 > **Nota:** no todos los comandos siguientes están necesariamente disponibles en su dispositivo. Depende del modelo.
+
+Para un inventario exhaustivo (info / acción, vínculos, tipos) por familia de modelo, consulte el catálogo mantenido en el daemon: [jeedom-commands-catalog.md](https://github.com/ThibautTrarbach/daikintomqtt/blob/master/docs/jeedom-commands-catalog.md) (repositorio daikintomqtt).
 
 ### Control principal
 
@@ -142,6 +152,8 @@ Estas opciones están en la pestaña **Equipo** de cada dispositivo Daikin (no a
 
 En dispositivos multi-zona (p. ej. Altherma), aparece un **selector de zona** en la parte superior de la baldosa. Las pestañas ausentes se ocultan automáticamente.
 
+El widget se actualiza en cuanto cambia un valor, sin recargar la página, conservando la zona y la pestaña seleccionadas. La consigna se ajusta en pasos de **0,5 °C** (dashboard, móvil y panel).
+
 > El widget HVAC está **desactivado por defecto** para no cambiar el comportamiento de las instalaciones existentes.
 
 ### Baldosas Jeedom estándar
@@ -188,8 +200,10 @@ Para crear un escenario, vaya a **Herramientas → Escenarios** y utilice los co
 Los comandos son generados automáticamente por el plugin. Puede:
 
 - Renombrar un comando
-- Cambiar su visibilidad
-- Modificar su unidad o icono
+- Cambiar su visibilidad y su historial
+- Modificar su icono
+
+Los campos **Min**, **Max** y **Unidad** están atenuados: los proporciona el daemon y se reaplican en cada arranque (un valor personalizado anteriormente se sustituye). Las listas de valores también siguen al daemon.
 
 > **Atención:** evite eliminar comandos generados automáticamente. Pueden recrearse durante la próxima sincronización.
 

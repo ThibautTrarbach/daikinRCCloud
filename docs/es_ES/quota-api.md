@@ -19,6 +19,7 @@ No es una limitación del plugin, sino una regla impuesta por el servicio en la 
 |-------------------|-----------------------------------|
 | **Developer Portal** | 200 |
 | **Mobile App** | 3000 |
+| **Solo local (LAN)** | Sin cuota (sin nube); polling LAN ajustable (predeterminado 60 s) |
 
 ## ¿Qué consume la cuota?
 

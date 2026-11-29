@@ -19,6 +19,7 @@ Dies ist keine Plugin-Beschränkung, sondern eine Regel, die vom Daikin-ONECTA-C
 |-----------------|-------------------------|
 | **Developer Portal** | 200 |
 | **Mobile App** | 3000 |
+| **Nur lokal (LAN)** | Kein Kontingent (keine Cloud); LAN-Polling einstellbar (Standard 60 s) |
 
 ## Was verbraucht Kontingent?
 

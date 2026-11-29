@@ -7,7 +7,7 @@ title: Konfiguration - Daikin ONECTA
 
 Die Konfigurationsseite befindet sich unter **Plugins → Daikin ONECTA → Konfiguration**.
 
-Die meisten Benutzer müssen nur den Abschnitt **Daikin-Verbindung** ändern. Weitere Einstellungen sind über das Kontrollkästchen **Erweiterte Konfiguration** verfügbar.
+Die meisten Benutzer müssen nur den Abschnitt **Daikin-Verbindung** ändern (und **Lokale Steuerung (LAN)**, wenn sie ein Online-Controller-Modul besitzen). Weitere Einstellungen sind über das Kontrollkästchen **Erweiterte Konfiguration** verfügbar.
 
 ---
 
@@ -17,12 +17,13 @@ Dies ist der wichtigste Abschnitt. Er verknüpft Jeedom mit Ihrem Daikin-Konto.
 
 ### Authentifizierungsmodus
 
-Zwei Modi sind verfügbar:
+Drei Modi sind verfügbar:
 
 | Modus | Beschreibung | Tageskontingent |
 |------|-------------|-----------------|
 | **Developer Portal** | Anwendung auf dem [Daikin-Entwicklerportal](https://developer.cloud.daikineurope.com/) | 200 Anfragen/Tag |
-| **Mobile App** | Onecta-Kontozugangsdaten (Mobile App) | 3000 Anfragen/Tag |
+| **Mobile App** | Onecta-Kontozugangsdaten (Mobile App) **+ Developer-Portal-Konfiguration (OAuth)** | 3000 Anfragen/Tag |
+| **Nur lokal (LAN)** | Kein Onecta-Konto: Online-Controller-Module über lokales HTTP | Keines (keine Cloud) |
 
 Details zu jedem Modus finden Sie auf der Seite [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html).
 
@@ -32,8 +33,9 @@ Details zu jedem Modus finden Sie auf der Seite [Authentifizierung]({{ site.base
 
 Je nach gewähltem Modus:
 
-- **Mobile App:** Geben Sie Ihre **Onecta-E-Mail** und Ihr **Onecta-Passwort** ein.
 - **Developer Portal:** Geben Sie die **Client ID** und das **Client Secret** Ihrer Daikin-Developer-Anwendung ein.
+- **Mobile App:** Geben Sie Ihre **Onecta-E-Mail** und Ihr **Onecta-Passwort** ein, **danach** die **Client ID** und das **Client Secret** im darunter angezeigten Block **Developer Portal (OAuth)**. Dieser Modus stützt sich ebenfalls auf das OAuth des Developer Portals: Das Autorisierungsverfahren ist dasselbe wie im Developer-Portal-Modus (siehe [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html)).
+- **Nur lokal (LAN):** keine Zugangsdaten; tragen Sie die IPs Ihrer Module im Abschnitt **Lokale Steuerung (LAN)** weiter unten ein.
 
 ### Tägliches API-Kontingent
 
@@ -44,6 +46,26 @@ Um zu verstehen, was dies in der Praxis bedeutet, siehe [Limits und Best Practic
 ### Versionen
 
 Plugin- und interne Dienstversionen werden schreibgeschützt angezeigt. Geben Sie diese an, wenn Sie im Forum um Hilfe bitten.
+
+---
+
+## Lokale Steuerung (LAN)
+
+Dieser Abschnitt ist immer sichtbar, ohne **Erweiterte Konfiguration** anzukreuzen:
+
+- Das Kontrollkästchen **Lokale Steuerung aktivieren** ist im Modus **Nur lokal (LAN)** ausgeblendet, da das LAN dort ohnehin verwendet wird;
+- die übrigen Einstellungen erscheinen, wenn die lokale Steuerung aktiviert ist oder im Modus **Nur lokal (LAN)**.
+
+| Einstellung | Beschreibung |
+|-------------|--------------|
+| **Lokale Steuerung aktivieren** | Bevorzugt lokales HTTP für Online-Controller-Module (`BRP069A42` / `A43` / `B41`), wenn sie erreichbar sind; andernfalls Onecta-Cloud |
+| **Lokale Module (IP)** | IPv4-Adressen der **nicht mit Onecta verbundenen** Module, getrennt durch Leerzeichen / Komma / Zeilenumbruch. Im Modus „Nur lokal“ **erforderlich**: ohne IP startet der Daemon nicht (Meldung auf der Daemon-Gesundheitsseite) |
+| **LAN-Timeout** | Lokaler HTTP-Timeout (Standard 5000 ms) |
+| **LAN-Polling-Intervall** | Periodische lokale HTTP-Aktualisierung (Standard 60 s, Bereich 5–300). Unabhängig vom Cloud-Polling und vom Onecta-Kontingent |
+
+Nur bei **LAN-kompatiblen** Geräten (`BRP069A42` / `A43` / `B41` oder Badge Lokal) erzwingt das Feld **Lokale IP (Override)** die LAN-Adresse. Bei anderen Modellen ist es ausgeblendet. Starten Sie den Daemon nach einer Änderung neu.
+
+Geräte-Badge: **Cloud** / **Lokal** / **Beide** (gemäß `_device.accessMode`).
 
 ---
 
@@ -104,7 +126,7 @@ Deaktivieren Sie **Unbekannte Modelle** nur, wenn Sie abnormalen Verhalten bei e
 | Option | Standard | Beschreibung |
 |--------|--------|-------------|
 | **Echtzeit-WebSocket** | Aktiviert | Empfängt Zustandsänderungen live (nur Mobile-App-Modus) |
-| **Authentifizierungsport** | 8765 | Lokaler Port nur für Developer-Portal-Verbindung |
+| **Authentifizierungsport** | 8765 | Lokaler Port für den OAuth-Callback (Modi Developer Portal und Mobile App) |
 | **MQTT-Präfix** | daikinToMQTT | Standard beibehalten, sofern kein Konflikt mit einem anderen Plugin besteht |
 
 ---
@@ -120,6 +142,8 @@ Wenn das Plugin nicht mit Daikin kommunizieren kann (wiederholte Netzwerkfehler,
 ### Abhängigkeitskonfiguration
 
 Ermöglicht die Auswahl, welche Version des internen Dienstes des Plugins installiert wird (Branch oder exakte Version). **Standardwerte beibehalten** (`release-beta`), sofern der Support nichts anderes anweist.
+
+Beim Typ **Commit** lässt ein nicht gefundener Hash das Klonen fehlschlagen: Die Installation versucht dann den Ersatz-Download, statt stillschweigend den Standard-Branch zu installieren.
 
 Führen Sie nach jeder Änderung die Abhängigkeitsinstallation erneut aus.
 

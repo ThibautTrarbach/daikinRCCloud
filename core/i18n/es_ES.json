@@ -1,5 +1,16 @@
 {
+  "plugins/daikinRCCloud/desktop/js/daikinRCCloud.config.js": {
+    "Intervalles invalides — estimation indisponible": "Intervalos no válidos — estimación no disponible",
+    "polls jour (intervalle": "consultas de día (intervalo",
+    "min)": "min)",
+    "polls nuit (intervalle": "consultas de noche (intervalo",
+    "stats énergie =": "estadísticas de energía =",
+    "GET planifiés/jour": "GET programados/día",
+    "Filet WebSocket actif (Mobile App)": "Red de seguridad WebSocket activa (Mobile App)",
+    "Hors commandes, refresh post-action et redémarrage du daemon (+1 GET).": "Sin contar comandos, refresco tras acción y reinicio del daemon (+1 GET)."
+  },
   "plugins/daikinRCCloud/plugin_info/configuration.php": {
+    "Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local, optionnel avec le contrôle local activé.": "Direcciones IPv4 de los módulos Online Controller, separadas por espacio, coma o salto de línea. Obligatorio en modo local, opcional con el control local activado.",
     "401 - Accès non autorisé": "401 - Acceso no autorizado",
     "Informations globales": "Información global",
     "Version du plugin": "Versión del plugin",
@@ -89,7 +100,7 @@
     "Préfixe MQTT": "Prefijo MQTT",
     "Préfixe à utiliser dans MQTT.": "Prefijo a utilizar en MQTT.",
     "Configuration des dépendances": "Configuración de dependencias",
-    "Le daemon daikintomqtt >= 2.0.0 est obligatoire. Les branches release-stable, dev et release-dev ne sont plus supportées.": "El daemon daikintomqtt >= 2.0.0 es obligatorio. Las ramas release-stable, dev y release-dev ya no son compatibles.",
+    "Le daemon daikintomqtt >= 2.2.0 est obligatoire. Les branches release-stable, dev et release-dev ne sont plus supportées.": "El daemon daikintomqtt >= 2.2.0 es obligatorio. Las ramas release-stable, dev y release-dev ya no son compatibles.",
     "Type de référence": "Tipo de referencia",
     "Choisissez si vous voulez installer une branche ou un commit spécifique": "Elija si desea instalar una rama o un commit específico",
     "Branche": "Rama",
@@ -114,7 +125,7 @@
     "Affiche les réglages de polling, de synchronisation post-action, MQTT et dépendances. Laissez désactivé si la configuration par défaut vous convient.": "Muestra ajustes de polling, sincronización post-acción, MQTT y dependencias. Déjelo desactivado si la configuración predeterminada le conviene.",
     "Affiche le polling, le tuning refresh, MQTT et les dépendances": "Muestra polling, ajuste de refresh, MQTT y dependencias",
     "Connexion Daikin": "Conexión Daikin",
-    "Developer Portal : OAuth manuel via developer.cloud.daikineurope.com, quota 200 req/jour. Mobile App : email et mot de passe Onecta, quota 3000 req/jour + WebSocket temps réel.": "Developer Portal: OAuth manual vía developer.cloud.daikineurope.com, cuota 200 req/día. Mobile App: email y contraseña Onecta, cuota 3000 req/día + WebSocket en tiempo real.",
+    "Developer Portal : OAuth manuel via developer.cloud.daikineurope.com, quota 200 req/jour. Mobile App : email et mot de passe Onecta en plus de la configuration Developer Portal (OAuth), quota 3000 req/jour + WebSocket temps réel.": "Developer Portal: OAuth manual mediante developer.cloud.daikineurope.com, cuota de 200 req/día. Mobile App: email y contraseña Onecta además de la configuración Developer Portal (OAuth), cuota de 3000 req/día + WebSocket en tiempo real.",
     "Developer Portal : quota API de 200 requêtes/jour. Configuration OAuth requise (Client ID / Secret).": "Developer Portal: cuota API de 200 solicitudes/día. Configuración OAuth requerida (Client ID / Secret).",
     "Synchronisation et polling": "Sincronización y polling",
     "Comportement après action": "Comportamiento post-acción",
@@ -139,7 +150,7 @@
     "Publie sur MQTT les capteurs en lecture seule (températures extérieures, diagnostics, etc.). Désactiver réduit le bruit MQTT si non utilisé. Défaut : activé.": "Publica en MQTT sensores de solo lectura (temperaturas exteriores, diagnósticos, etc.). Desactivar reduce el ruido MQTT. Predeterminado: activado.",
     "Publication MQTT si delta": "Publicación MQTT si hay delta",
     "Ne publie sur MQTT que si la valeur a changé depuis la dernière lecture. Réduit le trafic MQTT. Défaut : activé.": "Solo publica en MQTT si el valor cambió desde la última lectura. Reduce el tráfico MQTT. Predeterminado: activado.",
-    "Port local pour le callback OAuth (mode Developer Portal uniquement). Défaut : 8765. Vérifiez que ce port est libre et autorisé par votre pare-feu.": "Puerto local para callback OAuth (solo Developer Portal). Predeterminado: 8765. Verifique que el puerto esté libre y permitido en el firewall.",
+    "Port local pour le callback OAuth (modes Developer Portal et Mobile App). Défaut : 8765. Vérifiez que ce port est libre et autorisé par votre pare-feu.": "Puerto local para el callback OAuth (modos Developer Portal y Mobile App). Predeterminado: 8765. Compruebe que este puerto está libre y permitido por su cortafuegos.",
     "Préfixe des topics MQTT utilisés par le daemon (ex: daikinToMQTT/deviceId). Doit correspondre à la configuration mqtt2. Défaut : daikinToMQTT.": "Prefijo de topics MQTT del daemon (ej: daikinToMQTT/deviceId). Debe coincidir con la configuración mqtt2. Predeterminado: daikinToMQTT.",
     "Reçoit les mises à jour en temps réel depuis le cloud Daikin (mode Mobile App). Réduit fortement le polling nécessaire. Défaut : activé.": "Recibe actualizaciones en tiempo real del cloud Daikin (modo Mobile App). Reduce mucho el polling necesario. Predeterminado: activado.",
     "Moteur HTTP pour les appels API. Utilisez curl si Node.js est bloqué par le WAF Daikin (erreurs TLS, 403 ou timeouts répétés). Défaut : Node.js.": "Motor HTTP para llamadas API. Use curl si Node.js está bloqueado por el WAF Daikin (errores TLS, 403 o timeouts). Predeterminado: Node.js.",
@@ -165,7 +176,10 @@
     "Aucune requête GET cloud après une action. Seule la mise à jour locale (selon le mode de rafraîchissement choisi) est appliquée. Utile pour économiser le quota, mais sans vérification cloud.": "Ninguna solicitud GET cloud tras una acción. Solo se aplica la actualización local (según el modo de refresh elegido). Útil para ahorrar cuota, pero sin verificación cloud.",
     "timer - GET dédié après délai": "timer - GET dedicado tras retraso",
     "disabled - Pas de GET cloud": "disabled - Sin GET cloud",
-    "Délai en secondes avant le rafraîchissement complet depuis le cloud après une action. Utilisé en mode 1 et 3. Valeur par défaut : 60 secondes.": "Retraso en segundos antes del refresh completo desde el cloud tras una acción. Usado en modos 1 y 3. Predeterminado: 60 segundos."
+    "Délai en secondes avant le rafraîchissement complet depuis le cloud après une action. Utilisé en mode 1 et 3. Valeur par défaut : 60 secondes.": "Retraso en segundos antes del refresh completo desde el cloud tras una acción. Usado en modos 1 y 3. Predeterminado: 60 segundos.",
+    "Erreur lors du chargement de la configuration : ": "Error al cargar la configuración: ",
+    "Le mode Mobile App utilise vos identifiants Onecta (même compte que l'application mobile). Quota API : 3000 requêtes/jour. La configuration Developer Portal (Client ID / Secret et autorisation OAuth) est aussi requise.": "El modo Mobile App utiliza sus credenciales Onecta (la misma cuenta que la aplicación móvil). Cuota API: 3000 solicitudes/día. También se requiere la configuración Developer Portal (Client ID / Secret y autorización OAuth).",
+    "En mode Mobile App, le daemon s'appuie aussi sur l'OAuth Developer Portal : renseignez le Client ID et le Client Secret ci-dessous, puis suivez la procédure d'autorisation (voir le tutoriel).": "En modo Mobile App, el daemon también se apoya en el OAuth Developer Portal: introduzca el Client ID y el Client Secret a continuación y siga el procedimiento de autorización (ver el tutorial)."
   },
   "plugins/daikinRCCloud/desktop/php/daikinRCCloud.php": {
     "401 - Accès non autorisé": "401 - Acceso no autorizado",
@@ -207,6 +221,17 @@
     "Actions": "Acciones"
   },
   "plugins/daikinRCCloud/desktop/js/daikinRCCloud.js": {
+    "Fourni par le daemon, mis à jour à chaque démarrage": "Proporcionado por el daemon, actualizado en cada inicio",
+    "Appareil non supporté": "Dispositivo no compatible",
+    "Cet appareil n'est pas pilotable. Créez un post sur la communauté Jeedom avec le rapport de debug ci-dessous.": "Este dispositivo no se puede controlar. Cree una publicación en la comunidad Jeedom con el informe de depuración siguiente.",
+    "Support partiel": "Compatibilidad parcial",
+    "Cet appareil utilise un mapping automatique. Créez un post sur la communauté Jeedom pour améliorer la prise en charge.": "Este dispositivo usa un mapeo automático. Cree una publicación en la comunidad Jeedom para mejorar la compatibilidad.",
+    "Écarts settable détectés": "Diferencias settable detectadas",
+    "Certains datapoints sont settable côté API mais mappés en lecture seule. Consultez le détail ci-dessous.": "Algunos datapoints son settable en la API pero están mapeados como solo lectura. Consulte el detalle a continuación.",
+    "Configuration incomplète": "Configuración incompleta",
+    "La configuration statique ne couvre pas tous les datapoints API. Signalez-le sur la communauté Jeedom avec le rapport de debug.": "La configuración estática no cubre todos los datapoints de la API. Indíquelo en la comunidad Jeedom con el informe de depuración.",
+    "Rapport de debug copié dans le presse-papiers.": "Informe de depuración copiado al portapapeles.",
+    "Impossible de copier le rapport de debug.": "No se puede copiar el informe de depuración.",
     "Nom de la commande": "Nombre del comando",
     "Choisir une icône": "Elegir un icono",
     "Commande info liée": "Comando de información vinculado",
@@ -219,13 +244,21 @@
     "Unité": "Unidad",
     "Supprimer la commande": "Eliminar comando",
     "Aucun rapport de debug disponible.": "No hay informe de depuración disponible.",
-    "L'URL du post Community est très longue ; l'ouverture peut échouer selon le navigateur.": "La URL del post de Community es muy larga; la apertura puede fallar según el navegador."
+    "L'URL du post Community est très longue ; l'ouverture peut échouer selon le navigateur.": "La URL del post de Community es muy larga; la apertura puede fallar según el navegador.",
+    "chemin actif": "ruta activa",
+    "Daikin Onecta": "Daikin Onecta",
+    "Cloud": "Nube",
+    "Daikin Online Control": "Daikin Online Control",
+    "Local": "Local",
+    "Daikin Onecta + Daikin Online Control (local prioritaire)": "Daikin Onecta + Daikin Online Control (local prioritario)",
+    "Les deux": "Ambos"
   },
   "plugins/daikinRCCloud/core/ajax/daikinRCCloud.ajax.php": {
     "401 - Accès non autorisé": "401 - Acceso no autorizado",
     "Aucune méthode correspondante à": "Ningún método correspondiente a"
   },
   "plugins/daikinRCCloud/core/class/daikinRCCloud.class.php": {
+    "Mode local : renseignez au moins une adresse IP de module": "Modo local: introduzca al menos una dirección IP de módulo",
     "Veuillez vérifier la configuration": "Por favor verifique la configuración",
     "Le plugin mqtt2 n'est pas installé": "El plugin mqtt2 no está instalado",
     "Le démon mqtt2 n'est pas demarré": "El daemon mqtt2 no está iniciado",
@@ -234,7 +267,7 @@
     "Format de message MQTT invalide ou préfixe incorrect": "Formato de mensaje MQTT inválido o prefijo incorrecto",
     "Événement invalide pour la clé : ": "Evento inválido para la clave: ",
     "Impossible de créer ou récupérer l'équipement pour : ": "No se puede crear o recuperar el equipo para: ",
-    "Erreur lors de l'évaluation de la valeur pour ": "Error al evaluar el valor para ",
+    "Erreur lors de la mise à jour de la valeur pour ": "Error al actualizar el valor de ",
     "Erreur : ": "Error: ",
     "Commande info liée introuvable (ID: ": "Comando de información vinculado no encontrado (ID: ",
     "Type 'other' non reconnu pour l'action : ": "Tipo 'other' no reconocido para la acción: ",
@@ -242,16 +275,16 @@
     "Options invalides pour select : ": "Opciones inválidas para select: ",
     "Sous-type non géré : ": "Subtipo no manejado: ",
     "Impossible de déterminer la valeur de l'action": "No se puede determinar el valor de la acción",
-    "Le daemon daikintomqtt >= 2.0.0 est requis. Réinstallez les dépendances du plugin.": "Se requiere el daemon daikintomqtt >= 2.0.0. Reinstale las dependencias del plugin."
+    "Le daemon daikintomqtt >= 2.2.0 est requis. Réinstallez les dépendances du plugin.": "Se requiere el daemon daikintomqtt >= 2.2.0. Reinstale las dependencias del plugin.",
+    "Impossible de protéger le dossier data (écriture .htaccess)": "No se puede proteger la carpeta data (escritura de .htaccess)",
+    "Impossible d'écrire le fichier de configuration du daemon": "No se puede escribir el archivo de configuración del daemon",
+    "URL d'authentification refusée (ni Daikin, ni serveur local) : ": "URL de autenticación rechazada (ni Daikin ni servidor local): "
   },
   "plugins/daikinRCCloud/plugin_info/install.php": {
     "Une mise à jour des dépendances sera nécessaire": "Será necesaria una actualización de dependencias",
     "Erreur lors de la suppression du dossier daemon : ": "Error al eliminar la carpeta del daemon: ",
     "Erreur lors de la récupération de la version du plugin : ": "Error al recuperar la versión del plugin: ",
     "Migration daemon V1 → V2 : branche mise à jour vers release-beta": "Migración daemon V1 → V2: rama actualizada a release-beta"
-  },
-  "plugins/daikinRCCloud/plugin_info/configuration.php": {
-    "Erreur lors du chargement de la configuration : ": "Error al cargar la configuración: "
   },
   "info.json": {
     "Plugin pour gérer les appareils Daikin via le cloud ONECTA": "Plugin para gestionar dispositivos Daikin a través de la nube ONECTA"

@@ -43,9 +43,12 @@ function daikinRCCloud_configurePlugin($isUpdate = false) {
     config::remove('rate_lastupdate', 'daikinRCCloud');
     config::remove('rate_remainingMinute', 'daikinRCCloud');
     config::remove('rate_remainingDay', 'daikinRCCloud');
+    config::remove('topic', 'daikinRCCloud');
+    config::remove('daikin_dailyQuotaLimit', 'daikinRCCloud');
+    config::remove('daikin_totalRqPerDay', 'daikinRCCloud');
+    config::remove('daikin_pollingCronPerDay', 'daikinRCCloud');
     
     // Sauvegarde des configurations avec gestion des valeurs vides
-    config::save('topic', daikinRCCloud_getConfigValue('topic', 'daikinToMQTT'), 'daikinRCCloud');
     
     $clientID = daikinRCCloud_getConfigValue('daikin_clientID', '');
     if ($clientID !== '') config::save('daikin_clientID', $clientID, 'daikinRCCloud');
@@ -80,8 +83,14 @@ function daikinRCCloud_configurePlugin($isUpdate = false) {
     }
     config::save('daikin_dependency_ref', $dependencyRef, 'daikinRCCloud');
     
+    // Ancien double champ IP LAN : valeur enregistrée en tableau JSON
+    daikinRCCloud::migrateLocalDevicesConfig();
+
     // Sauvegarde de la configuration des dépendances
     daikinRCCloud::saveDependencyConfig();
+
+    // Protection HTTP du dossier data/ (secrets et tokens du daemon)
+    daikinRCCloud::secureDataDirectory();
 }
 
 // Fonction commune pour la suppression du dossier daemon

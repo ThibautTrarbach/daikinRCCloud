@@ -19,6 +19,7 @@ This is not a plugin limitation, but a rule imposed by the Daikin ONECTA cloud s
 |-----------------|-------------------------|
 | **Developer Portal** | 200 |
 | **Mobile App** | 3000 |
+| **Local only (LAN)** | No quota (no cloud); LAN polling adjustable (default 60 s) |
 
 ## What consumes quota?
 

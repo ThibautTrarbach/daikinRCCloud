@@ -12,7 +12,15 @@ Questa pagina spiega come utilizzare i dispositivi Daikin quotidianamente in Jee
 1. Apri **Plugin → Daikin ONECTA**.
 2. I tuoi dispositivi appaiono in **I miei dispositivi**, sotto forma di schede.
 
-Vengono aggiunti **automaticamente** durante la prima sincronizzazione. Non esiste un pulsante « Aggiungi dispositivo ».
+Vengono aggiunti **automaticamente** durante la prima sincronizzazione (cloud Onecta). I moduli **solo locali** (Online Controller) vengono aggiunti tramite gli IP inseriti nella configurazione del plugin.
+
+Ogni scheda mostra un badge:
+
+| Badge | Significato |
+|-------|-------------|
+| **Cloud** | Controllo solo tramite Onecta |
+| **Locale** | Controllo solo LAN (modulo non collegato al cloud) |
+| **Entrambi** | Cloud + LAN; il daemon dà priorità al locale se raggiungibile |
 
 ### Bridge di sistema Daikin2MQTT Bridge
 
@@ -56,6 +64,8 @@ Nella scheda **Dispositivo**, un riquadro mostra le informazioni fornite da Daik
 ## Comandi disponibili
 
 I comandi vengono creati automaticamente in base al modello del dispositivo. Si trovano nella scheda **Comandi** di ciascun dispositivo.
+
+Per un inventario completo (info / azione, collegamenti, tipi) per famiglia di modello, vedi il catalogo mantenuto lato daemon: [jeedom-commands-catalog.md](https://github.com/ThibautTrarbach/daikintomqtt/blob/master/docs/jeedom-commands-catalog.md) (repository daikintomqtt).
 
 > **Nota:** non tutti i comandi elencati di seguito sono necessariamente disponibili sul tuo dispositivo. Dipende dal modello.
 
@@ -142,6 +152,8 @@ Queste opzioni si trovano nella scheda **Dispositivo** di ciascun apparecchio Da
 
 Sui dispositivi multizona (ad es. Altherma), compare un **selettore di zona** in alto sulla tile. Le schede assenti vengono nascoste automaticamente.
 
+Il widget si aggiorna non appena un valore cambia, senza ricaricare la pagina, mantenendo la zona e la scheda selezionate. Il setpoint si regola a passi di **0,5 °C** (dashboard, mobile e panel).
+
 > Il widget HVAC è **disattivato per impostazione predefinita** per non modificare il comportamento delle installazioni esistenti.
 
 ### Tile Jeedom standard
@@ -188,8 +200,10 @@ Per creare uno scenario, vai su **Strumenti → Scenari** e usa i comandi dei di
 I comandi sono generati automaticamente dal plugin. Puoi:
 
 - Rinominare un comando
-- Modificarne la visibilità
-- Modificarne l'unità o l'icona
+- Modificarne la visibilità e la storicizzazione
+- Modificarne l'icona
+
+I campi **Min**, **Max** e **Unità** sono disattivati (grigi): sono forniti dal daemon e riapplicati a ogni avvio (un valore personalizzato in precedenza viene sostituito). Anche gli elenchi di valori seguono il daemon.
 
 > **Attenzione:** evita di eliminare i comandi generati automaticamente. Potrebbero essere ricreati alla prossima sincronizzazione.
 

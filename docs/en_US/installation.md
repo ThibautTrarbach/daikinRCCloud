@@ -12,8 +12,9 @@ This guide walks you through installing the plugin and making your Daikin device
 Make sure you have:
 
 - Jeedom **4.4** or newer
-- Cloud Daikin access: **Developer Portal** (Client ID / Client Secret) or **Mobile App** (Onecta email / password) — see [Authentication]({{ site.baseurl }}/en_US/authentification.html)
-- Your Daikin devices already configured and visible in the Onecta app
+- Cloud Daikin access: **Developer Portal** (Client ID / Client Secret) or **Mobile App** (Onecta email / password + Client ID / Client Secret) — see [Authentication]({{ site.baseurl }}/en_US/authentification.html)
+- Or, without cloud: **Online Controller** modules (`BRP069A42` / `A43` / `B41`) reachable on the LAN, for **Local only (LAN)** mode
+- In cloud mode: your Daikin devices already configured and visible in the Onecta app
 
 ## Step 1: Install the plugin
 
@@ -42,10 +43,10 @@ The plugin needs additional components to work. Jeedom installs them automatical
 ## Step 4: Configure the Daikin connection
 
 1. Open **Plugins → Daikin ONECTA → Configuration**.
-2. Choose the authentication mode: **Developer Portal (OAuth)** or **Mobile App**.
-3. Enter the corresponding credentials (Client ID / Client Secret, or Onecta email / password).
+2. Choose the authentication mode: **Developer Portal (OAuth)**, **Mobile App** or **Local only (LAN)**.
+3. Enter the corresponding credentials: Client ID / Client Secret in Developer Portal mode; Onecta email / password **and** Client ID / Client Secret in Mobile App mode; in Local only mode, the module IPs in the **Local control (LAN)** section (no OAuth procedure).
 4. Click **Save**.
-5. Start the plugin service. For Developer Portal mode, follow the OAuth procedure in [Authentication]({{ site.baseurl }}/en_US/authentification.html).
+5. Start the plugin service, then follow the OAuth procedure in [Authentication]({{ site.baseurl }}/en_US/authentification.html). It is required in Developer Portal **and** Mobile App modes, not in Local only mode.
 
 ## Step 5: Start the plugin service
 

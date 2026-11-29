@@ -1,7 +1,7 @@
+<div class="eqLogic-widget eqLogic DRC_widget #eqLogic_class#" data-eqTyle="#eqType#" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="#version#" data-translate-category="#translate_category#" data-category="#category#" data-tags="#tags#" style="width:#width#;border:#border#;border-radius:#border-radius#;color:#color#;#style#">
 <!--
   Mobile tile widget for daikinRCCloud — inspired by DaikinOnlineCtrl (AGPL, Masterfion & A.Barrau).
 -->
-<div class="eqLogic-widget eqLogic DRC_widget #eqLogic_class#" data-eqTyle="#eqType#" data-eqLogic_id="#id#" data-eqLogic_uid="#uid#" data-version="#version#" data-translate-category="#translate_category#" data-category="#category#" data-tags="#tags#" style="width:#width#;border:#border#;border-radius:#border-radius#;color:#color#;#style#">
 	<span class="cmd refresh pull-right cursor DRC_Refresh" style="margin-top:-2px!important;"><i class="fas fa-sync" title="#refresh-txt#"></i></span>
 	<center class="widget-name"><span style="#hideEqLogicName#">#name_display# <span class="object_name">#object_name#</span></span></center>
 	<center>
@@ -60,8 +60,20 @@ function DRCmSetMode(_eq, _pow, _mode, _list) {
 		}
 	}
 }
+// Clics +/- rapprochés : une seule commande, 1 s après le dernier clic (quota API)
+function DRCmDelaySend(_key, _fn) {
+	window.DRCtimers = window.DRCtimers || {};
+	clearTimeout(window.DRCtimers[_key]);
+	window.DRCtimers[_key] = setTimeout(_fn, 1000);
+}
+function DRCmBumpTemp(_eq, _sliderId, _delta) {
+	var $c = $('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp');
+	var v = Math.round((parseFloat($c.attr('data-tempval')) + _delta) * 100) / 100;
+	$c.attr('data-tempval', v).text(v);
+	DRCmDelaySend('t' + _eq, function() { DRCmExec(_sliderId, {slider: v}); });
+}
 function DRCmSetTemp(_eq, _pow, _sliderId, _val, _step) {
-	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval', _val).html(_val);
+	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval', _val).text(_val);
 	var step = parseFloat(_step) || 0.5;
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="+"], .eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="-"]').off('click');
 	if (_pow != 1) {
@@ -69,12 +81,10 @@ function DRCmSetTemp(_eq, _pow, _sliderId, _val, _step) {
 	}
 	if (!_sliderId) { return; }
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="+"]').parent().attr('data-cmd_id', _sliderId).end().on('click', function() {
-		var v = parseFloat($('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval')) + step;
-		DRCmExec(_sliderId, {slider: v});
+		DRCmBumpTemp(_eq, _sliderId, step);
 	});
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="-"]').parent().attr('data-cmd_id', _sliderId).end().on('click', function() {
-		var v = parseFloat($('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval')) - step;
-		DRCmExec(_sliderId, {slider: v});
+		DRCmBumpTemp(_eq, _sliderId, -step);
 	});
 }
 function DRCmSetCmd(_eq, _pow, _list) {
@@ -83,20 +93,21 @@ function DRCmSetCmd(_eq, _pow, _list) {
 	if (!_list || !_list.length) { return; }
 	for (var i = 0; i < _list.length; i++) {
 		var item = _list[i];
-		var $b = $('<span class="cmd" data-cmd_id="' + item.id + '"><a class="action ui-btn ui-mini ui-btn-inline DRC_btn-temp">' + item.icone + '</a></span>&nbsp;');
+		var $b = $('<span class="cmd"><a class="action ui-btn ui-mini ui-btn-inline DRC_btn-temp"></a></span>').attr('data-cmd_id', item.id).attr('title', item.txt);
+		$b.find('a').html(item.icone);
 		$b.data('drcItem', item);
 		if (_pow != 1) { $b.find('a').attr('style', _styleBtnDisabledDRCm); }
 		if (item.v === '1' || (item.t === 'mode' && false)) {
 			$b.find('a').addClass('active ui-slider-handle').attr('style', 'background-color:#5cb85c!important;color:#FFF!important;border-radius:5px!important;');
 		}
-		$z.append($b);
+		$z.append($b).append('&nbsp;');
 	}
 	$z.find('.cmd').on('click', function() { DRCmExecItem($(this).data('drcItem')); });
 }
 function DRCmSetInfo(_eq, _sensors) {
 	$.each(_sensors, function(k, s) {
 		if (s.kcmd === '1') {
-			$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_z' + s.n + 'Txt').html(s.v === false ? 'off' : s.v);
+			$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_z' + s.n + 'Txt').text(s.v === false ? 'off' : s.v);
 		}
 	});
 }
@@ -131,6 +142,7 @@ function DRCmSetOther(_eq, _refreshId, _showPanel) {
 .DRC_ConsigneIcon { font-size:20px; padding:0px 5px; }
 .DRC_ConsigneTemp { font-size:21px; }
 .DRC_Zone3 { margin-top:5px; }
+.DRC_iconLbl { display:block; font-size:8px; line-height:9px; color:inherit; }
 .DRC_Zone4 { margin-top:5px; }
 </style>
 

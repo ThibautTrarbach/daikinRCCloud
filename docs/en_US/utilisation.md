@@ -12,7 +12,15 @@ This page explains how to use your Daikin devices day to day in Jeedom: find you
 1. Open **Plugins → Daikin ONECTA**.
 2. Your devices appear under **My devices**, as cards.
 
-They are added **automatically** during the first sync. There is no "Add device" button.
+They are added **automatically** during the first sync (Onecta cloud). **Local-only** modules (Online Controller) are added through the IPs entered in the plugin configuration.
+
+Each card shows a badge:
+
+| Badge | Meaning |
+|-------|---------|
+| **Cloud** | Controlled through Onecta only |
+| **Local** | Controlled over the LAN only (module not linked to the cloud) |
+| **Both** | Cloud + LAN; the daemon prefers local when reachable |
 
 ### Daikin2MQTT Bridge system bridge
 
@@ -58,6 +66,8 @@ In the **Device** tab, a box shows information reported by Daikin:
 Commands are created automatically based on your device model. They are in the **Commands** tab of each device.
 
 > **Note:** not all commands below are necessarily available on your device. It depends on the model.
+
+For an exhaustive inventory (info / action, links, types) per model family, see the catalog maintained on the daemon side: [jeedom-commands-catalog.md](https://github.com/ThibautTrarbach/daikintomqtt/blob/master/docs/jeedom-commands-catalog.md) (daikintomqtt repository).
 
 ### Main control
 
@@ -142,6 +152,8 @@ These options are in the **Device** tab of each Daikin equipment (they do not ap
 
 On multi-zone devices (e.g. Altherma), a **zone selector** appears at the top of the tile. Missing capabilities hide their tabs automatically.
 
+The widget updates as soon as a value changes, without reloading the page, keeping the selected zone and tab. The setpoint adjusts in **0.5 °C** steps (dashboard, mobile and panel).
+
 > The HVAC widget is **disabled by default** so existing installs keep standard Jeedom tiles.
 
 ### Standard Jeedom tiles
@@ -188,8 +200,10 @@ To create a scenario, go to **Tools → Scenarios** and use your Daikin device c
 Commands are generated automatically by the plugin. You can:
 
 - Rename a command
-- Change its visibility
-- Modify its unit or icon
+- Change its visibility and history
+- Modify its icon
+
+The **Min**, **Max** and **Unit** fields are greyed out: they are provided by the daemon and reapplied at every start (a previously customised value is replaced). Value lists also follow the daemon.
 
 > **Warning:** avoid deleting automatically generated commands. They may be recreated on the next sync.
 

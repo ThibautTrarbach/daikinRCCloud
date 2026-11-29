@@ -7,6 +7,49 @@ title: Daikin ONECTA Changelog (Beta)
 
 All notable changes to this plugin will be documented on this page.
 
+## [1.1.0] - 2026-11-29
+
+> Minimum required daemon version: **2.2.0** (the plugin refuses to start an older daemon; reinstall the dependencies)
+
+### Added — Plugin
+- Local LAN control (Online Controller): plugin config + per-equipment IP override; daemon prefers LAN when reachable
+- Auth mode **Local only (LAN)**: start without Onecta
+- Equipment badge **Cloud** / **Local** / **Both** from `_device.accessMode`
+- **LAN polling interval** setting (`daikin_local_pollIntervalSeconds`, default 60 s) — local refresh independent of the cloud quota
+
+### Changed — Plugin
+- **Mobile App** mode: the configuration page now also shows the **Developer Portal (OAuth)** block (Client ID / Client Secret, tutorial, authentication port), since this mode also relies on the developer portal OAuth. Documentation updated accordingly
+- Configuration page: dedicated **Local control (LAN)** section, visible without ticking **Advanced configuration**. The **Enable local control** checkbox is hidden in **Local only** mode; LAN IPs, timeout and polling are shown when LAN is active
+- Logs: plugin and daemon versions are no longer written at info level on every read (debug level)
+
+### Changed — Documentation
+- Local control (LAN), **Local only** mode, access badge, greyed Min/Max/Unit fields and widget refresh documented (installation, configuration, authentication, usage, quotas, troubleshooting) in every language
+
+### Security — Plugin
+- Values received from the daemon (MQTT) are no longer evaluated as Jeedom expressions: they are stored as-is (fixes possible code execution through a crafted value)
+- HTTP access to the `data/` folder is denied (`.htaccess`) and `settings.yml` is created with mode `0600`: it contains the Onecta password, client secret and MQTT credentials
+- MQTT credentials are no longer written to the logs in debug mode
+- Data shown in the access badge and the HVAC widget (dashboard, mobile, panel) is now escaped
+- Mobile panel: only equipment the user is allowed to read is shown
+- Equipment page: information received from the daemon (model, serial number, SSID, debug report…) is shown as plain text and no longer interpreted as HTML
+- Authentication notification: only Daikin URLs (`daikin.eu`, `daikineurope.com`) or the local callback server are shown
+
+### Fixed — Plugin
+- Plugin widget: dedicated direction icons (horizontal / vertical swing, stop, windNice, floor airflow); values without a dedicated icon (fixed, unknown values) show their text under the icon inside the bubble instead of overflowing white on white; full label as tooltip; in the Direction tab only the active button of each axis is highlighted
+- Plugin widget (dashboard, mobile, panel): setpoint +/− buttons update the display instantly and add up (e.g. 4 clicks = +2 °C); a single command is sent 1 s after the last click
+- Plugin widget: the display now updates after a command without reloading the page (the comment at the top of the templates broke the core redraw)
+- Local control: module IPs entered in the configuration were lost on save (duplicate field stored as an array), which prevented **Local only** mode from starting. A single field remains, broken values are repaired on update, and the daemon health page now clearly states that an IP is required in local mode
+- Plugin HVAC widget: now refreshes whenever a value changes, without reloading the page, keeping the selected zone and tab
+- Dependency installation in **Commit** mode: an invalid reference silently installed the default branch; the error is now detected and the fallback download is attempted
+- Setpoint step: 0.5 °C everywhere (dashboard, mobile, panel); the dashboard wrongly switched to whole degrees on the 18–32 °C range
+- Existing commands: min/max bounds, unit and value lists now follow the daemon at every start. On the equipment page, the Min, Max and Unit fields are greyed out: a previously customised value is replaced by the daemon value (name, visibility and history stay yours)
+- Translations: polling estimate, support panel and debug report messages are now translated
+- **Error** log level was sent to the daemon as an invalid value (`danger`); it is now sent as `error`
+- Plugin configuration page translations were ignored (duplicate section in language files)
+- Saving an equipment altered daemon information (`&`, `<`, `>` turned into HTML entities, including in the debug report)
+- Plugin configuration page: permanent refresh loop (dozens per second) while the page stayed open
+- Partial support alert: no more PHP warning when the daemon does not send `supportStatus` (support assumed complete)
+
 ## [1.0.0] - 2026-10-24
 
 > **Release candidate** for the stable channel — plugin **1.0.0** is ready.

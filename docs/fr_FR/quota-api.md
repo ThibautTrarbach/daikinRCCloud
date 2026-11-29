@@ -19,6 +19,7 @@ Ce n'est pas une limitation du plugin, mais une règle imposée par le service c
 |-------------------|-----------------------------------|
 | **Developer Portal** | 200 |
 | **Mobile App** | 3000 |
+| **Local uniquement (LAN)** | Aucun quota (pas de cloud) ; polling LAN réglable (défaut 60 s) |
 
 ## Qu'est-ce qui consomme le quota ?
 

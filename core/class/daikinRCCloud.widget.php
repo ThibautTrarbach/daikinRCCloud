@@ -127,20 +127,46 @@ trait daikinRCCloudWidget
 		);
 
 		$data = $this->buildZoneWidgetData($active);
-		$data['#zones-json#'] = json_encode($zones);
+		$data['#zones-json#'] = self::widgetJson($zones);
 		$data['#zones-count#'] = (string) count($zones);
-		$data['#active-zone-key#'] = $active['key'];
-		$data['#active-zone-kind#'] = $active['kind'];
-		$data['#active-zone-label#'] = $active['label'];
+		$data['#active-zone-key#'] = self::widgetJsString($active['key']);
+		$data['#active-zone-kind#'] = self::widgetJsString($active['kind']);
+		$data['#active-zone-label#'] = htmlspecialchars((string) $active['label'], ENT_QUOTES, 'UTF-8');
 		$data['#DRClastUpdate#'] = date('Y-m-d H:i:s');
 
 		$allZonesPayload = array();
 		foreach ($zones as $zone) {
 			$allZonesPayload[$zone['key']] = $this->buildZoneWidgetPayload($zone);
 		}
-		$data['#zones-data-json#'] = json_encode($allZonesPayload);
+		$data['#zones-data-json#'] = self::widgetJson($allZonesPayload);
 
 		return $data;
+	}
+
+	/**
+	 * JSON sûr à injecter dans un <script> du template (pas de </script>, <!--, ni quotes brutes).
+	 *
+	 * @param mixed $value
+	 * @return string
+	 */
+	protected static function widgetJson($value)
+	{
+		$json = json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+		return ($json === false) ? 'null' : $json;
+	}
+
+	/**
+	 * Valeur à placer entre apostrophes dans le JS du template ('#mode-v#').
+	 * Les caractères < > & ' " sont encodés en \uXXXX : sans danger aussi si le
+	 * placeholder est réutilisé dans du HTML (ex. #stemp-v# dans panelM).
+	 *
+	 * @param mixed $value
+	 * @return string
+	 */
+	protected static function widgetJsString($value)
+	{
+		$json = json_encode((string) $value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+		return ($json === false) ? '' : substr($json, 1, -1);
 	}
 
 	/**
@@ -166,18 +192,18 @@ trait daikinRCCloudWidget
 			'#pow-v#' => $payload['pow'],
 			'#pow-off-id#' => $payload['powOffId'],
 			'#pow-on-id#' => $payload['powOnId'],
-			'#mode-v#' => $payload['mode'],
+			'#mode-v#' => self::widgetJsString($payload['mode']),
 			'#mode-select-id#' => $payload['modeSelectId'],
-			'#stemp-v#' => $payload['stemp'],
+			'#stemp-v#' => self::widgetJsString($payload['stemp']),
 			'#stemp-slider-id#' => $payload['stempSliderId'],
-			'#stemp-txt#' => $payload['stempTxt'],
-			'#fan-mode-v#' => $payload['fanMode'],
+			'#stemp-txt#' => htmlspecialchars((string) $payload['stempTxt'], ENT_QUOTES, 'UTF-8'),
+			'#fan-mode-v#' => self::widgetJsString($payload['fanMode']),
 			'#fan-mode-select-id#' => $payload['fanModeSelectId'],
-			'#fan-fixed-v#' => $payload['fanFixed'],
+			'#fan-fixed-v#' => self::widgetJsString($payload['fanFixed']),
 			'#fan-fixed-slider-id#' => $payload['fanFixedSliderId'],
-			'#fan-h-v#' => $payload['fanH'],
+			'#fan-h-v#' => self::widgetJsString($payload['fanH']),
 			'#fan-h-select-id#' => $payload['fanHSelectId'],
-			'#fan-v-v#' => $payload['fanV'],
+			'#fan-v-v#' => self::widgetJsString($payload['fanV']),
 			'#fan-v-select-id#' => $payload['fanVSelectId'],
 			'#powerful-v#' => $payload['powerful'],
 			'#powerful-off-id#' => $payload['powerfulOffId'],
@@ -190,12 +216,12 @@ trait daikinRCCloudWidget
 			'#streamer-on-id#' => $payload['streamerOnId'],
 			'#refresh-id#' => $payload['refreshId'],
 			'#refresh-txt#' => __('Rafraîchir', __FILE__),
-			'#mode-cmd-list#' => json_encode($payload['modeList']),
-			'#frate-cmd-list#' => json_encode($payload['fanRateList']),
-			'#fdir-cmd-list#' => json_encode($payload['fanDirList']),
-			'#extra-cmd-list#' => json_encode($payload['extraList']),
-			'#sensor-info-list#' => json_encode($payload['sensors']),
-			'#onmobil-cmd-list#' => json_encode($payload['onMobileList']),
+			'#mode-cmd-list#' => self::widgetJson($payload['modeList']),
+			'#frate-cmd-list#' => self::widgetJson($payload['fanRateList']),
+			'#fdir-cmd-list#' => self::widgetJson($payload['fanDirList']),
+			'#extra-cmd-list#' => self::widgetJson($payload['extraList']),
+			'#sensor-info-list#' => self::widgetJson($payload['sensors']),
+			'#onmobil-cmd-list#' => self::widgetJson($payload['onMobileList']),
 		);
 		return $replace;
 	}
@@ -228,14 +254,8 @@ trait daikinRCCloudWidget
 		));
 		$stempVal = is_object($stempInfo) ? $stempInfo->execCmd() : '';
 		$stempSlider = is_object($stempInfo) ? $this->cmdAction($stempInfo->getLogicalId() . '_Slider') : null;
+		// Le daemon ne transmet pas le pas de consigne : demi-degré partout, comme son intégration Home Assistant
 		$stempStep = '0.5';
-		if (is_object($stempInfo)) {
-			$min = $stempInfo->getConfiguration('minValue');
-			$max = $stempInfo->getConfiguration('maxValue');
-			if ($min !== '' && $max !== '' && floatval($max) - floatval($min) <= 15) {
-				$stempStep = '1';
-			}
-		}
 
 		$fanModeInfo = $this->cmdInfo('_fanCurrentMode' . $suffix);
 		if (!is_object($fanModeInfo) && $suffix === '') {
@@ -263,8 +283,8 @@ trait daikinRCCloudWidget
 		$fanDirList = array();
 		if ($kind === 'climate') {
 			$fanDirList = array_merge(
-				$this->buildSelectOptionList($fanHSelect, $fanHInfo, 'fdir'),
-				$this->buildSelectOptionList($fanVSelect, $fanVInfo, 'fdir')
+				$this->buildSelectOptionList($fanHSelect, $fanHInfo, 'fdir', 'h'),
+				$this->buildSelectOptionList($fanVSelect, $fanVInfo, 'fdir', 'v')
 			);
 		}
 
@@ -446,9 +466,10 @@ trait daikinRCCloudWidget
 	 * @param cmd|null $selectCmd
 	 * @param cmd|null $infoCmd
 	 * @param string $type
+	 * @param string $axis h|v pour fdir (listes horizontale et verticale fusionnées)
 	 * @return array
 	 */
-	protected function buildSelectOptionList($selectCmd, $infoCmd, $type)
+	protected function buildSelectOptionList($selectCmd, $infoCmd, $type, $axis = '')
 	{
 		$list = array();
 		if (!is_object($selectCmd) || !is_object($infoCmd)) {
@@ -471,9 +492,10 @@ trait daikinRCCloudWidget
 			$list[] = array(
 				'id' => $selectCmd->getId(),
 				'txt' => $label,
-				'icone' => $this->iconForValue($type, $value),
+				'icone' => $this->iconForValue($type, $value, $axis),
 				'v' => $value,
 				't' => $type,
+				'a' => $axis,
 				'exec' => 'select',
 			);
 		}
@@ -483,11 +505,13 @@ trait daikinRCCloudWidget
 	/**
 	 * @param string $type
 	 * @param string $value
+	 * @param string $axis h|v pour fdir
 	 * @return string
 	 */
-	protected function iconForValue($type, $value)
+	protected function iconForValue($type, $value, $axis = '')
 	{
-		$value = strtolower((string) $value);
+		$raw = (string) $value;
+		$value = strtolower($raw);
 		if ($type === 'mode') {
 			$map = array(
 				'cooling' => '<i class="jeedom jeedom-thermo-froid"></i>',
@@ -498,7 +522,7 @@ trait daikinRCCloudWidget
 				'fan_only' => '<i class="fas fa-fan"></i>',
 				'humidification' => '<i class="fas fa-cloud"></i>',
 			);
-			return isset($map[$value]) ? $map[$value] : '<i class="fas fa-circle"></i>';
+			return isset($map[$value]) ? $map[$value] : self::iconWithLabel('fa-circle', $raw);
 		}
 		if ($type === 'frate') {
 			if ($value === 'auto') {
@@ -507,12 +531,36 @@ trait daikinRCCloudWidget
 			if ($value === 'quiet') {
 				return '<i class="fas fa-volume-mute"></i>';
 			}
-			return '<i class="fas fa-wind"></i><span style="font-size:10px;">' . htmlspecialchars($value) . '</span>';
+			// Pas d'icône dédiée (fixed, vitesses…) : libellé sous l'icône générique
+			return self::iconWithLabel('fa-wind', $raw);
 		}
 		if ($type === 'fdir') {
-			return '<i class="fas fa-arrows-alt"></i><span style="font-size:9px;">' . htmlspecialchars($value) . '</span>';
+			// Icône selon l'axe : H et V ont les mêmes valeurs (swing, stop…)
+			$v = ($axis === 'v');
+			$map = array(
+				'swing' => $v ? 'fa-arrows-alt-v' : 'fa-arrows-alt-h',
+				'stop' => $v ? 'fa-grip-lines' : 'fa-grip-lines-vertical',
+				'windnice' => 'fa-feather-alt',
+				'floorheatingairflow' => 'fa-level-down-alt',
+			);
+			if (isset($map[$value])) {
+				return '<i class="fas ' . $map[$value] . '"></i>';
+			}
+			// Valeur inconnue : icône de l'axe + libellé
+			return self::iconWithLabel($v ? 'fa-arrows-alt-v' : ($axis === 'h' ? 'fa-arrows-alt-h' : 'fa-arrows-alt'), $raw);
 		}
-		return '<i class="fas fa-circle"></i>';
+		return self::iconWithLabel('fa-circle', $raw);
+	}
+
+	/**
+	 * Icône + libellé court sous l'icône, dans la bulle (libellé complet en infobulle).
+	 * @param string $icon classe Font Awesome
+	 * @param string $label
+	 * @return string
+	 */
+	protected static function iconWithLabel($icon, $label)
+	{
+		return '<span class="DRC_ico2"><i class="fas ' . $icon . '"></i><span class="DRC_iconLbl">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span></span>';
 	}
 
 	/**

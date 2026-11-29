@@ -8,6 +8,16 @@
         return document.getElementById('div_plugin_configuration') || document.getElementById('div_confPlugin') || document;
     }
 
+    /**
+     * N'écrit que si le texte change : une écriture identique crée quand même une mutation
+     * childList, que le MutationObserver de watchConfigContainer() transformerait en boucle infinie.
+     */
+    function setTextIfChanged(el, text) {
+        if (el && el.textContent !== text) {
+            el.textContent = text;
+        }
+    }
+
     function initTooltips() {
         if (typeof jeedomUtils !== 'undefined' && typeof jeedomUtils.initTooltips === 'function') {
             jeedomUtils.initTooltips(getConfigRoot());
@@ -34,11 +44,14 @@
     }
 
     function getDailyQuotaLimit(authMode) {
+        if (authMode === 'local') {
+            return 0;
+        }
         return authMode === 'mobile_app' ? 3000 : 200;
     }
 
     /**
-     * Miroir de daikinRCCloud::computePollingEstimate() / daikintomqtt cron.ts
+     * Miroir de daikintomqtt cron.ts (seule copie côté plugin)
      */
     function computePollingEstimate(params) {
         var dayInterval = params.dayInterval;
@@ -103,18 +116,18 @@
 
     function formatPollingEstimateDetail(estimate) {
         if (!estimate.valid) {
-            return 'Intervalles invalides — estimation indisponible';
+            return "{{Intervalles invalides — estimation indisponible}}";
         }
 
-        var detail = estimate.pollsDay + ' polls jour (intervalle ' + estimate.effectiveDayInterval + ' min) + '
-            + estimate.pollsNight + ' polls nuit (intervalle ' + estimate.effectiveNightInterval + ' min) + '
-            + estimate.energyStats + ' stats énergie = ' + estimate.total + ' GET planifiés/jour';
+        var detail = estimate.pollsDay + ' ' + "{{polls jour (intervalle}}" + ' ' + estimate.effectiveDayInterval + ' ' + "{{min)}}" + ' + '
+            + estimate.pollsNight + ' ' + "{{polls nuit (intervalle}}" + ' ' + estimate.effectiveNightInterval + ' ' + "{{min)}}" + ' + '
+            + estimate.energyStats + ' ' + "{{stats énergie =}}" + ' ' + estimate.total + ' ' + "{{GET planifiés/jour}}";
 
         if (estimate.wsSafetyNetApplied) {
-            detail += ' — Filet WebSocket actif (Mobile App)';
+            detail += ' — ' + "{{Filet WebSocket actif (Mobile App)}}";
         }
 
-        detail += '. Hors commandes, refresh post-action et redémarrage du daemon (+1 GET).';
+        detail += '. ' + "{{Hors commandes, refresh post-action et redémarrage du daemon (+1 GET).}}";
 
         return detail;
     }
@@ -132,19 +145,17 @@
             dailyQuotaLimit: getDailyQuotaLimit(authMode)
         });
 
-        var totalInput = root.querySelector('.configKey[data-l1key="daikin_totalRqPerDay"]');
-        var cronInput = root.querySelector('.configKey[data-l1key="daikin_pollingCronPerDay"]');
+        var totalInput = root.querySelector('#daikin_totalRqPerDay_display');
+        var quotaInput = root.querySelector('#daikin_dailyQuotaLimit_display');
         var detailEl = root.querySelector('#daikin-polling-estimate-detail');
 
         if (totalInput) {
             totalInput.value = String(estimate.total);
         }
-        if (cronInput) {
-            cronInput.value = String(estimate.pollsCron);
+        if (quotaInput) {
+            quotaInput.value = String(getDailyQuotaLimit(authMode));
         }
-        if (detailEl) {
-            detailEl.textContent = formatPollingEstimateDetail(estimate);
-        }
+        setTextIfChanged(detailEl, formatPollingEstimateDetail(estimate));
     }
 
     function updateVersionsDisplay() {
@@ -153,11 +164,11 @@
         var daemonVersion = root.querySelector('.configKey[data-l1key="deamonVersion"]');
         var pluginEl = root.querySelector('.daikin-version-plugin');
         var daemonEl = root.querySelector('.daikin-version-daemon');
-        if (pluginEl && pluginVersion) {
-            pluginEl.textContent = pluginVersion.value || '—';
+        if (pluginVersion) {
+            setTextIfChanged(pluginEl, pluginVersion.value || '—');
         }
-        if (daemonEl && daemonVersion) {
-            daemonEl.textContent = daemonVersion.value || '—';
+        if (daemonVersion) {
+            setTextIfChanged(daemonEl, daemonVersion.value || '—');
         }
     }
 
@@ -169,17 +180,36 @@
         }
         var isDeveloper = authSelect.value === 'developer_portal';
         var isMobile = authSelect.value === 'mobile_app';
+        var isLocal = authSelect.value === 'local';
+        // Le mode Mobile App s'appuie aussi sur l'OAuth Developer Portal (Client ID / Secret, callback)
+        var needsDeveloperOAuth = isDeveloper || isMobile;
 
         var developerBlock = root.querySelector('#daikin-auth-developer');
+        var developerMobileNote = root.querySelector('#daikin-auth-developer-mobile-note');
         var mobileBlock = root.querySelector('#daikin-auth-mobile');
+        var localBlock = root.querySelector('#daikin-auth-local');
         var hintDeveloper = root.querySelector('#daikin-auth-quota-hint-developer');
         var hintMobile = root.querySelector('#daikin-auth-quota-hint-mobile');
+        var hintLocal = root.querySelector('#daikin-auth-quota-hint-local');
 
         if (developerBlock) {
-            developerBlock.style.display = isDeveloper ? '' : 'none';
+            developerBlock.style.display = needsDeveloperOAuth ? '' : 'none';
+        }
+        if (developerMobileNote) {
+            developerMobileNote.style.display = isMobile ? '' : 'none';
         }
         if (mobileBlock) {
             mobileBlock.style.display = isMobile ? '' : 'none';
+        }
+        var localEnableRow = root.querySelector('#daikin-local-enable');
+        if (localEnableRow) {
+            // En mode local le LAN est forcé : la case n'a pas de sens
+            localEnableRow.style.display = isLocal ? 'none' : '';
+        }
+        if (localBlock) {
+            // Champ IP unique : visible en mode local ou quand le contrôle LAN est activé
+            var localEnabled = root.querySelector('.configKey[data-l1key="daikin_local_enabled"]');
+            localBlock.style.display = (isLocal || (localEnabled && localEnabled.checked)) ? '' : 'none';
         }
         if (hintDeveloper) {
             hintDeveloper.style.display = isDeveloper ? '' : 'none';
@@ -187,9 +217,12 @@
         if (hintMobile) {
             hintMobile.style.display = isMobile ? '' : 'none';
         }
+        if (hintLocal) {
+            hintLocal.style.display = isLocal ? '' : 'none';
+        }
 
         root.querySelectorAll('.daikin-auth-port').forEach(function(el) {
-            el.style.display = isDeveloper ? '' : 'none';
+            el.style.display = needsDeveloperOAuth ? '' : 'none';
         });
 
         updatePollingEstimate();
@@ -256,8 +289,14 @@
             return;
         }
         container.setAttribute('data-daikin-watch', '1');
+        var pending = null;
         var observer = new MutationObserver(function() {
-            setTimeout(function() {
+            // Anti-rebond : une rafale de mutations (chargement de la page de config) = un seul boot()
+            if (pending) {
+                clearTimeout(pending);
+            }
+            pending = setTimeout(function() {
+                pending = null;
                 boot(8);
             }, 100);
         });
@@ -269,6 +308,9 @@
 
         document.addEventListener('change', function(event) {
             var target = event.target;
+            if (target && target.getAttribute && target.getAttribute('data-l1key') === 'daikin_local_enabled') {
+                updateAuthMode();
+            }
             if (!target || !target.id) {
                 if (isPollingEstimateField(target)) {
                     updatePollingEstimate();
@@ -297,13 +339,8 @@
         watchConfigContainer();
     }
 
+    // Les valeurs arrivent ensuite par jeedom.config.load : setJeeValues émet un "change" (bubbles) capté plus haut
     boot(15);
-    setTimeout(function() {
-        boot(10);
-    }, 1000);
-    setTimeout(function() {
-        boot(5);
-    }, 2500);
 
     window.daikinRCCloud_initConfigUI = daikinRCCloud_initConfigUI;
     window.daikinRCCloud_computePollingEstimate = computePollingEstimate;

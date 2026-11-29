@@ -12,8 +12,9 @@ Questa guida illustra passo dopo passo l'installazione del plugin e la visualizz
 Assicurati di disporre di:
 
 - Jeedom **4.4** o versione successiva
-- Accesso al cloud Daikin: **Developer Portal** (Client ID / Client Secret) o **Mobile App** (email / password Onecta) — vedi [Autenticazione]({{ site.baseurl }}/it_IT/authentification.html)
-- I tuoi dispositivi Daikin già configurati e visibili nell'app Onecta
+- Accesso al cloud Daikin: **Developer Portal** (Client ID / Client Secret) o **Mobile App** (email / password Onecta + Client ID / Client Secret) — vedi [Autenticazione]({{ site.baseurl }}/it_IT/authentification.html)
+- Oppure, senza cloud: moduli **Online Controller** (`BRP069A42` / `A43` / `B41`) raggiungibili in LAN, per la modalità **Solo locale (LAN)**
+- In modalità cloud: i tuoi dispositivi Daikin già configurati e visibili nell'app Onecta
 
 ## Passo 1: Installare il plugin
 
@@ -42,10 +43,10 @@ Il plugin richiede componenti aggiuntivi per funzionare. Jeedom li installa auto
 ## Passo 4: Configurare la connessione Daikin
 
 1. Apri **Plugin → Daikin ONECTA → Configurazione**.
-2. Scegli la modalità di autenticazione: **Developer Portal (OAuth)** o **Mobile App**.
-3. Inserisci le credenziali corrispondenti (Client ID / Client Secret, o email / password Onecta).
+2. Scegli la modalità di autenticazione: **Developer Portal (OAuth)**, **Mobile App** o **Solo locale (LAN)**.
+3. Inserisci le credenziali corrispondenti: Client ID / Client Secret in Developer Portal; email / password Onecta **e** Client ID / Client Secret in Mobile App; in Solo locale, gli IP dei moduli nella sezione **Controllo locale (LAN)** (nessuna procedura OAuth).
 4. Fai clic su **Salva**.
-5. Avvia il servizio del plugin. Per la modalità Developer Portal, segui la procedura OAuth descritta in [Autenticazione]({{ site.baseurl }}/it_IT/authentification.html).
+5. Avvia il servizio del plugin, poi segui la procedura OAuth descritta in [Autenticazione]({{ site.baseurl }}/it_IT/authentification.html). È necessaria nelle modalità Developer Portal **e** Mobile App, non in Solo locale.
 
 ## Passo 5: Avviare il servizio del plugin
 

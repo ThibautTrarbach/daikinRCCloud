@@ -7,6 +7,15 @@ title: Troubleshooting - Daikin ONECTA
 
 This page answers the most common issues with the Daikin ONECTA plugin.
 
+## Local control (LAN)
+
+| Symptom | What to check |
+|---------|---------------|
+| **Both** badge but commands go through the cloud | LAN unreachable (`controlPath` = `degraded_cloud`): check IP / VLAN / firewall, or set **Local IP (override)** |
+| Local module does not appear | Check the IPs in **Local control (LAN)**, restart the daemon, check `localTransport` logs |
+| Badge stays **Cloud** on an A42/A43/B41 | Enable local control; confirm the model; otherwise use the IP override |
+| Daemon does not start in **Local only** mode | The daemon health page says "enter at least one module IP address": enter at least one IP in **Local modules (IP)**, save, restart |
+
 ## My devices do not appear
 
 **Checks to perform in order:**
@@ -41,9 +50,10 @@ After fixing, restart the plugin service.
 
 - Verify you can log in to the Daikin Onecta app on your phone.
 - If you changed your password, update it in the plugin configuration.
+- Check that the Client ID and Client Secret are set and that the OAuth procedure was completed: Mobile App mode needs it too (see below).
 - Restart the service after any change.
 
-### Developer Portal mode
+### Developer Portal mode (and OAuth part of Mobile App mode)
 
 - Verify Client ID and Client Secret are correct.
 - If Daikin invalidated your key, restart the connection procedure (see [Authentication]({{ site.baseurl }}/en_US/authentification.html)).
