@@ -5,7 +5,7 @@ title: Authentifizierung - Daikin ONECTA
 
 # Authentifizierung
 
-Damit Jeedom Ihre Daikin-Geräte steuern kann, muss das Plugin eine Verbindung zu Ihrem Daikin-ONECTA-Cloud-Konto herstellen. Zwei Verbindungsmodi sind verfügbar.
+Um Ihre Daikin-Geräte von Jeedom aus zu steuern, wählen Sie einen Verbindungsmodus: Onecta-Cloud oder **nur lokal** (LAN, ohne Daikin-Konto).
 
 ## Welchen Modus wählen?
 
@@ -13,16 +13,24 @@ Damit Jeedom Ihre Daikin-Geräte steuern kann, muss das Plugin eine Verbindung z
 
 **Mobile App** wird von Daikin **nicht offiziell unterstützt**. Der Modus basiert auf einer nicht öffentlichen API der offiziellen Mobil-App und kann **jederzeit ohne Vorankündigung** ausfallen.
 
-| | Developer Portal (empfohlen) | Mobile App |
-|---|-------------------------------|------------|
-| **Status** | Offiziell Daikin | Inoffiziell — kann jederzeit ausfallen |
-| **Zugangsdaten** | Client ID + Client Secret | Onecta-E-Mail + Passwort **und** Client ID + Client Secret |
-| **Gleiches Konto wie Mobile App?** | Nein (separates Developer-Konto) | Ja (+ Anwendung im Developer Portal) |
-| **Tageskontingent** | 200 Anfragen | 3000 Anfragen |
-| **Echtzeit-Updates** | Nein | Ja |
-| **Einrichtung** | OAuth-Verfahren | OAuth-Verfahren + 2 Felder |
+| | Developer Portal (empfohlen) | Mobile App | Nur lokal |
+|---|-------------------------------|------------|------------------|
+| **Status** | Offiziell Daikin | Inoffiziell — kann jederzeit ausfallen | LAN-HTTP (Online Controller) |
+| **Zugangsdaten** | Client ID + Client Secret | Onecta-E-Mail + Passwort **und** Client ID + Client Secret | Keine (LAN-IPs) |
+| **Gleiches Konto wie Mobile App?** | Nein (separates Developer-Konto) | Ja (+ Anwendung im Developer Portal) | Nein |
+| **Tageskontingent** | 200 Anfragen | 3000 Anfragen | Keines |
+| **Echtzeit-Updates** | Nein | Ja | LAN-Polling |
+| **Einrichtung** | OAuth-Verfahren | OAuth-Verfahren + 2 Felder | IP-Liste |
 
 > **Wichtig:** Der **Mobile-App**-Modus stützt sich ebenfalls auf das OAuth des Developer Portals. Sie müssen **das Developer-Portal-Verfahren durchführen** (Anwendung erstellen, Client ID / Secret, Redirect URI und Autorisierung) – **zusätzlich** zur Eingabe von Onecta-E-Mail und Passwort.
+
+### Modus „Nur lokal“ (LAN)
+
+1. Wählen Sie **Nur lokal (LAN)**.
+2. Tragen Sie die **IPv4-Adressen** der Online-Controller-Module ein (`BRP069A42` / `A43` / `B41`).
+3. Speichern Sie und starten Sie den Daemon neu.
+
+Es ist kein Onecta-Konto erforderlich: Der Cloud-Client wird nicht gestartet.
 
 ---
 

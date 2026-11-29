@@ -13,9 +13,15 @@ All notable changes to this plugin will be documented on this page.
 - Local LAN control (Online Controller): plugin config + per-equipment IP override; daemon prefers LAN when reachable
 - Auth mode **Local only (LAN)**: start without Onecta
 - Equipment badge **Cloud** / **Local** / **Both** from `_device.accessMode`
+- **LAN polling interval** setting (`daikin_local_pollIntervalSeconds`, default 60 s) — local refresh independent of the cloud quota
 
 ### Changed — Plugin
 - **Mobile App** mode: the configuration page now also shows the **Developer Portal (OAuth)** block (Client ID / Client Secret, tutorial, authentication port), since this mode also relies on the developer portal OAuth. Documentation updated accordingly
+- Configuration page: dedicated **Local control (LAN)** section, visible without ticking **Advanced configuration**. The **Enable local control** checkbox is hidden in **Local only** mode; LAN IPs, timeout and polling are shown when LAN is active
+- Logs: plugin and daemon versions are no longer written at info level on every read (debug level)
+
+### Changed — Documentation
+- Local control (LAN), **Local only** mode, access badge, greyed Min/Max/Unit fields and widget refresh documented (installation, configuration, authentication, usage, quotas, troubleshooting) in every language
 
 ### Security — Plugin
 - Values received from the daemon (MQTT) are no longer evaluated as Jeedom expressions: they are stored as-is (fixes possible code execution through a crafted value)
@@ -37,6 +43,7 @@ All notable changes to this plugin will be documented on this page.
 - Plugin configuration page translations were ignored (duplicate section in language files)
 - Saving an equipment altered daemon information (`&`, `<`, `>` turned into HTML entities, including in the debug report)
 - Plugin configuration page: permanent refresh loop (dozens per second) while the page stayed open
+- Partial support alert: no more PHP warning when the daemon does not send `supportStatus` (support assumed complete)
 
 ## [1.0.0] - 2026-10-24
 

@@ -5,7 +5,7 @@ title: Autenticazione - Daikin ONECTA
 
 # Autenticazione
 
-Per consentire a Jeedom di controllare i tuoi dispositivi Daikin, il plugin deve connettersi al tuo account cloud Daikin ONECTA. Sono disponibili due modalità di connessione.
+Per controllare i tuoi dispositivi Daikin da Jeedom, scegli una modalità di connessione: cloud Onecta oppure **solo locale** (LAN, senza account Daikin).
 
 ## Quale modalità scegliere?
 
@@ -13,16 +13,24 @@ Per consentire a Jeedom di controllare i tuoi dispositivi Daikin, il plugin deve
 
 **Mobile App** **non è supportata ufficialmente** da Daikin. Si basa su un'API non pubblica dedicata all'app mobile ufficiale: questa modalità può **smettere di funzionare in qualsiasi momento** senza preavviso.
 
-| | Developer Portal (consigliata) | Mobile App |
-|---|-------------------------------|------------|
-| **Stato** | Ufficiale Daikin | Non ufficiale — può smettere di funzionare in qualsiasi momento |
-| **Credenziali** | Client ID + Client Secret | Email Onecta + password **e** Client ID + Client Secret |
-| **Stesso account dell'app mobile?** | No (account sviluppatore separato) | Sì (+ applicazione sul portale sviluppatori) |
-| **Quota giornaliera** | 200 richieste | 3000 richieste |
-| **Aggiornamenti in tempo reale** | No | Sì |
-| **Configurazione** | Procedura OAuth | Procedura OAuth + 2 campi |
+| | Developer Portal (consigliata) | Mobile App | Solo locale |
+|---|-------------------------------|------------|-------------|
+| **Stato** | Ufficiale Daikin | Non ufficiale — può smettere di funzionare in qualsiasi momento | HTTP LAN (Online Controller) |
+| **Credenziali** | Client ID + Client Secret | Email Onecta + password **e** Client ID + Client Secret | Nessuna (IP LAN) |
+| **Stesso account dell'app mobile?** | No (account sviluppatore separato) | Sì (+ applicazione sul portale sviluppatori) | No |
+| **Quota giornaliera** | 200 richieste | 3000 richieste | Nessuna |
+| **Aggiornamenti in tempo reale** | No | Sì | Polling LAN |
+| **Configurazione** | Procedura OAuth | Procedura OAuth + 2 campi | Elenco di IP |
 
 > **Importante:** la modalità **Mobile App** si basa anche sull'OAuth del portale sviluppatori. Devi **completare la procedura Developer Portal** (creazione dell'applicazione, Client ID / Secret, Redirect URI e autorizzazione) **oltre** a inserire email e password Onecta.
+
+### Modalità Solo locale (LAN)
+
+1. Seleziona **Solo locale (LAN)**.
+2. Inserisci gli **IPv4** dei moduli Online Controller (`BRP069A42` / `A43` / `B41`).
+3. Salva e riavvia il daemon.
+
+Non è richiesto alcun account Onecta: il client cloud non viene avviato.
 
 ---
 

@@ -17,6 +17,11 @@ Toutes les modifications notables de ce plugin seront documentées sur cette pag
 
 ### Modifié — Plugin
 - Mode **Mobile App** : la page de configuration affiche aussi le bloc **Developer Portal (OAuth)** (Client ID / Client Secret, tutoriel, port d'authentification), car ce mode s'appuie également sur l'OAuth du portail développeur. Documentation mise à jour en conséquence
+- Page de configuration : section **Contrôle local (LAN)** dédiée, visible sans cocher **Configuration avancée**. La case **Activer le contrôle local** est masquée en mode **Local uniquement** ; IP, timeout et polling LAN s'affichent quand le LAN est actif
+- Logs : les versions du plugin et du daemon ne sont plus écrites en niveau info à chaque lecture (niveau debug)
+
+### Modifié — Documentation
+- Contrôle local (LAN), mode **Local uniquement**, pastille d'accès, champs Min/Max/Unité grisés et rafraîchissement du widget documentés (installation, configuration, authentification, utilisation, quotas, dépannage) dans toutes les langues
 
 ### Sécurité — Plugin
 - Les valeurs reçues du daemon (MQTT) ne sont plus interprétées comme des expressions Jeedom : elles sont enregistrées telles quelles (corrige une exécution de code possible via une valeur forgée)
@@ -38,6 +43,7 @@ Toutes les modifications notables de ce plugin seront documentées sur cette pag
 - Traductions de la page de configuration du plugin ignorées (section en double dans les fichiers de langue)
 - Enregistrer un équipement altérait les informations du daemon (`&`, `<`, `>` convertis en entités HTML, y compris dans le rapport de debug)
 - Page de configuration du plugin : boucle de rafraîchissement permanente (plusieurs dizaines par seconde) tant que la page restait ouverte
+- Alerte de support partiel : plus d'avertissement PHP quand le daemon n'envoie pas `supportStatus` (support considéré complet)
 
 ## [1.0.0] - 2026-10-24
 

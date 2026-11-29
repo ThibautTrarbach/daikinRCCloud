@@ -7,7 +7,7 @@ title: Configuración - Daikin ONECTA
 
 La página de configuración se encuentra en **Plugins → Daikin ONECTA → Configuración**.
 
-La mayoría de los usuarios solo necesitan modificar la sección **Conexión Daikin**. Los demás ajustes son accesibles mediante la casilla **Configuración avanzada**.
+La mayoría de los usuarios solo necesitan modificar la sección **Conexión Daikin** (y **Control local (LAN)** si poseen un módulo Online Controller). Los demás ajustes son accesibles mediante la casilla **Configuración avanzada**.
 
 ---
 
@@ -17,14 +17,13 @@ Es la sección más importante. Permite vincular Jeedom a su cuenta Daikin.
 
 ### Modo de autenticación
 
-Hay dos modos disponibles:
+Hay tres modos disponibles:
 
 | Modo | Descripción | Cuota diaria |
 |------|-------------|--------------|
 | **Developer Portal** | Aplicación en el [portal de desarrolladores Daikin](https://developer.cloud.daikineurope.com/) | 200 consultas/día |
 | **Mobile App** | Credenciales de la cuenta Onecta (aplicación móvil) **+ configuración Developer Portal (OAuth)** | 3000 consultas/día |
-
-Consulte la página [Autenticación]({{ site.baseurl }}/es_ES/authentification.html) para el detalle de cada modo.
+| **Solo local (LAN)** | Sin cuenta Onecta: módulos Online Controller mediante HTTP local | Ninguna (sin cloud) |
 
 Consulte la página [Autenticación]({{ site.baseurl }}/es_ES/authentification.html) para el detalle de cada modo.
 
@@ -34,6 +33,7 @@ Según el modo elegido:
 
 - **Developer Portal:** introduzca el **Client ID** y el **Client Secret** de su aplicación Daikin Developer.
 - **Mobile App:** introduzca su **email Onecta** y su **contraseña Onecta**, **y luego** el **Client ID** y el **Client Secret** en el bloque **Developer Portal (OAuth)** mostrado debajo. Este modo también se apoya en el OAuth del portal de desarrolladores: el procedimiento de autorización es el mismo que en Developer Portal (consulte [Autenticación]({{ site.baseurl }}/es_ES/authentification.html)).
+- **Solo local (LAN):** sin credenciales; introduzca las IP de sus módulos en la sección **Control local (LAN)** más abajo.
 
 ### Cuota API diaria
 
@@ -44,6 +44,26 @@ Para comprender qué implica esto en la práctica, consulte [Límites y buenas p
 ### Versiones
 
 Las versiones del plugin y del servicio interno se muestran en solo lectura. Indíquelas si solicita ayuda en el foro.
+
+---
+
+## Control local (LAN)
+
+Esta sección siempre es visible, sin marcar **Configuración avanzada**:
+
+- la casilla **Activar el control local** se oculta en modo **Solo local (LAN)**, donde el LAN se usa de todos modos;
+- los demás ajustes se muestran cuando el control local está activado o en modo **Solo local (LAN)**.
+
+| Ajuste | Descripción |
+|---------|-------------|
+| **Activar el control local** | Prioriza el HTTP local para los módulos Online Controller (`BRP069A42` / `A43` / `B41`) si son accesibles; si no, nube Onecta |
+| **Módulos locales (IP)** | IPv4 de los módulos **no vinculados a Onecta**, separadas por espacio / coma / línea. **Obligatorio** en modo Solo local: sin IP, el daemon no arranca (mensaje en la página Salud del daemon) |
+| **Timeout LAN** | Timeout HTTP local (predeterminado 5000 ms) |
+| **Intervalo polling LAN** | Refresco HTTP local periódico (predeterminado 60 s, rango 5–300). Independiente del polling cloud y de la cuota Onecta |
+
+Solo en los equipos **compatibles con LAN** (`BRP069A42` / `A43` / `B41`, o insignia Local), el campo **IP local (override)** fuerza la dirección LAN. Está oculto para los demás modelos. Reinicie el daemon tras la modificación.
+
+Insignia del equipo: **Cloud** / **Local** / **Ambos** (según `_device.accessMode`).
 
 ---
 
@@ -120,6 +140,8 @@ Si el plugin no logra comunicarse con Daikin (errores de red repetidos, bloqueo 
 ### Configuración de dependencias
 
 Permite elegir qué versión del servicio interno del plugin se instala (rama o versión precisa). **Deje los valores predeterminados** (`release-beta`) salvo indicación contraria del soporte.
+
+En tipo **Commit**, un hash no encontrado hace fallar la clonación: la instalación intenta entonces la descarga de respaldo en lugar de instalar silenciosamente la rama predeterminada.
 
 Tras cualquier modificación, relance la instalación de dependencias.
 

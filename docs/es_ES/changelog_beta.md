@@ -7,6 +7,44 @@ title: Changelog Daikin ONECTA (Beta)
 
 Todas las modificaciones notables de este plugin se documentarán en esta página.
 
+## [Unreleased]
+
+### Añadido — Plugin
+- Control local LAN (Online Controller): configuración del plugin + override de IP por equipo; el daemon prioriza el LAN si es accesible
+- Modo de autenticación **Solo local (LAN)**: arranque sin Onecta
+- Insignia de equipo **Cloud** / **Local** / **Ambos** (`_device.accessMode`)
+- Ajuste **Intervalo de polling LAN** (`daikin_local_pollIntervalSeconds`, predeterminado 60 s) — refresco local independiente de la cuota cloud
+
+### Modificado — Plugin
+- Modo **Mobile App**: la página de configuración también muestra el bloque **Developer Portal (OAuth)** (Client ID / Client Secret, tutorial, puerto de autenticación), ya que este modo también se apoya en el OAuth del portal de desarrolladores. Documentación actualizada en consecuencia
+- Página de configuración: sección **Control local (LAN)** dedicada, visible sin marcar **Configuración avanzada**. La casilla **Activar el control local** se oculta en modo **Solo local**; IP, timeout y polling LAN se muestran cuando el LAN está activo
+- Logs: las versiones del plugin y del daemon ya no se escriben en nivel info en cada lectura (nivel debug)
+
+### Modificado — Documentación
+- Control local (LAN), modo **Solo local**, insignia de acceso, campos Min/Max/Unidad atenuados y refresco del widget documentados (instalación, configuración, autenticación, uso, cuotas, resolución de problemas) en todos los idiomas
+
+### Seguridad — Plugin
+- Los valores recibidos del daemon (MQTT) ya no se interpretan como expresiones Jeedom: se guardan tal cual (corrige una posible ejecución de código mediante un valor falsificado)
+- Acceso HTTP a la carpeta `data/` prohibido (`.htaccess`) y `settings.yml` creado con `0600`: contiene la contraseña Onecta, el client secret y las credenciales MQTT
+- Las credenciales MQTT ya no se escriben en los logs en modo debug
+- Escape de los datos mostrados en la insignia de acceso y en el widget HVAC (dashboard, móvil, panel)
+- Panel móvil: solo se muestran los equipos autorizados en lectura para el usuario
+- Página de equipo: la información recibida del daemon (modelo, n.º de serie, SSID, informe de debug…) se muestra como texto plano y ya no se interpreta como HTML
+- Notificación de autenticación: solo se muestran las URL de Daikin (`daikin.eu`, `daikineurope.com`) o del servidor de callback local
+
+### Corregido — Plugin
+- Control local: las IP de los módulos introducidas en la configuración se perdían al guardar (campo duplicado guardado como array), lo que impedía el arranque en modo **Solo local**. Queda un único campo, los valores dañados se reparan al actualizar, y la página de salud del daemon indica claramente que se requiere una IP en modo local
+- Widget HVAC del plugin: ahora se actualiza en cada cambio de valor, sin recargar la página, conservando la zona y la pestaña seleccionadas
+- Instalación de dependencias en modo **Commit**: una referencia inválida instalaba silenciosamente la rama predeterminada; ahora se detecta el error y se intenta la descarga de respaldo
+- Paso de consigna: 0,5 °C en todas partes (dashboard, móvil, panel); el dashboard pasaba por error al grado entero en el rango 18–32 °C
+- Comandos existentes: límites mín/máx, unidad y listas de valores siguen ahora al daemon en cada arranque. En la página del equipo, los campos Min, Max y Unidad están atenuados: un valor personalizado anteriormente se sustituye por el del daemon (el nombre, la visibilidad y el historial siguen siendo suyos)
+- Traducciones: estimación del polling, mensajes del panel de soporte y del informe de debug ahora traducidos
+- Nivel de log **Error** transmitido al daemon con un valor inválido (`danger`): ahora se envía como `error`
+- Traducciones de la página de configuración del plugin ignoradas (sección duplicada en los archivos de idioma)
+- Guardar un equipo alteraba la información del daemon (`&`, `<`, `>` convertidos en entidades HTML, incluso en el informe de debug)
+- Página de configuración del plugin: bucle de refresco permanente (varias decenas por segundo) mientras la página permanecía abierta
+- Alerta de soporte parcial: ya no hay aviso PHP cuando el daemon no envía `supportStatus` (soporte considerado completo)
+
 ## [1.0.0] - 2026-10-24
 
 > **Release candidate** hacia el canal estable — el plugin **1.0.0** está listo.

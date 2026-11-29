@@ -7,6 +7,15 @@ title: Fehlerbehebung - Daikin ONECTA
 
 Diese Seite beantwortet die häufigsten Probleme mit dem Daikin-ONECTA-Plugin.
 
+## Lokale Steuerung (LAN)
+
+| Symptom | Ansatz |
+|---------|--------|
+| Badge **Beide**, aber Befehle laufen über die Cloud | LAN nicht erreichbar (`controlPath` = `degraded_cloud`): IP / VLAN / Firewall prüfen oder **Lokale IP (Override)** eintragen |
+| Lokales Modul erscheint nicht | IPs unter **Lokale Steuerung (LAN)** prüfen, Daemon neu starten, Logs `localTransport` |
+| Badge bleibt **Cloud** bei einem A42/A43/B41 | Lokale Steuerung aktivieren; Modell bestätigen; sonst IP-Override |
+| Daemon startet im Modus **Nur lokal** nicht | Die Daemon-Gesundheitsseite meldet „Lokaler Modus: Geben Sie mindestens eine Modul-IP-Adresse ein“: tragen Sie mindestens eine IP unter **Lokale Module (IP)** ein, speichern und starten Sie neu |
+
 ## Meine Geräte erscheinen nicht
 
 **Prüfungen in dieser Reihenfolge:**

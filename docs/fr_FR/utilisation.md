@@ -152,6 +152,8 @@ Ces options se trouvent dans l'onglet **Équipement** de chaque appareil Daikin 
 
 Sur les appareils multi-zones (ex. Altherma), un **sélecteur de zone** apparaît en haut de la tuile. Les onglets absents (pas de ventilateur, etc.) sont masqués automatiquement.
 
+Le widget se met à jour dès qu'une valeur change, sans recharger la page, en conservant la zone et l'onglet sélectionnés. La consigne se règle par pas de **0,5 °C** (dashboard, mobile et panel).
+
 > Le widget HVAC est **désactivé par défaut** pour ne pas changer le comportement des installations existantes.
 
 ### Tuiles Jeedom standard
@@ -198,8 +200,10 @@ Pour créer un scénario, allez dans **Outils → Scénarios** et utilisez les c
 Les commandes sont générées automatiquement par le plugin. Vous pouvez :
 
 - Renommer une commande
-- Changer sa visibilité
-- Modifier son unité ou son icône
+- Changer sa visibilité et son historisation
+- Modifier son icône
+
+Les champs **Min**, **Max** et **Unité** sont grisés : ils sont fournis par le daemon et réappliqués à chaque démarrage (une valeur personnalisée auparavant est remplacée). Les listes de valeurs suivent aussi le daemon.
 
 > **Attention :** évitez de supprimer des commandes générées automatiquement. Elles peuvent être recréées lors de la prochaine synchronisation.
 

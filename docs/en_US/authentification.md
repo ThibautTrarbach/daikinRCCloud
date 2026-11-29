@@ -5,7 +5,7 @@ title: Authentication - Daikin ONECTA
 
 # Authentication
 
-For Jeedom to control your Daikin devices, the plugin must connect to your Daikin ONECTA cloud account. Two connection modes are available.
+To control your Daikin devices from Jeedom, choose a connection mode: Onecta cloud, or **local only** (LAN, no Daikin account).
 
 ## Which mode to choose?
 
@@ -13,16 +13,24 @@ For Jeedom to control your Daikin devices, the plugin must connect to your Daiki
 
 **Mobile App** is **not officially supported** by Daikin. It relies on a non-public API dedicated to the official mobile app: this mode may **stop working at any time** without notice.
 
-| | Developer Portal (recommended) | Mobile App |
-|---|-------------------------------|------------|
-| **Status** | Official Daikin | Unofficial — may break at any time |
-| **Credentials** | Client ID + Client Secret | Onecta email + password **and** Client ID + Client Secret |
-| **Same account as mobile app?** | No (separate developer account) | Yes (+ app on the developer portal) |
-| **Daily quota** | 200 requests | 3000 requests |
-| **Real-time updates** | No | Yes |
-| **Setup** | OAuth procedure | OAuth procedure + 2 fields |
+| | Developer Portal (recommended) | Mobile App | Local only |
+|---|-------------------------------|------------|------------|
+| **Status** | Official Daikin | Unofficial — may break at any time | Local HTTP (Online Controller) |
+| **Credentials** | Client ID + Client Secret | Onecta email + password **and** Client ID + Client Secret | None (LAN IPs) |
+| **Same account as mobile app?** | No (separate developer account) | Yes (+ app on the developer portal) | No |
+| **Daily quota** | 200 requests | 3000 requests | None |
+| **Real-time updates** | No | Yes | LAN polling |
+| **Setup** | OAuth procedure | OAuth procedure + 2 fields | List of IPs |
 
 > **Important:** **Mobile App** mode also relies on the developer portal OAuth. You must **complete the Developer Portal procedure** (app creation, Client ID / Secret, Redirect URI and authorization) **in addition to** entering your Onecta email and password.
+
+### Local only mode (LAN)
+
+1. Select **Local only (LAN)**.
+2. Enter the **IPv4** addresses of the Online Controller modules (`BRP069A42` / `A43` / `B41`).
+3. Save and restart the daemon.
+
+No Onecta account is required: the cloud client is not started.
 
 ---
 

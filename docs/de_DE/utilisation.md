@@ -12,7 +12,15 @@ Diese Seite erklärt, wie Sie Ihre Daikin-Geräte im Alltag in Jeedom nutzen: Ge
 1. Öffnen Sie **Plugins → Daikin ONECTA**.
 2. Ihre Geräte erscheinen unter **Meine Geräte** als Karten.
 
-Sie werden **automatisch** bei der ersten Synchronisation hinzugefügt. Es gibt keine Schaltfläche „Gerät hinzufügen".
+Sie werden **automatisch** bei der ersten Synchronisation (Onecta-Cloud) hinzugefügt. **Nur lokale** Module (Online Controller) werden über die in der Plugin-Konfiguration eingetragenen IPs hinzugefügt.
+
+Jede Karte zeigt ein Badge:
+
+| Badge | Bedeutung |
+|-------|-----------|
+| **Cloud** | Steuerung nur über Onecta |
+| **Lokal** | Steuerung nur über LAN (Modul nicht mit der Cloud verbunden) |
+| **Beide** | Cloud + LAN; der Daemon bevorzugt lokal, wenn erreichbar |
 
 ### Systembrücke Daikin2MQTT Bridge
 
@@ -58,6 +66,8 @@ Im Tab **Gerät** zeigt ein Feld Informationen an, die von Daikin gemeldet werde
 Befehle werden automatisch basierend auf Ihrem Gerätemodell erstellt. Sie befinden sich im Tab **Befehle** jedes Geräts.
 
 > **Hinweis:** Nicht alle unten aufgeführten Befehle sind unbedingt auf Ihrem Gerät verfügbar. Dies hängt vom Modell ab.
+
+Eine vollständige Übersicht (Info / Aktion, Verknüpfungen, Typen) je Modellfamilie finden Sie im vom Daemon gepflegten Katalog: [jeedom-commands-catalog.md](https://github.com/ThibautTrarbach/daikintomqtt/blob/master/docs/jeedom-commands-catalog.md) (Repository daikintomqtt).
 
 ### Hauptsteuerung
 
@@ -142,6 +152,8 @@ Diese Optionen finden Sie im Tab **Gerät** jedes Daikin-Geräts (nicht auf der 
 
 Bei Mehrzonengeräten (z. B. Altherma) erscheint oben auf der Kachel ein **Zonenauswahl**. Fehlende Funktionen blenden ihre Tabs automatisch aus.
 
+Das Widget aktualisiert sich bei jeder Wertänderung ohne Neuladen der Seite und behält die gewählte Zone und den gewählten Tab bei. Der Sollwert wird in Schritten von **0,5 °C** eingestellt (Dashboard, Mobile und Panel).
+
 > Das HVAC-Widget ist **standardmäßig deaktiviert**, damit bestehende Installationen ihre Standardkacheln behalten.
 
 ### Standard-Jeedom-Kacheln
@@ -188,8 +200,10 @@ Um ein Szenario zu erstellen, gehen Sie zu **Werkzeuge → Szenarien** und verwe
 Befehle werden automatisch vom Plugin generiert. Sie können:
 
 - Einen Befehl umbenennen
-- Seine Sichtbarkeit ändern
-- Seine Einheit oder sein Symbol ändern
+- Seine Sichtbarkeit und Historisierung ändern
+- Sein Symbol ändern
+
+Die Felder **Min**, **Max** und **Einheit** sind ausgegraut: Sie werden vom Daemon geliefert und bei jedem Start neu angewendet (ein zuvor angepasster Wert wird ersetzt). Auch die Wertelisten folgen dem Daemon.
 
 > **Warnung:** Vermeiden Sie das Löschen automatisch generierter Befehle. Sie können bei der nächsten Synchronisation neu erstellt werden.
 

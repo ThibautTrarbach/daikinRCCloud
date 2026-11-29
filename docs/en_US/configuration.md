@@ -7,7 +7,7 @@ title: Configuration - Daikin ONECTA
 
 The configuration page is located in **Plugins → Daikin ONECTA → Configuration**.
 
-Most users only need to change the **Daikin connection** section. Other settings are available via the **Advanced configuration** checkbox.
+Most users only need to change the **Daikin connection** section (and **Local control (LAN)** if they have an Online Controller module). Other settings are available via the **Advanced configuration** checkbox.
 
 ---
 
@@ -17,12 +17,13 @@ This is the most important section. It links Jeedom to your Daikin account.
 
 ### Authentication mode
 
-Two modes are available:
+Three modes are available:
 
 | Mode | Description | Daily quota |
 |------|-------------|-------------|
 | **Developer Portal** | App on the [Daikin developer portal](https://developer.cloud.daikineurope.com/) | 200 requests/day |
 | **Mobile App** | Onecta account credentials (mobile app) **+ Developer Portal (OAuth) setup** | 3000 requests/day |
+| **Local only (LAN)** | No Onecta account: Online Controller modules over local HTTP | None (no cloud) |
 
 See the [Authentication]({{ site.baseurl }}/en_US/authentification.html) page for details on each mode.
 
@@ -34,6 +35,7 @@ Depending on the chosen mode:
 
 - **Developer Portal:** enter the **Client ID** and **Client Secret** of your Daikin Developer application.
 - **Mobile App:** enter your **Onecta email** and **Onecta password**, **then** the **Client ID** and **Client Secret** in the **Developer Portal (OAuth)** block shown below. This mode also relies on the developer portal OAuth: the authorization procedure is the same as in Developer Portal mode (see [Authentication]({{ site.baseurl }}/en_US/authentification.html)).
+- **Local only (LAN):** no credentials; enter your modules' IPs in the **Local control (LAN)** section below.
 
 ### Daily API quota
 
@@ -44,6 +46,26 @@ To understand what this means in practice, see [Limits and best practices]({{ si
 ### Versions
 
 Plugin and internal service versions are displayed read-only. Include them when asking for help on the forum.
+
+---
+
+## Local control (LAN)
+
+This section is always visible, without ticking **Advanced configuration**:
+
+- the **Enable local control** checkbox is hidden in **Local only (LAN)** mode, where the LAN is always used;
+- the other settings are shown when local control is enabled or in **Local only (LAN)** mode.
+
+| Setting | Description |
+|---------|-------------|
+| **Enable local control** | Prioritizes local HTTP for Online Controller modules (`BRP069A42` / `A43` / `B41`) when reachable; otherwise Onecta cloud |
+| **Local modules (IP)** | IPv4 addresses of modules **not linked to Onecta**, separated by space / comma / new line. **Required** in Local only mode: without an IP, the daemon does not start (message on the daemon health page) |
+| **LAN timeout** | Local HTTP timeout (default 5000 ms) |
+| **LAN polling interval** | Periodic local HTTP refresh (default 60 s, range 5–300). Independent of cloud polling and the Onecta quota |
+
+On **LAN-compatible** devices only (`BRP069A42` / `A43` / `B41`, or Local badge), the **Local IP (override)** field forces the LAN address. It is hidden for other models. Restart the daemon after any change.
+
+Device badge: **Cloud** / **Local** / **Both** (from `_device.accessMode`).
 
 ---
 
@@ -120,6 +142,8 @@ If the plugin cannot communicate with Daikin (repeated network errors, firewall 
 ### Dependency configuration
 
 Lets you choose which version of the plugin's internal service is installed (branch or exact version). **Leave default values** (`release-beta`) unless support instructs otherwise.
+
+In **Commit** type, an unknown hash makes the clone fail: the installation then attempts the fallback download instead of silently installing the default branch.
 
 After any change, rerun dependency installation.
 

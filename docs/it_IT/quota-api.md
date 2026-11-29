@@ -19,6 +19,7 @@ Non è una limitazione del plugin, ma una regola imposta dal servizio cloud Daik
 |-------------------------|--------------------------------|
 | **Developer Portal** | 200 |
 | **Mobile App** | 3000 |
+| **Solo locale (LAN)** | Nessuna quota (niente cloud); polling LAN regolabile (predefinito 60 s) |
 
 ## Cosa consuma la quota?
 
