@@ -560,7 +560,9 @@ class daikinRCCloud extends eqLogic
             log::add('daikinRCCloud_mqtt', 'debug', '[' . __FUNCTION__ . '] ' . "ID : " . $key . " | Value : " . json_encode($event));
 
             $eqLogic = eqLogic::byLogicalId($key, 'daikinRCCloud');
-            if (!is_object($eqLogic) || ($eqLogic->getName() == $key)) {
+            // createEqlogic() synchronise déjà _device et sauvegarde
+            $created = !is_object($eqLogic) || ($eqLogic->getName() == $key);
+            if ($created) {
                 $eqLogic = self::createEqlogic($key, $event);
             }
 
@@ -569,7 +571,7 @@ class daikinRCCloud extends eqLogic
                 continue;
             }
 
-            if (isset($event['_device']) && is_array($event['_device'])) {
+            if (!$created && isset($event['_device']) && is_array($event['_device'])) {
                 self::syncDeviceInfoConfiguration($eqLogic, $event['_device']);
                 self::syncSupportDeviceConfiguration($eqLogic, $event['_device'], $event);
                 self::notifySupportStatusIfNeeded($eqLogic, $event['_device']);
@@ -927,14 +929,6 @@ class daikinRCCloud extends eqLogic
         if ($eqLogic->getName() == $key) {
             $eqLogic->setName("Daikin - " . $deviceName);
             $eqLogic->setIsEnable(1);
-        }
-
-        $deviceConfigKeys = self::DEVICE_INFO_CONFIG_KEYS;
-
-        foreach ($deviceConfigKeys as $configKey) {
-            if (isset($event['_device'][$configKey])) {
-                $eqLogic->setConfiguration($configKey, $event['_device'][$configKey]);
-            }
         }
 
         if (isset($event['_device']) && is_array($event['_device'])) {
