@@ -7,7 +7,7 @@ title: Changelog Daikin ONECTA (Beta)
 
 Todas las modificaciones notables de este plugin se documentarán en esta página.
 
-## [Unreleased]
+## [1.1.0] - 2026-11-29
 
 > Versión mínima del daemon requerida: **2.2.0** (el plugin se niega a iniciar un daemon más antiguo; reinstale las dependencias)
 
