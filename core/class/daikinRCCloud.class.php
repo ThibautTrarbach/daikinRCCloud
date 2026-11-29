@@ -475,7 +475,13 @@ class daikinRCCloud extends eqLogic
     {
         $raw = config::byKey('daikin_local_devices', 'daikinRCCloud', '');
         if (is_array($raw)) {
-            config::save('daikin_local_devices', implode("\n", self::parseLocalDeviceIps($raw)), 'daikinRCCloud');
+            // Ordre des anciens champs : [0] bloc « mode local », [1] section LAN. Le champ visible est celui que l'utilisateur a modifié.
+            $visible = (config::byKey('daikin_authMode', 'daikinRCCloud', 'developer_portal') === 'local') ? 0 : 1;
+            $ips = self::parseLocalDeviceIps($raw[$visible] ?? '');
+            if (count($ips) === 0) {
+                $ips = self::parseLocalDeviceIps($raw);
+            }
+            config::save('daikin_local_devices', implode("\n", $ips), 'daikinRCCloud');
         }
     }
 
@@ -552,9 +558,9 @@ class daikinRCCloud extends eqLogic
                 $eqLogic->save();
             }
 
-            self::applyInfoValues($eqLogic, $event);
-            // Le core ne redessine pas un widget d'équipement sur cmd::event()
-            if ($eqLogic->getConfiguration('usePluginWidget', '0') == '1') {
+            $changed = self::applyInfoValues($eqLogic, $event);
+            // Le core ne redessine pas un widget d'équipement sur cmd::event() ; inutile si rien n'a changé
+            if ($changed && $eqLogic->getConfiguration('usePluginWidget', '0') == '1') {
                 $eqLogic->refreshWidget();
             }
         }
@@ -583,9 +589,11 @@ class daikinRCCloud extends eqLogic
      * Applique les valeurs d'un événement MQTT aux commandes info (matchées par logicalId).
      * @param eqLogic $eqLogic
      * @param array $event
+     * @return bool vrai si au moins une valeur a changé
      */
     private static function applyInfoValues($eqLogic, $event)
     {
+        $changed = false;
         foreach ($eqLogic->getCmd('info') as $cmd) {
             $logicalID = $cmd->getLogicalId();
             if (!array_key_exists($logicalID, $event) || $event[$logicalID] === null) {
@@ -594,11 +602,15 @@ class daikinRCCloud extends eqLogic
             try {
                 $value = self::normalizeIncomingValue($event[$logicalID]);
                 log::add('daikinRCCloud_mqtt', 'debug', '[' . __FUNCTION__ . '] ' . "logicalID : " . $logicalID . " | Value : " . json_encode($value));
+                if ((string) $cmd->execCmd() !== (string) $value) {
+                    $changed = true;
+                }
                 $cmd->event($value);
             } catch (Throwable $e) {
                 log::add('daikinRCCloud_mqtt', 'error', '[' . __FUNCTION__ . '] ' . "{{Erreur lors de la mise à jour de la valeur pour }} " . $logicalID . " : " . $e->getMessage());
             }
         }
+        return $changed;
     }
 
     /**
@@ -764,24 +776,12 @@ class daikinRCCloud extends eqLogic
                 if (isset($cmdData['generic_type'])) $cmd->setGeneric_type($cmdData['generic_type']);
                 if (isset($cmdData['template'])) $cmd->setTemplate("dashboard", $cmdData['template']);
             }
-            // Bornes, unité et liste suivent l'appareil, sauf si l'utilisateur les a modifiées depuis le dernier envoi
-            // du daemon (mémorisé en daemon_<clé>). Nom, visibilité, historisation restent à l'utilisateur.
-            foreach (array('minValue', 'maxValue', 'listValue', 'unite') as $key) {
-                if (!isset($cmdData[$key])) {
-                    continue;
-                }
-                $current = ($key === 'unite') ? $cmd->getUnite() : $cmd->getConfiguration($key);
-                $lastFromDaemon = $cmd->getConfiguration('daemon_' . $key, null);
-                $userChanged = ($lastFromDaemon !== null && (string) $current !== (string) $lastFromDaemon);
-                if (!$userChanged) {
-                    if ($key === 'unite') {
-                        $cmd->setUnite($cmdData[$key]);
-                    } else {
-                        $cmd->setConfiguration($key, $cmdData[$key]);
-                    }
-                }
-                $cmd->setConfiguration('daemon_' . $key, $cmdData[$key]);
-            }
+            // Bornes, unité et liste viennent de l'appareil : toujours à jour (champs grisés sur la page équipement).
+            // Nom, visibilité, historisation restent à l'utilisateur.
+            if (isset($cmdData['minValue'])) $cmd->setConfiguration("minValue", $cmdData['minValue']);
+            if (isset($cmdData['maxValue'])) $cmd->setConfiguration("maxValue", $cmdData['maxValue']);
+            if (isset($cmdData['unite'])) $cmd->setUnite($cmdData['unite']);
+            if (isset($cmdData['listValue'])) $cmd->setConfiguration("listValue", $cmdData['listValue']);
             if (isset($cmdData['value'])) {
                 $valueCmd = $eqLogics->getCmd('info', $cmdData['value']);
                 if (is_object($valueCmd)) {

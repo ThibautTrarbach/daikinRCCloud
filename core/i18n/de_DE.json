@@ -221,6 +221,7 @@
     "Actions": "Aktionen"
   },
   "plugins/daikinRCCloud/desktop/js/daikinRCCloud.js": {
+    "Fourni par le daemon, mis à jour à chaque démarrage": "Vom Daemon geliefert, bei jedem Start aktualisiert",
     "Appareil non supporté": "Nicht unterstütztes Gerät",
     "Cet appareil n'est pas pilotable. Créez un post sur la communauté Jeedom avec le rapport de debug ci-dessous.": "Dieses Gerät kann nicht gesteuert werden. Erstellen Sie einen Beitrag in der Jeedom-Community mit dem Debug-Bericht unten.",
     "Support partiel": "Teilweise Unterstützung",

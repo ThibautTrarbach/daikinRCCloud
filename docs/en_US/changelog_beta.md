@@ -27,11 +27,11 @@ All notable changes to this plugin will be documented on this page.
 - Authentication notification: only Daikin URLs (`daikin.eu`, `daikineurope.com`) or the local callback server are shown
 
 ### Fixed — Plugin
-- Local control: module IPs entered in the configuration were lost on save (duplicate field stored as an array), which prevented **Local only** mode from starting. A single field remains, broken values are repaired on update, and the daemon now clearly reports that an IP is required in local mode
-- Plugin HVAC widget: now refreshes on every new value, without reloading the page, keeping the selected zone and tab
+- Local control: module IPs entered in the configuration were lost on save (duplicate field stored as an array), which prevented **Local only** mode from starting. A single field remains, broken values are repaired on update, and the daemon health page now clearly states that an IP is required in local mode
+- Plugin HVAC widget: now refreshes whenever a value changes, without reloading the page, keeping the selected zone and tab
 - Dependency installation in **Commit** mode: an invalid reference silently installed the default branch; the error is now detected and the fallback download is attempted
 - Setpoint step: 0.5 °C everywhere (dashboard, mobile, panel); the dashboard wrongly switched to whole degrees on the 18–32 °C range
-- Existing commands: min/max bounds, unit and value lists are refreshed from the daemon, unless you changed them since the daemon last sent them (name, visibility and history stay yours). On the first sync after the update, a previously customised value is replaced once by the daemon value
+- Existing commands: min/max bounds, unit and value lists now follow the daemon at every start. On the equipment page, the Min, Max and Unit fields are greyed out: a previously customised value is replaced by the daemon value (name, visibility and history stay yours)
 - Translations: polling estimate, support panel and debug report messages are now translated
 - **Error** log level was sent to the daemon as an invalid value (`danger`); it is now sent as `error`
 - Plugin configuration page translations were ignored (duplicate section in language files)

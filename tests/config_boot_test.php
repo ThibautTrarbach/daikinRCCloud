@@ -5,9 +5,9 @@ require __DIR__ . '/bootstrap.php';
 $page = file_get_contents(__DIR__ . '/../plugin_info/configuration.php');
 $js = file_get_contents(__DIR__ . '/../desktop/js/daikinRCCloud.config.js');
 check('configuration.php : plus de boucle en ligne sur daikinRCCloud_initConfigUI', strpos($page, 'daikinRCCloud_initConfigUI') === false);
-// boot(15) au chargement + boot(8) du MutationObserver ; l'ancien code avait aussi boot(10) et boot(5) en setTimeout
-preg_match_all('/\bboot\((\d+)\)/', $js, $boots);
-check('config.js : seuls boot(15) et boot(8) subsistent', $boots[1] === array('8', '15'));
+// L'ancien code relançait boot(10) et boot(5) par setTimeout au chargement
+check('config.js : boot() lancé au chargement', preg_match('/^\s*boot\(\d+\);/m', $js) === 1);
+check('config.js : plus de boot() relancé par setTimeout', !preg_match('/setTimeout\(function\s*\(\)\s*\{\s*boot\(\d+\);\s*\}\s*,\s*\d+\)/', $js));
 check('config.js : MutationObserver conservé', strpos($js, 'new MutationObserver') !== false);
 
 done();

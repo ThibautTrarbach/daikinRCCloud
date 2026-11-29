@@ -251,6 +251,7 @@
     "Copiez ce rapport dans votre post Community pour aider au support.": "Copy this report into your Community post to help support."
   },
   "plugins/daikinRCCloud/desktop/js/daikinRCCloud.js": {
+    "Fourni par le daemon, mis à jour à chaque démarrage": "Provided by the daemon, updated at each start",
     "Appareil non supporté": "Unsupported device",
     "Cet appareil n'est pas pilotable. Créez un post sur la communauté Jeedom avec le rapport de debug ci-dessous.": "This device cannot be controlled. Create a post on the Jeedom community with the debug report below.",
     "Support partiel": "Partial support",

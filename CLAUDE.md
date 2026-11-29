@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Plugin **Jeedom** (PHP, id `daikinRCCloud`, nom affiché « Daikin ONECTA ») qui pilote des climatiseurs / PAC Daikin. Le plugin ne parle **pas** directement à Daikin : il orchestre un daemon Node.js externe, **daikintomqtt** (dépôt séparé `ThibautTrarbach/daikintomqtt`), et échange avec lui via le plugin Jeedom **mqtt2**.
 
-Il n'y a ni build, ni tests, ni linter dans ce dépôt. Le code s'exécute uniquement à l'intérieur d'une installation Jeedom (les `require_once __DIR__ . '/../../../../core/php/core.inc.php'` pointent vers le core Jeedom, absent ici). Vérification syntaxique possible localement : `php -l <fichier>`.
+Il n'y a ni build ni linter dans ce dépôt. Des tests sans framework sont dans `tests/` : `tests/bootstrap.php` charge la classe du plugin avec des stubs du core Jeedom. Les lancer depuis la racine : `for f in tests/*_test.php; do wsl -d Ubuntu -- php "$f"; done`, `node tests/widget_state_test.js` et `bash tests/pre_install_clone_test.sh` (réseau). Le code s'exécute uniquement à l'intérieur d'une installation Jeedom (les `require_once __DIR__ . '/../../../../core/php/core.inc.php'` pointent vers le core Jeedom, absent ici). Vérification syntaxique possible localement : `php -l <fichier>`.
 
 ## Architecture
 
