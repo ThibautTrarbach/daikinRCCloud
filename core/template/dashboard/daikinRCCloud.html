@@ -147,7 +147,9 @@ function DRCsetSubMenu(_eq, _menuId, _typeClass, _active, _list, _pow) {
 		var style = (_pow == 1) ? '' : _styleBtnDisabledDRC;
 		$btn.append($('<a class="btn btn-circle DRC_btn-menu"></a>').attr('style', style).html(item.icone));
 		$menu.append($btn);
-		if (String(item.v) === String(_active)) {
+		// Direction : _active = {h, v}, chaque bouton se compare à la valeur de son axe
+		var active = (_active !== null && typeof _active === 'object') ? _active[item.a] : _active;
+		if (String(item.v) === String(active)) {
 			$tab.html(item.icone);
 			if (_pow == 1) {
 				$btn.find('a').addClass('disabled DRC_btn-active').attr('style', 'border-color:#3F2790!important;color:#3F2790!important;');
@@ -325,7 +327,7 @@ function DRCapplyZone(_eq, _key, _zones, _zonesData) {
 	} else {
 		DRCsetSubMenu(_eq, 1, 'DRC_Mode', p.mode, p.modeList, p.pow);
 		DRCsetSubMenu(_eq, 2, 'DRC_FanRate', p.fanMode, p.fanRateList, p.pow);
-		DRCsetSubMenu(_eq, 3, 'DRC_FanDir', p.fanH || p.fanV, p.fanDirList, p.pow);
+		DRCsetSubMenu(_eq, 3, 'DRC_FanDir', {h: p.fanH, v: p.fanV}, p.fanDirList, p.pow);
 		DRCsetSubMenu(_eq, 4, 'DRC_Extra', '', p.extraList, p.pow);
 		if (p.pow == 1 && p.mode) {
 			$root.find('.DRC_Mode').filter(function() { return $(this).attr('drc-val') === String(p.mode); })
@@ -386,6 +388,13 @@ function DRCboot(_eq, _zones, _activeKey, _zonesData, _bg, _color) {
 .DRC_btn-menu { -webkit-border-radius:50%; -moz-border-radius:50%; border-radius:50%!important; width:35px!important; height:34px!important; padding:7px 0 !important; color:#888888!important; border:1px solid #ADADAD; max-height:34px!important; }
 .DRC_zMenuAct { background-color:#FFFFFF; border:1px solid #ADADAD; text-align:center; border-radius:0px 7px 7px 7px; width:315px; height:44px; }
 .DRC_btn-menu-tabs { display:table-cell; vertical-align:middle; }
+/* Libellé sous l'icône, dans la bulle ; coupé avec … si trop long (texte complet en infobulle) */
+.DRC_ico2 { display:flex; flex-direction:column; align-items:center; line-height:1; margin-top:-2px; }
+.DRC_widget .DRC_ico2 i { font-size:14px; }
+.DRC_iconLbl { display:block; font-size:7px; line-height:8px; max-width:31px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:inherit; }
+.DRC_onglet-menu .DRC_iconLbl { display:none; }
+.DRC_onglet-menu .DRC_ico2 { margin-top:0; }
+.DRC_widget .DRC_onglet-menu .DRC_ico2 i { font-size:22px; }
 .DRC_btn-bleu, .DRC_btn-active { border-color:#3F2790!important; color:#3F2790!important; }
 .DRC_btn-rouge { border-color:#F09797!important; color:#F09797!important; }
 .DRC_btn-vert { border-color:#83F483!important; color:#83F483!important; }

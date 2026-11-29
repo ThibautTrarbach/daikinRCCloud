@@ -35,6 +35,9 @@ Alle bemerkenswerten Änderungen an diesem Plugin werden auf dieser Seite dokume
 - Authentifizierungsbenachrichtigung: Es werden nur Daikin-URLs (`daikin.eu`, `daikineurope.com`) oder die des lokalen Callback-Servers angezeigt
 
 ### Behoben — Plugin
+- Plugin-Widget: eigene Symbole für die Luftrichtungen (horizontales / vertikales Schwenken, Stopp, windNice, Bodenluftstrom); Werte ohne eigenes Symbol (fixed, unbekannte Werte) zeigen ihren Text unter dem Symbol in der Blase, statt weiß auf weiß überzulaufen; vollständige Bezeichnung als Tooltip; im Reiter Richtung wird nur die aktive Schaltfläche jeder Achse hervorgehoben
+- Plugin-Widget (Dashboard, Mobil, Panel): die Sollwert-Tasten +/− ändern die Anzeige sofort und summieren sich (z. B. 4 Klicks = +2 °C); ein einziger Befehl wird 1 s nach dem letzten Klick gesendet
+- Plugin-Widget: die Anzeige aktualisiert sich nach einem Befehl ohne Neuladen der Seite (der Kommentar am Anfang der Templates blockierte das Neuzeichnen durch den Core)
 - Lokale Steuerung: Die in der Konfiguration eingetragenen Modul-IPs gingen beim Speichern verloren (doppeltes Feld als Array gespeichert), was den Start im Modus **Nur lokal** verhinderte. Es bleibt nur ein Feld, beschädigte Werte werden beim Update repariert, und die Daemon-Gesundheitsseite zeigt klar an, dass eine IP erforderlich ist
 - HVAC-Plugin-Widget: Es aktualisiert sich nun bei jeder Wertänderung ohne Neuladen der Seite und behält Zone und Tab bei
 - Abhängigkeitsinstallation im Modus **Commit**: Eine ungültige Referenz installierte stillschweigend den Standard-Branch; der Fehler wird nun erkannt und der Ersatz-Download versucht

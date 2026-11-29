@@ -35,6 +35,7 @@ Toutes les modifications notables de ce plugin seront documentées sur cette pag
 - Notification d'authentification : seules les URL Daikin (`daikin.eu`, `daikineurope.com`) ou du serveur de callback local sont affichées
 
 ### Corrigé — Plugin
+- Widget du plugin : icônes dédiées pour les directions (oscillation horizontale / verticale, arrêt, windNice, flux sol) ; les valeurs sans icône dédiée (fixed, valeurs inconnues) affichent leur texte sous l'icône dans la bulle au lieu de déborder en blanc sur blanc ; libellé complet en infobulle ; dans l'onglet Direction, seul le bouton actif de chaque axe est surligné
 - Widget du plugin (dashboard, mobile, panel) : les boutons +/− de consigne s'affichent tout de suite et se cumulent (ex. 4 clics = +2 °C) ; une seule commande part 1 s après le dernier clic
 - Widget du plugin : l'affichage se met à jour sans recharger la page après une commande (le commentaire en tête des templates bloquait le redessin par le core)
 - Contrôle local : les IP des modules saisies dans la configuration étaient perdues à la sauvegarde (champ en double enregistré en tableau), ce qui empêchait le démarrage en mode **Local uniquement**. Un seul champ subsiste, les valeurs abîmées sont réparées à la mise à jour, et la page de santé du démon indique clairement qu'une IP est requise en mode local

@@ -283,8 +283,8 @@ trait daikinRCCloudWidget
 		$fanDirList = array();
 		if ($kind === 'climate') {
 			$fanDirList = array_merge(
-				$this->buildSelectOptionList($fanHSelect, $fanHInfo, 'fdir'),
-				$this->buildSelectOptionList($fanVSelect, $fanVInfo, 'fdir')
+				$this->buildSelectOptionList($fanHSelect, $fanHInfo, 'fdir', 'h'),
+				$this->buildSelectOptionList($fanVSelect, $fanVInfo, 'fdir', 'v')
 			);
 		}
 
@@ -466,9 +466,10 @@ trait daikinRCCloudWidget
 	 * @param cmd|null $selectCmd
 	 * @param cmd|null $infoCmd
 	 * @param string $type
+	 * @param string $axis h|v pour fdir (listes horizontale et verticale fusionnées)
 	 * @return array
 	 */
-	protected function buildSelectOptionList($selectCmd, $infoCmd, $type)
+	protected function buildSelectOptionList($selectCmd, $infoCmd, $type, $axis = '')
 	{
 		$list = array();
 		if (!is_object($selectCmd) || !is_object($infoCmd)) {
@@ -491,9 +492,10 @@ trait daikinRCCloudWidget
 			$list[] = array(
 				'id' => $selectCmd->getId(),
 				'txt' => $label,
-				'icone' => $this->iconForValue($type, $value),
+				'icone' => $this->iconForValue($type, $value, $axis),
 				'v' => $value,
 				't' => $type,
+				'a' => $axis,
 				'exec' => 'select',
 			);
 		}
@@ -503,11 +505,13 @@ trait daikinRCCloudWidget
 	/**
 	 * @param string $type
 	 * @param string $value
+	 * @param string $axis h|v pour fdir
 	 * @return string
 	 */
-	protected function iconForValue($type, $value)
+	protected function iconForValue($type, $value, $axis = '')
 	{
-		$value = strtolower((string) $value);
+		$raw = (string) $value;
+		$value = strtolower($raw);
 		if ($type === 'mode') {
 			$map = array(
 				'cooling' => '<i class="jeedom jeedom-thermo-froid"></i>',
@@ -518,7 +522,7 @@ trait daikinRCCloudWidget
 				'fan_only' => '<i class="fas fa-fan"></i>',
 				'humidification' => '<i class="fas fa-cloud"></i>',
 			);
-			return isset($map[$value]) ? $map[$value] : '<i class="fas fa-circle"></i>';
+			return isset($map[$value]) ? $map[$value] : self::iconWithLabel('fa-circle', $raw);
 		}
 		if ($type === 'frate') {
 			if ($value === 'auto') {
@@ -527,12 +531,36 @@ trait daikinRCCloudWidget
 			if ($value === 'quiet') {
 				return '<i class="fas fa-volume-mute"></i>';
 			}
-			return '<i class="fas fa-wind"></i><span style="font-size:10px;">' . htmlspecialchars($value) . '</span>';
+			// Pas d'icône dédiée (fixed, vitesses…) : libellé sous l'icône générique
+			return self::iconWithLabel('fa-wind', $raw);
 		}
 		if ($type === 'fdir') {
-			return '<i class="fas fa-arrows-alt"></i><span style="font-size:9px;">' . htmlspecialchars($value) . '</span>';
+			// Icône selon l'axe : H et V ont les mêmes valeurs (swing, stop…)
+			$v = ($axis === 'v');
+			$map = array(
+				'swing' => $v ? 'fa-arrows-alt-v' : 'fa-arrows-alt-h',
+				'stop' => $v ? 'fa-grip-lines' : 'fa-grip-lines-vertical',
+				'windnice' => 'fa-feather-alt',
+				'floorheatingairflow' => 'fa-level-down-alt',
+			);
+			if (isset($map[$value])) {
+				return '<i class="fas ' . $map[$value] . '"></i>';
+			}
+			// Valeur inconnue : icône de l'axe + libellé
+			return self::iconWithLabel($v ? 'fa-arrows-alt-v' : ($axis === 'h' ? 'fa-arrows-alt-h' : 'fa-arrows-alt'), $raw);
 		}
-		return '<i class="fas fa-circle"></i>';
+		return self::iconWithLabel('fa-circle', $raw);
+	}
+
+	/**
+	 * Icône + libellé court sous l'icône, dans la bulle (libellé complet en infobulle).
+	 * @param string $icon classe Font Awesome
+	 * @param string $label
+	 * @return string
+	 */
+	protected static function iconWithLabel($icon, $label)
+	{
+		return '<span class="DRC_ico2"><i class="fas ' . $icon . '"></i><span class="DRC_iconLbl">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span></span>';
 	}
 
 	/**

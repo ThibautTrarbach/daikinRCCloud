@@ -93,7 +93,7 @@ function DRCmSetCmd(_eq, _pow, _list) {
 	if (!_list || !_list.length) { return; }
 	for (var i = 0; i < _list.length; i++) {
 		var item = _list[i];
-		var $b = $('<span class="cmd"><a class="action ui-btn ui-mini ui-btn-inline DRC_btn-temp"></a></span>').attr('data-cmd_id', item.id);
+		var $b = $('<span class="cmd"><a class="action ui-btn ui-mini ui-btn-inline DRC_btn-temp"></a></span>').attr('data-cmd_id', item.id).attr('title', item.txt);
 		$b.find('a').html(item.icone);
 		$b.data('drcItem', item);
 		if (_pow != 1) { $b.find('a').attr('style', _styleBtnDisabledDRCm); }
@@ -142,6 +142,7 @@ function DRCmSetOther(_eq, _refreshId, _showPanel) {
 .DRC_ConsigneIcon { font-size:20px; padding:0px 5px; }
 .DRC_ConsigneTemp { font-size:21px; }
 .DRC_Zone3 { margin-top:5px; }
+.DRC_iconLbl { display:block; font-size:8px; line-height:9px; color:inherit; }
 .DRC_Zone4 { margin-top:5px; }
 </style>
 

@@ -35,6 +35,9 @@ Tutte le modifiche notevoli di questo plugin saranno documentate su questa pagin
 - Notifica di autenticazione: vengono mostrati solo gli URL Daikin (`daikin.eu`, `daikineurope.com`) o del server di callback locale
 
 ### Corretto — Plugin
+- Widget del plugin: icone dedicate per le direzioni (oscillazione orizzontale / verticale, stop, windNice, flusso a pavimento); i valori senza icona dedicata (fixed, valori sconosciuti) mostrano il testo sotto l'icona nella bolla invece di uscire bianco su bianco; etichetta completa come tooltip; nella scheda Direzione è evidenziato solo il pulsante attivo di ogni asse
+- Widget del plugin (dashboard, mobile, pannello): i pulsanti +/− del setpoint aggiornano subito la visualizzazione e si sommano (es. 4 clic = +2 °C); un solo comando viene inviato 1 s dopo l'ultimo clic
+- Widget del plugin: la visualizzazione si aggiorna dopo un comando senza ricaricare la pagina (il commento all'inizio dei template bloccava il ridisegno da parte del core)
 - Controllo locale: gli IP dei moduli inseriti nella configurazione andavano persi al salvataggio (campo duplicato salvato come array), impedendo l'avvio in modalità **Solo locale**. Resta un solo campo, i valori danneggiati vengono riparati all'aggiornamento e la pagina Salute del daemon indica chiaramente che serve un IP in modalità locale
 - Widget HVAC del plugin: ora si aggiorna a ogni cambio di valore, senza ricaricare la pagina, mantenendo la zona e la scheda selezionate
 - Installazione delle dipendenze in modalità **Commit**: un riferimento non valido installava silenziosamente il branch predefinito; l'errore ora viene rilevato e si tenta il download di riserva

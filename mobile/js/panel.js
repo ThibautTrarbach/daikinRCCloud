@@ -133,7 +133,7 @@ function DRCpSetMode(_eqLogId, _pow, _mode, _aCmdList) {
 		var cls = (String(obj.v) === String(_mode)) ? 'DRC_btn-bleu' : '';
 		$z.append("<span class='separ'>&nbsp;</span>");
 		// obj.icone : HTML généré côté PHP ; obj.id posé via attr()
-		$z.append($("<span class='cmd action ui-btn ui-mini ui-btn-inline'></span>").addClass(cls).attr('data-cmd_id', obj.id).html(obj.icone));
+		$z.append($("<span class='cmd action ui-btn ui-mini ui-btn-inline'></span>").addClass(cls).attr('data-cmd_id', obj.id).attr('title', obj.txt).html(obj.icone));
 	}
 	$z.find('.cmd').each(function(i) {
 		$(this).data('drcItem', _aCmdList[i]);
@@ -160,6 +160,10 @@ function DRCpSetMenu(_eqLogId, _pow, _value, _classBtn, _classMenu, _aCmdList) {
 		zMenu += "<span data-idx='" + i + "' class='cmd action ui-btn ui-mini ui-btn-inline " + cls + "'>" + obj.icone + '</span>';
 	}
 	$eq.find(_classMenu).html(zMenu).hide();
+	// Libellé en infobulle, posé via attr() (texte venant du daemon)
+	$eq.find(_classMenu + ' .cmd[data-idx]').each(function() {
+		$(this).attr('title', _aCmdList[parseInt($(this).attr('data-idx'), 10)].txt);
+	});
 	$eq.find(_classMenu + ' .cmd').not('.DRC_back').on('click', function() {
 		var idx = parseInt($(this).attr('data-idx'), 10);
 		DRCpExecItem(_aCmdList[idx]);
