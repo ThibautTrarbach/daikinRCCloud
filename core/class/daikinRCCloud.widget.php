@@ -254,14 +254,8 @@ trait daikinRCCloudWidget
 		));
 		$stempVal = is_object($stempInfo) ? $stempInfo->execCmd() : '';
 		$stempSlider = is_object($stempInfo) ? $this->cmdAction($stempInfo->getLogicalId() . '_Slider') : null;
+		// Le daemon ne transmet pas le pas de consigne : demi-degré partout, comme son intégration Home Assistant
 		$stempStep = '0.5';
-		if (is_object($stempInfo)) {
-			$min = $stempInfo->getConfiguration('minValue');
-			$max = $stempInfo->getConfiguration('maxValue');
-			if ($min !== '' && $max !== '' && floatval($max) - floatval($min) <= 15) {
-				$stempStep = '1';
-			}
-		}
 
 		$fanModeInfo = $this->cmdInfo('_fanCurrentMode' . $suffix);
 		if (!is_object($fanModeInfo) && $suffix === '') {
