@@ -863,7 +863,7 @@ class daikinRCCloud extends eqLogic
             return;
         }
 
-        $supportStatus = $deviceInfo['supportStatus'];
+        $supportStatus = $deviceInfo['supportStatus'] ?? 'full';
         $configCoverage = isset($deviceInfo['configCoverage']) ? $deviceInfo['configCoverage'] : 'complete';
         $deviceName = $eqLogic->getName();
 
@@ -920,25 +920,13 @@ class daikinRCCloud extends eqLogic
 
     public static function getPluginVersion()
     {
-        $pluginVersion = '0.0.0';
-        try {
-            if (!file_exists(dirname(__FILE__) . '/../../plugin_info/info.json')) {
-                log::add('daikinRCCloud', "warning", '[Plugin-Version] fichier info.json manquant');
-            }
-            $data = json_decode(file_get_contents(dirname(__FILE__) . '/../../plugin_info/info.json'), true);
-            if (!is_array($data)) {
-                log::add('daikinRCCloud', "warning", '[Plugin-Version] Impossible de décoder le fichier info.json');
-            }
-            try {
-                $pluginVersion = $data['pluginVersion'];
-            } catch (\Exception $e) {
-                log::add('daikinRCCloud', "warning", '[Plugin-Version] Impossible de récupérer la version du plugin');
-            }
-        } catch (\Exception $e) {
-            log::add('daikinRCCloud', 'debug', '[Plugin-Version] Get ERROR :: ' . $e->getMessage());
+        $data = json_decode((string) @file_get_contents(dirname(__FILE__) . '/../../plugin_info/info.json'), true);
+        if (!is_array($data) || !isset($data['pluginVersion'])) {
+            log::add('daikinRCCloud', 'warning', '[Plugin-Version] info.json manquant ou illisible');
+            return '0.0.0';
         }
-        log::add('daikinRCCloud', 'info', '[Plugin-Version] PluginVersion :: ' . $pluginVersion);
-        return $pluginVersion;
+        log::add('daikinRCCloud', 'debug', '[Plugin-Version] PluginVersion :: ' . $data['pluginVersion']);
+        return $data['pluginVersion'];
     }
 
     public static function getDeamonVersion()
@@ -963,7 +951,7 @@ class daikinRCCloud extends eqLogic
         } catch (\Exception $e) {
             log::add('daikinRCCloud', 'debug', '[Deamon-Version] Get ERROR :: ' . $e->getMessage());
         }
-        log::add('daikinRCCloud', 'info', '[Deamon-Version] DeamonVersion :: ' . $deamonVersion);
+        log::add('daikinRCCloud', 'debug', '[Deamon-Version] DeamonVersion :: ' . $deamonVersion);
         return $deamonVersion;
     }
 

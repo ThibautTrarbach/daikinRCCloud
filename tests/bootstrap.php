@@ -18,7 +18,23 @@ class cmd {}
 
 class log
 {
-    public static function add(...$args) {}
+    /** Appels reçus : array(canal, niveau, message) */
+    public static array $entries = array();
+
+    public static function add($_log, $_type, $_message, $_logicalId = '')
+    {
+        self::$entries[] = array($_log, $_type, $_message);
+    }
+}
+
+class message
+{
+    public static array $added = array();
+
+    public static function add(...$args)
+    {
+        self::$added[] = $args;
+    }
 }
 
 class network
