@@ -4,7 +4,7 @@ require __DIR__ . '/bootstrap.php';
 // Chaque {{texte}} d'un JS du plugin doit être traduit dans chaque langue, sans guillemet double
 // (Jeedom échappe les ' des traductions JS, pas les ").
 $langs = array('fr_FR', 'en_US', 'es_ES', 'de_DE', 'it_IT');
-foreach (array('desktop/js/daikinRCCloud.config.js') as $jsFile) {
+foreach (array('desktop/js/daikinRCCloud.js', 'desktop/js/daikinRCCloud.config.js') as $jsFile) {
     preg_match_all('/{{(.*?)}}/s', file_get_contents(__DIR__ . '/../' . $jsFile), $matches);
     $texts = array_unique($matches[1]);
     foreach ($langs as $lang) {

@@ -251,6 +251,16 @@
     "Copiez ce rapport dans votre post Community pour aider au support.": "Copy this report into your Community post to help support."
   },
   "plugins/daikinRCCloud/desktop/js/daikinRCCloud.js": {
+    "Appareil non supporté": "Unsupported device",
+    "Cet appareil n'est pas pilotable. Créez un post sur la communauté Jeedom avec le rapport de debug ci-dessous.": "This device cannot be controlled. Create a post on the Jeedom community with the debug report below.",
+    "Support partiel": "Partial support",
+    "Cet appareil utilise un mapping automatique. Créez un post sur la communauté Jeedom pour améliorer la prise en charge.": "This device uses automatic mapping. Create a post on the Jeedom community to improve support.",
+    "Écarts settable détectés": "Settable mismatches detected",
+    "Certains datapoints sont settable côté API mais mappés en lecture seule. Consultez le détail ci-dessous.": "Some datapoints are settable in the API but mapped as read-only. See the details below.",
+    "Configuration incomplète": "Incomplete configuration",
+    "La configuration statique ne couvre pas tous les datapoints API. Signalez-le sur la communauté Jeedom avec le rapport de debug.": "The static configuration does not cover all API datapoints. Report it on the Jeedom community with the debug report.",
+    "Rapport de debug copié dans le presse-papiers.": "Debug report copied to the clipboard.",
+    "Impossible de copier le rapport de debug.": "Unable to copy the debug report.",
     "Nom de la commande": "Command name",
     "Choisir une icône": "Choose an icon",
     "Commande info liée": "Linked info command",

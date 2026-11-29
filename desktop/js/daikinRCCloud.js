@@ -108,14 +108,14 @@ document.getElementById('div_pageContainer').addEventListener('click', function(
   if (debugTarget) {
     const report = readEqConfig('debugReport')
     if (!report) {
-      jeedomUtils.showAlert({ message: '{{Aucun rapport de debug disponible.}}', level: 'warning' })
+      jeedomUtils.showAlert({ message: "{{Aucun rapport de debug disponible.}}", level: 'warning' })
       return
     }
     const gatewayModelResolved = readEqConfig('gatewayModelResolved') || 'none'
     const url = buildDebugCommunityPostUrl(report, gatewayModelResolved)
     if (url.length > 8000) {
       jeedomUtils.showAlert({
-        message: '{{L\'URL du post Community est très longue ; l\'ouverture peut échouer selon le navigateur.}}',
+        message: "{{L'URL du post Community est très longue ; l'ouverture peut échouer selon le navigateur.}}",
         level: 'warning'
       })
     }
@@ -295,20 +295,20 @@ function updateDaikinSupportUi() {
 
     if (supportStatus === 'unsupported') {
       alertInner.classList.add('alert-danger')
-      alertTitle.textContent = 'Appareil non supporté'
-      alertMessage.textContent = 'Cet appareil n\'est pas pilotable. Créez un post sur la communauté Jeedom avec le rapport de debug ci-dessous.'
+      alertTitle.textContent = "{{Appareil non supporté}}"
+      alertMessage.textContent = "{{Cet appareil n'est pas pilotable. Créez un post sur la communauté Jeedom avec le rapport de debug ci-dessous.}}"
     } else if (supportStatus === 'partial') {
       alertInner.classList.add('alert-warning')
-      alertTitle.textContent = 'Support partiel'
-      alertMessage.textContent = 'Cet appareil utilise un mapping automatique. Créez un post sur la communauté Jeedom pour améliorer la prise en charge.'
+      alertTitle.textContent = "{{Support partiel}}"
+      alertMessage.textContent = "{{Cet appareil utilise un mapping automatique. Créez un post sur la communauté Jeedom pour améliorer la prise en charge.}}"
     } else if (settableMismatches && !unmappedDatapoints) {
       alertInner.classList.add('alert-warning')
-      alertTitle.textContent = 'Écarts settable détectés'
-      alertMessage.textContent = 'Certains datapoints sont settable côté API mais mappés en lecture seule. Consultez le détail ci-dessous.'
+      alertTitle.textContent = "{{Écarts settable détectés}}"
+      alertMessage.textContent = "{{Certains datapoints sont settable côté API mais mappés en lecture seule. Consultez le détail ci-dessous.}}"
     } else {
       alertInner.classList.add('alert-warning')
-      alertTitle.textContent = 'Configuration incomplète'
-      alertMessage.textContent = 'La configuration statique ne couvre pas tous les datapoints API. Signalez-le sur la communauté Jeedom avec le rapport de debug.'
+      alertTitle.textContent = "{{Configuration incomplète}}"
+      alertMessage.textContent = "{{La configuration statique ne couvre pas tous les datapoints API. Signalez-le sur la communauté Jeedom avec le rapport de debug.}}"
     }
   }
 
@@ -389,15 +389,15 @@ document.getElementById('div_pageContainer').addEventListener('click', function(
 
   const report = readEqConfig('debugReport')
   if (!report) {
-    jeedomUtils.showAlert({ message: 'Aucun rapport de debug disponible.', level: 'warning' })
+    jeedomUtils.showAlert({ message: "{{Aucun rapport de debug disponible.}}", level: 'warning' })
     return
   }
 
   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
     navigator.clipboard.writeText(report).then(function() {
-      jeedomUtils.showAlert({ message: 'Rapport de debug copié dans le presse-papiers.', level: 'success' })
+      jeedomUtils.showAlert({ message: "{{Rapport de debug copié dans le presse-papiers.}}", level: 'success' })
     }).catch(function() {
-      jeedomUtils.showAlert({ message: 'Impossible de copier le rapport de debug.', level: 'danger' })
+      jeedomUtils.showAlert({ message: "{{Impossible de copier le rapport de debug.}}", level: 'danger' })
     })
     return
   }
@@ -410,9 +410,9 @@ document.getElementById('div_pageContainer').addEventListener('click', function(
   textarea.select()
   try {
     document.execCommand('copy')
-    jeedomUtils.showAlert({ message: 'Rapport de debug copié dans le presse-papiers.', level: 'success' })
+    jeedomUtils.showAlert({ message: "{{Rapport de debug copié dans le presse-papiers.}}", level: 'success' })
   } catch (e) {
-    jeedomUtils.showAlert({ message: 'Impossible de copier le rapport de debug.', level: 'danger' })
+    jeedomUtils.showAlert({ message: "{{Impossible de copier le rapport de debug.}}", level: 'danger' })
   }
   document.body.removeChild(textarea)
 })
