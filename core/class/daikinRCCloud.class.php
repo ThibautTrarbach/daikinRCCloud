@@ -577,6 +577,10 @@ class daikinRCCloud extends eqLogic
             }
 
             self::applyInfoValues($eqLogic, $event);
+            // Le core ne redessine pas un widget d'équipement sur cmd::event()
+            if ($eqLogic->getConfiguration('usePluginWidget', '0') == '1') {
+                $eqLogic->refreshWidget();
+            }
         }
     }
 

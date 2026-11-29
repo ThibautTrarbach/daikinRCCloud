@@ -4,7 +4,16 @@
  * Lancer depuis la racine du dépôt : php tests/<fichier>_test.php
  */
 
-class eqLogic {}
+class eqLogic
+{
+    /** Équipements renvoyés par byLogicalId(), indexés par logicalId */
+    public static array $registry = array();
+
+    public static function byLogicalId($_logicalId, $_eqType_name)
+    {
+        return self::$registry[$_logicalId] ?? false;
+    }
+}
 class cmd {}
 
 class log
