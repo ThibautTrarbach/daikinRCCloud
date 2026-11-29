@@ -791,11 +791,12 @@ class daikinRCCloud extends eqLogic
                 if (isset($cmdData['isVisible'])) $cmd->setIsVisible($cmdData['isVisible'] ? 1 : 0);
                 if (isset($cmdData['generic_type'])) $cmd->setGeneric_type($cmdData['generic_type']);
                 if (isset($cmdData['template'])) $cmd->setTemplate("dashboard", $cmdData['template']);
-                if (isset($cmdData['minValue'])) $cmd->setConfiguration("minValue", $cmdData['minValue']);
-                if (isset($cmdData['maxValue'])) $cmd->setConfiguration("maxValue", $cmdData['maxValue']);
-                if (isset($cmdData['unite'])) $cmd->setUnite($cmdData['unite']);
-                if (isset($cmdData['listValue'])) $cmd->setConfiguration("listValue", $cmdData['listValue']);
             }
+            // Bornes, unité et liste viennent de l'appareil : toujours à jour. Nom, visibilité, historisation restent à l'utilisateur.
+            if (isset($cmdData['minValue'])) $cmd->setConfiguration("minValue", $cmdData['minValue']);
+            if (isset($cmdData['maxValue'])) $cmd->setConfiguration("maxValue", $cmdData['maxValue']);
+            if (isset($cmdData['unite'])) $cmd->setUnite($cmdData['unite']);
+            if (isset($cmdData['listValue'])) $cmd->setConfiguration("listValue", $cmdData['listValue']);
             if (isset($cmdData['value'])) {
                 $valueCmd = $eqLogics->getCmd('info', $cmdData['value']);
                 if (is_object($valueCmd)) {
