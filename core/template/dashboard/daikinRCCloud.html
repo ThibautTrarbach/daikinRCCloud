@@ -169,7 +169,22 @@ function DRCsetMenu(_eq, _pow, _idMenu) {
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_zMenuAct[drc-menuId="' + _idMenu + '"]').css({display: 'table'});
 }
 
-function DRCsetTemperature(_eq, _pow, _sliderId, _val, _step) {
+// Clics +/- rapprochés : une seule commande, 1 s après le dernier clic (quota API)
+function DRCdelaySend(_key, _fn) {
+	window.DRCtimers = window.DRCtimers || {};
+	clearTimeout(window.DRCtimers[_key]);
+	window.DRCtimers[_key] = setTimeout(_fn, 1000);
+}
+
+// Affiche la consigne tout de suite, sans attendre le retour du daemon
+function DRCbumpTemp(_eq, _sliderId, _delta) {
+	var cur = parseFloat($('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval'));
+	var v = Math.round((cur + _delta) * 100) / 100;
+	DRCshowTemp(_eq, v);
+	DRCdelaySend('t' + _eq, function() { DRCexecCmd(_sliderId, {slider: v}); });
+}
+
+function DRCshowTemp(_eq, _val) {
 	var $consigne = $('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval', _val);
 	if (parseFloat(_val) > 0 && parseInt(_val, 10) != _val) {
 		// Valeur numérique : parties issues de parseFloat, sans risque en HTML
@@ -180,6 +195,10 @@ function DRCsetTemperature(_eq, _pow, _sliderId, _val, _step) {
 	} else {
 		$consigne.text('?');
 	}
+}
+
+function DRCsetTemperature(_eq, _pow, _sliderId, _val, _step) {
+	DRCshowTemp(_eq, _val);
 	var step = parseFloat(_step) || 0.5;
 	var $btns = $('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp');
 	$btns.off('click');
@@ -195,12 +214,10 @@ function DRCsetTemperature(_eq, _pow, _sliderId, _val, _step) {
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="+"]').show().parent().attr('data-cmd_id', _sliderId);
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="-"]').show().parent().attr('data-cmd_id', _sliderId);
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="+"]').on('click', function() {
-		var v = parseFloat($('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval')) + step;
-		DRCexecCmd(_sliderId, {slider: v});
+		DRCbumpTemp(_eq, _sliderId, step);
 	});
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="-"]').on('click', function() {
-		var v = parseFloat($('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval')) - step;
-		DRCexecCmd(_sliderId, {slider: v});
+		DRCbumpTemp(_eq, _sliderId, -step);
 	});
 }
 

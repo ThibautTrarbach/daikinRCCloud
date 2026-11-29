@@ -35,6 +35,7 @@ All notable changes to this plugin will be documented on this page.
 - Authentication notification: only Daikin URLs (`daikin.eu`, `daikineurope.com`) or the local callback server are shown
 
 ### Fixed — Plugin
+- Plugin widget (dashboard, mobile, panel): setpoint +/− buttons update the display instantly and add up (e.g. 4 clicks = +2 °C); a single command is sent 1 s after the last click
 - Plugin widget: the display now updates after a command without reloading the page (the comment at the top of the templates broke the core redraw)
 - Local control: module IPs entered in the configuration were lost on save (duplicate field stored as an array), which prevented **Local only** mode from starting. A single field remains, broken values are repaired on update, and the daemon health page now clearly states that an IP is required in local mode
 - Plugin HVAC widget: now refreshes whenever a value changes, without reloading the page, keeping the selected zone and tab

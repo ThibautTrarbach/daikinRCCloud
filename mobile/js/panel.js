@@ -184,6 +184,13 @@ function DRCpSetMenu(_eqLogId, _pow, _value, _classBtn, _classMenu, _aCmdList) {
 	}
 }
 
+// Clics +/- rapprochés : une seule commande, 1 s après le dernier clic (quota API)
+function DRCpDelaySend(_key, _fn) {
+	window.DRCtimers = window.DRCtimers || {};
+	clearTimeout(window.DRCtimers[_key]);
+	window.DRCtimers[_key] = setTimeout(_fn, 1000);
+}
+
 function DRCpSetTemperature(_eqLogId, _pow, _stempId, _stempVal, _aSensorInfo, _step) {
 	var $eq = $('.eqLogic[data-eqLogic_id=' + _eqLogId + ']');
 	$eq.find('.DRC_ConsigneTemp, .DRC_ConsigneBig').text(_stempVal + '°');
@@ -194,12 +201,16 @@ function DRCpSetTemperature(_eqLogId, _pow, _stempId, _stempVal, _aSensorInfo, _
 	var step = parseFloat(_step) || 0.5;
 	$eq.find('.DRC_btn-temp').off('click');
 	if (_pow == 1 && _stempId) {
-		$eq.find('.DRC_btn-temp[drc-val="+"]').on('click', function() {
-			DRCpExec(_stempId, {slider: parseFloat(_stempVal) + step});
-		});
-		$eq.find('.DRC_btn-temp[drc-val="-"]').on('click', function() {
-			DRCpExec(_stempId, {slider: parseFloat(_stempVal) - step});
-		});
+		// Affiche la consigne tout de suite, sans attendre le retour du daemon
+		var cur = parseFloat(_stempVal);
+		var bump = function(_delta) {
+			cur = Math.round((cur + _delta) * 100) / 100;
+			$eq.find('.DRC_ConsigneTemp, .DRC_ConsigneBig').text(cur + '°');
+			var v = cur;
+			DRCpDelaySend('t' + _eqLogId, function() { DRCpExec(_stempId, {slider: v}); });
+		};
+		$eq.find('.DRC_btn-temp[drc-val="+"]').on('click', function() { bump(step); });
+		$eq.find('.DRC_btn-temp[drc-val="-"]').on('click', function() { bump(-step); });
 	}
 }
 

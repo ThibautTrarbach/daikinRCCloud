@@ -60,6 +60,18 @@ function DRCmSetMode(_eq, _pow, _mode, _list) {
 		}
 	}
 }
+// Clics +/- rapprochés : une seule commande, 1 s après le dernier clic (quota API)
+function DRCmDelaySend(_key, _fn) {
+	window.DRCtimers = window.DRCtimers || {};
+	clearTimeout(window.DRCtimers[_key]);
+	window.DRCtimers[_key] = setTimeout(_fn, 1000);
+}
+function DRCmBumpTemp(_eq, _sliderId, _delta) {
+	var $c = $('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp');
+	var v = Math.round((parseFloat($c.attr('data-tempval')) + _delta) * 100) / 100;
+	$c.attr('data-tempval', v).text(v);
+	DRCmDelaySend('t' + _eq, function() { DRCmExec(_sliderId, {slider: v}); });
+}
 function DRCmSetTemp(_eq, _pow, _sliderId, _val, _step) {
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval', _val).text(_val);
 	var step = parseFloat(_step) || 0.5;
@@ -69,12 +81,10 @@ function DRCmSetTemp(_eq, _pow, _sliderId, _val, _step) {
 	}
 	if (!_sliderId) { return; }
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="+"]').parent().attr('data-cmd_id', _sliderId).end().on('click', function() {
-		var v = parseFloat($('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval')) + step;
-		DRCmExec(_sliderId, {slider: v});
+		DRCmBumpTemp(_eq, _sliderId, step);
 	});
 	$('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_btn-temp[drc-val="-"]').parent().attr('data-cmd_id', _sliderId).end().on('click', function() {
-		var v = parseFloat($('.eqLogic[data-eqLogic_id=' + _eq + '] .DRC_ConsigneTemp').attr('data-tempval')) - step;
-		DRCmExec(_sliderId, {slider: v});
+		DRCmBumpTemp(_eq, _sliderId, -step);
 	});
 }
 function DRCmSetCmd(_eq, _pow, _list) {
