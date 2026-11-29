@@ -201,6 +201,11 @@
         if (mobileBlock) {
             mobileBlock.style.display = isMobile ? '' : 'none';
         }
+        var localEnableRow = root.querySelector('#daikin-local-enable');
+        if (localEnableRow) {
+            // En mode local le LAN est forcé : la case n'a pas de sens
+            localEnableRow.style.display = isLocal ? 'none' : '';
+        }
         if (localBlock) {
             // Champ IP unique : visible en mode local ou quand le contrôle LAN est activé
             var localEnabled = root.querySelector('.configKey[data-l1key="daikin_local_enabled"]');

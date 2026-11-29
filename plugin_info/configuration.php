@@ -65,17 +65,6 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
             </div>
         </div>
 
-        <div id="daikin-auth-local" style="display:none;">
-            <div class="form-group">
-                <label class="col-sm-3 control-label">{{Modules locaux (IP)}}
-                    <sup><i class="fas fa-question-circle tooltips" title="{{Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local, optionnel avec le contrôle local activé.}}"></i></sup>
-                </label>
-                <div class="col-sm-6">
-                    <textarea class="configKey form-control" data-l1key="daikin_local_devices" rows="3" placeholder="192.168.1.50"></textarea>
-                </div>
-            </div>
-        </div>
-
         <div id="daikin-auth-mobile" style="display:none;">
             <div class="form-group">
                 <label class="col-sm-3 control-label">{{Email Onecta}}
@@ -158,6 +147,42 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
             </label>
             <div class="col-sm-4">
                 <input class="roundedLeft form-control" id="daikin_dailyQuotaLimit_display" readonly />
+            </div>
+        </div>
+
+        <legend><i class="fas fa-network-wired"></i> {{Contrôle local (LAN)}}</legend>
+        <div class="form-group" id="daikin-local-enable">
+            <label class="col-sm-3 control-label">{{Activer le contrôle local}}
+                <sup><i class="fas fa-question-circle tooltips" title="{{Priorise le HTTP local pour les modules Online Controller (BRP069A42/A43/B41) quand ils sont joignables, sinon cloud Onecta. Nécessite un redémarrage du daemon.}}"></i></sup>
+            </label>
+            <div class="col-sm-4">
+                <input type="checkbox" class="configKey" data-l1key="daikin_local_enabled" />
+            </div>
+        </div>
+        <div id="daikin-auth-local" style="display:none;">
+            <div class="form-group">
+                <label class="col-sm-3 control-label">{{Modules locaux (IP)}}
+                    <sup><i class="fas fa-question-circle tooltips" title="{{Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local, optionnel avec le contrôle local activé.}}"></i></sup>
+                </label>
+                <div class="col-sm-6">
+                    <textarea class="configKey form-control" data-l1key="daikin_local_devices" rows="3" placeholder="192.168.1.50"></textarea>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">{{Timeout LAN (ms)}}
+                    <sup><i class="fas fa-question-circle tooltips" title="{{Timeout des requêtes HTTP locales. Défaut : 5000.}}"></i></sup>
+                </label>
+                <div class="col-sm-4">
+                    <input type="number" class="configKey form-control" data-l1key="daikin_local_timeoutMs" placeholder="5000" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">{{Intervalle polling LAN (s)}}
+                    <sup><i class="fas fa-question-circle tooltips" title="{{Fréquence de rafraîchissement HTTP local (5–300 s). Indépendant du polling cloud et du quota Onecta. Défaut : 60.}}"></i></sup>
+                </label>
+                <div class="col-sm-4">
+                    <input type="number" class="configKey form-control" data-l1key="daikin_local_pollIntervalSeconds" placeholder="60" min="5" max="300" />
+                </div>
             </div>
         </div>
 
@@ -327,32 +352,6 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
                 </label>
                 <div class="col-sm-4">
                     <input type="checkbox" class="configKey" data-l1key="daikin_publishOnDelta" checked="checked" />
-                </div>
-            </div>
-
-            <legend><i class="fas fa-network-wired"></i> {{Contrôle local (LAN)}}</legend>
-            <div class="form-group">
-                <label class="col-sm-3 control-label">{{Activer le contrôle local}}
-                    <sup><i class="fas fa-question-circle tooltips" title="{{Priorise le HTTP local pour les modules Online Controller (BRP069A42/A43/B41) quand ils sont joignables, sinon cloud Onecta. Nécessite un redémarrage du daemon.}}"></i></sup>
-                </label>
-                <div class="col-sm-4">
-                    <input type="checkbox" class="configKey" data-l1key="daikin_local_enabled" />
-                </div>
-            </div>
-            <div class="form-group">
-                <label class="col-sm-3 control-label">{{Timeout LAN (ms)}}
-                    <sup><i class="fas fa-question-circle tooltips" title="{{Timeout des requêtes HTTP locales. Défaut : 5000.}}"></i></sup>
-                </label>
-                <div class="col-sm-4">
-                    <input type="number" class="configKey form-control" data-l1key="daikin_local_timeoutMs" placeholder="5000" />
-                </div>
-            </div>
-            <div class="form-group">
-                <label class="col-sm-3 control-label">{{Intervalle polling LAN (s)}}
-                    <sup><i class="fas fa-question-circle tooltips" title="{{Fréquence de rafraîchissement HTTP local (5–300 s). Indépendant du polling cloud et du quota Onecta. Défaut : 60.}}"></i></sup>
-                </label>
-                <div class="col-sm-4">
-                    <input type="number" class="configKey form-control" data-l1key="daikin_local_pollIntervalSeconds" placeholder="60" min="5" max="300" />
                 </div>
             </div>
 
