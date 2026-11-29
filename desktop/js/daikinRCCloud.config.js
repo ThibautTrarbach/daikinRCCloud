@@ -202,7 +202,9 @@
             mobileBlock.style.display = isMobile ? '' : 'none';
         }
         if (localBlock) {
-            localBlock.style.display = isLocal ? '' : 'none';
+            // Champ IP unique : visible en mode local ou quand le contrôle LAN est activé
+            var localEnabled = root.querySelector('.configKey[data-l1key="daikin_local_enabled"]');
+            localBlock.style.display = (isLocal || (localEnabled && localEnabled.checked)) ? '' : 'none';
         }
         if (hintDeveloper) {
             hintDeveloper.style.display = isDeveloper ? '' : 'none';
@@ -301,6 +303,9 @@
 
         document.addEventListener('change', function(event) {
             var target = event.target;
+            if (target && target.getAttribute && target.getAttribute('data-l1key') === 'daikin_local_enabled') {
+                updateAuthMode();
+            }
             if (!target || !target.id) {
                 if (isPollingEstimateField(target)) {
                     updatePollingEstimate();

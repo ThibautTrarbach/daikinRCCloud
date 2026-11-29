@@ -101,7 +101,7 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
         <div id="daikin-auth-local" style="display:none;">
             <div class="form-group">
                 <label class="col-sm-3 control-label">{{Modules locaux (IP)}}
-                    <sup><i class="fas fa-question-circle tooltips" title="{{Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local.}}"></i></sup>
+                    <sup><i class="fas fa-question-circle tooltips" title="{{Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local, optionnel avec le contrôle local activé.}}"></i></sup>
                 </label>
                 <div class="col-sm-6">
                     <textarea class="configKey form-control" data-l1key="daikin_local_devices" rows="3" placeholder="192.168.1.50"></textarea>
@@ -371,14 +371,6 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
                 </label>
                 <div class="col-sm-4">
                     <input type="checkbox" class="configKey" data-l1key="daikin_local_enabled" />
-                </div>
-            </div>
-            <div class="form-group">
-                <label class="col-sm-3 control-label">{{Modules locaux (IP)}}
-                    <sup><i class="fas fa-question-circle tooltips" title="{{Adresses IPv4 des modules Online Controller non liés à Onecta, séparées par espace, virgule ou retour ligne. Ex. : 192.168.1.50 192.168.1.51}}"></i></sup>
-                </label>
-                <div class="col-sm-6">
-                    <textarea class="configKey form-control" data-l1key="daikin_local_devices" rows="3" placeholder="192.168.1.50"></textarea>
                 </div>
             </div>
             <div class="form-group">

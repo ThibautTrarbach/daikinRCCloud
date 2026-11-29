@@ -80,6 +80,9 @@ function daikinRCCloud_configurePlugin($isUpdate = false) {
     }
     config::save('daikin_dependency_ref', $dependencyRef, 'daikinRCCloud');
     
+    // Ancien double champ IP LAN : valeur enregistrée en tableau JSON
+    daikinRCCloud::migrateLocalDevicesConfig();
+
     // Sauvegarde de la configuration des dépendances
     daikinRCCloud::saveDependencyConfig();
 

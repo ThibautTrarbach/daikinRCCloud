@@ -244,6 +244,12 @@ class daikinRCCloud extends eqLogic
                 $return['launchable_message'] = '{{Le démon mqtt2 n\'est pas demarré}}';
             }
         }
+        // Le daemon refuse de démarrer en mode local sans IP : le dire ici plutôt qu'un simple NOK
+        if (config::byKey('daikin_authMode', 'daikinRCCloud', 'developer_portal') === 'local'
+            && count(self::parseLocalDeviceIps(config::byKey('daikin_local_devices', 'daikinRCCloud', ''))) === 0) {
+            $return['launchable'] = 'nok';
+            $return['launchable_message'] = '{{Mode local : renseignez au moins une adresse IP de module}}';
+        }
         return $return;
     }
 
@@ -371,16 +377,9 @@ class daikinRCCloud extends eqLogic
         $settings['daikin']['httpTransport'] = config::byKey('daikin_httpTransport', 'daikinRCCloud', 'node');
 
         $localEnabled = $isLocalOnly || (bool) config::byKey('daikin_local_enabled', 'daikinRCCloud', 0);
-        $localDevices = array();
-        $localDevicesRaw = config::byKey('daikin_local_devices', 'daikinRCCloud', '');
-        if (is_string($localDevicesRaw) && trim($localDevicesRaw) !== '') {
-            foreach (preg_split('/[\s,;]+/', trim($localDevicesRaw)) as $ip) {
-                $ip = trim($ip);
-                if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-                    $localDevices[] = array('ip' => $ip);
-                }
-            }
-        }
+        $localDevices = array_map(function ($ip) {
+            return array('ip' => $ip);
+        }, self::parseLocalDeviceIps(config::byKey('daikin_local_devices', 'daikinRCCloud', '')));
         $localOverrides = array();
         if (!$isLocalOnly) {
             foreach (eqLogic::byType('daikinRCCloud') as $eq) {
@@ -459,6 +458,36 @@ class daikinRCCloud extends eqLogic
             umask($previousUmask);
         }
         @chmod($file, 0600);
+    }
+
+    /**
+     * IPv4 des modules locaux, uniques et dans l'ordre de saisie.
+     * Accepte aussi un tableau : valeur héritée de l'ancien double champ de la page de configuration.
+     * @param mixed $raw
+     * @return string[]
+     */
+    public static function parseLocalDeviceIps($raw)
+    {
+        $ips = array();
+        foreach ((array) $raw as $chunk) {
+            foreach (preg_split('/[\s,;]+/', trim((string) $chunk)) as $ip) {
+                if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+                    $ips[$ip] = $ip;
+                }
+            }
+        }
+        return array_values($ips);
+    }
+
+    /**
+     * Répare daikin_local_devices enregistré en tableau JSON par l'ancien double champ.
+     */
+    public static function migrateLocalDevicesConfig()
+    {
+        $raw = config::byKey('daikin_local_devices', 'daikinRCCloud', '');
+        if (is_array($raw)) {
+            config::save('daikin_local_devices', implode("\n", self::parseLocalDeviceIps($raw)), 'daikinRCCloud');
+        }
     }
 
     public static function preConfig_daikin_password($value)

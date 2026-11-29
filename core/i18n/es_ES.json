@@ -1,5 +1,6 @@
 {
   "plugins/daikinRCCloud/plugin_info/configuration.php": {
+    "Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local, optionnel avec le contrôle local activé.": "Direcciones IPv4 de los módulos Online Controller, separadas por espacio, coma o salto de línea. Obligatorio en modo local, opcional con el control local activado.",
     "401 - Accès non autorisé": "401 - Acceso no autorizado",
     "Informations globales": "Información global",
     "Version du plugin": "Versión del plugin",
@@ -236,6 +237,7 @@
     "Aucune méthode correspondante à": "Ningún método correspondiente a"
   },
   "plugins/daikinRCCloud/core/class/daikinRCCloud.class.php": {
+    "Mode local : renseignez au moins une adresse IP de module": "Modo local: introduzca al menos una dirección IP de módulo",
     "Veuillez vérifier la configuration": "Por favor verifique la configuración",
     "Le plugin mqtt2 n'est pas installé": "El plugin mqtt2 no está instalado",
     "Le démon mqtt2 n'est pas demarré": "El daemon mqtt2 no está iniciado",
