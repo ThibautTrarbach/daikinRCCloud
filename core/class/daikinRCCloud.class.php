@@ -323,21 +323,10 @@ class daikinRCCloud extends eqLogic
         return 'info';
     }
 
-    public static function configureSettings($_path)
-    {
-        self::assertMinDaemonVersion('2.0.0');
-        // V3 — décommenter quand le daemon >= 3.0.0 sera disponible
-        // if (self::isDaemonVersionAtLeast('3.0.0')) {
-        //     self::configureSettingsV3($_path);
-        //     return;
-        // }
-        self::configureSettingsV2($_path);
-    }
-
     /**
-     * Configuration pour daemon version 2.0.0+
+     * Écrit data/deamon/settings.yml à partir des clés de config daikin_*
      */
-    private static function configureSettingsV2($_path)
+    private static function configureSettings($_path)
     {
         $file = $_path . '/settings.yml';
         $settings = array();
@@ -490,11 +479,6 @@ class daikinRCCloud extends eqLogic
         }
     }
 
-    public static function preConfig_daikin_password($value)
-    {
-        return utils::encrypt($value);
-    }
-
     public static function preConfig_daikin_onectaPassword($value)
     {
         if ($value === '' || $value === null) {
@@ -509,20 +493,10 @@ class daikinRCCloud extends eqLogic
         return utils::encrypt($value);
     }
 
-    public static function handleMqttMessage($_message)
-    {
-        // V3 — décommenter quand le daemon >= 3.0.0 sera disponible
-        // if (self::isDaemonVersionAtLeast('3.0.0')) {
-        //     self::handleMqttMessageV3($_message);
-        //     return;
-        // }
-        self::handleMqttMessageV2($_message);
-    }
-
     /**
-     * Gestion des messages MQTT pour daemon version 2.0.0+
+     * Appelée par mqtt2 pour chaque message reçu sous le préfixe du plugin
      */
-    private static function handleMqttMessageV2($_message)
+    public static function handleMqttMessage($_message)
     {
         log::add('daikinRCCloud_mqtt', 'info', '[' . __FUNCTION__ . '] ' . 'Message Mqtt reçu');
         log::add('daikinRCCloud_mqtt', 'debug', json_encode($_message));
@@ -633,9 +607,6 @@ class daikinRCCloud extends eqLogic
     public static function cleanupPhantomEqLogics()
     {
         foreach (self::PHANTOM_LOGICAL_IDS as $logicalId) {
-            if ($logicalId === self::INSTANCE_ID) {
-                continue;
-            }
             $eqLogic = eqLogic::byLogicalId($logicalId, 'daikinRCCloud');
             if (!is_object($eqLogic)) {
                 continue;
@@ -744,7 +715,7 @@ class daikinRCCloud extends eqLogic
         $port = isset($parts['port']) ? intval($parts['port']) : 443;
         $expectedPort = intval(config::byKey('daikin_clientPort', 'daikinRCCloud', 8765));
         if ($expectedPort <= 0) {
-            $expectedPort = 8765; // même défaut que configureSettingsV2()
+            $expectedPort = 8765; // même défaut que configureSettings()
         }
         return $isLocal && $port === $expectedPort;
     }
@@ -774,7 +745,6 @@ class daikinRCCloud extends eqLogic
 
     public static function generateCMD($eqLogics, $data)
     {
-        //$cmdDatas = json_decode($data, TRUE);
         $incomingLogicalIds = array();
 
         foreach ($data as $cmdData) {
@@ -941,31 +911,6 @@ class daikinRCCloud extends eqLogic
         return $eqLogic;
     }
 
-    public function preInsert() {}
-
-    /*
-    * Permet de déclencher une action après modification d'une variable de configuration du plugin
-    * Exemple avec la variable "param3"
-    public static function postConfig_daikin_password($value) {
-      // no return value
-    }
-    */
-
-    /*     * **********************Getteur Setteur*************************** */
-
-    public function postInsert() {}
-
-    public function preUpdate() {}
-
-    public function postUpdate() {}
-
-    public function preSave() {}
-
-    public function postSave() {}
-
-    public function preRemove() {}
-
-    public function postRemove() {}
 
     public function publishMqttValue($_node, $_args = array())
     {
@@ -1071,11 +1016,6 @@ class daikinRCCloud extends eqLogic
         self::saveDependencyConfig();
     }
 
-    // --- Daemon V3 (à implémenter quand daikintomqtt >= 3.0.0) ---
-    // private static function configureSettingsV3($_path) { ... }
-    // private static function handleMqttMessageV3($_message) { ... }
-    // private static function handleSystemJeedomEventV3($event) { ... }
-
 }
 
 class daikinRCCloudCmd extends cmd
@@ -1086,13 +1026,6 @@ class daikinRCCloudCmd extends cmd
 
 
     /*     * *********************Methode d'instance************************* */
-
-    /*
-    * Permet d'empêcher la suppression des commandes même si elles ne sont pas dans la nouvelle configuration de l'équipement envoyé en JS
-    public function dontRemoveCmd() {
-      return true;
-    }
-    */
 
     // Exécution d'une commande
     public function execute($_options = array())
