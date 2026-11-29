@@ -43,6 +43,9 @@ function daikinRCCloud_configurePlugin($isUpdate = false) {
     config::remove('rate_lastupdate', 'daikinRCCloud');
     config::remove('rate_remainingMinute', 'daikinRCCloud');
     config::remove('rate_remainingDay', 'daikinRCCloud');
+    config::remove('daikin_dailyQuotaLimit', 'daikinRCCloud');
+    config::remove('daikin_totalRqPerDay', 'daikinRCCloud');
+    config::remove('daikin_pollingCronPerDay', 'daikinRCCloud');
     
     // Sauvegarde des configurations avec gestion des valeurs vides
     config::save('topic', daikinRCCloud_getConfigValue('topic', 'daikinToMQTT'), 'daikinRCCloud');

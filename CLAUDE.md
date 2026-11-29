@@ -29,7 +29,7 @@ Les fonctions `*V2` sont dispatchées depuis `configureSettings` / `handleMqttMe
 
 ### Logique dupliquée à garder synchronisée
 
-- `computePollingEstimate` existe en PHP (`core/class/daikinRCCloud.class.php`) **et** en JS (`desktop/js/daikinRCCloud.config.js`), tous deux miroirs de `cron.ts` du daemon (règle « filet WebSocket » : en `mobile_app` + WebSocket, intervalles forcés à ≥ 30 min jour / ≥ 60 min nuit).
+- `computePollingEstimate` n'existe qu'en JS (`desktop/js/daikinRCCloud.config.js`), miroir de `cron.ts` du daemon (règle « filet WebSocket » : en `mobile_app` + WebSocket, intervalles forcés à ≥ 30 min jour / ≥ 60 min nuit). Ses textes sont des `{{...}}` traduits dans la section `desktop/js/daikinRCCloud.config.js` des fichiers i18n.
 - Les valeurs par défaut des clés de config apparaissent dans `configureSettingsV2`, dans `plugin_info/install.php` (`daikinRCCloud_configurePlugin`, qui réécrit aussi les defaults et migre les anciennes branches V1 vers `release-beta`) et dans `plugin_info/configuration.php`. Une nouvelle option daemon implique en général : champ dans `configuration.php` → default dans `install.php` → écriture dans `configureSettingsV2`.
 
 ### UI

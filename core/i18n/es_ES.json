@@ -1,4 +1,14 @@
 {
+  "plugins/daikinRCCloud/desktop/js/daikinRCCloud.config.js": {
+    "Intervalles invalides — estimation indisponible": "Intervalos no válidos — estimación no disponible",
+    "polls jour (intervalle": "consultas de día (intervalo",
+    "min)": "min)",
+    "polls nuit (intervalle": "consultas de noche (intervalo",
+    "stats énergie =": "estadísticas de energía =",
+    "GET planifiés/jour": "GET programados/día",
+    "Filet WebSocket actif (Mobile App)": "Red de seguridad WebSocket activa (Mobile App)",
+    "Hors commandes, refresh post-action et redémarrage du daemon (+1 GET).": "Sin contar comandos, refresco tras acción y reinicio del daemon (+1 GET)."
+  },
   "plugins/daikinRCCloud/plugin_info/configuration.php": {
     "Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local, optionnel avec le contrôle local activé.": "Direcciones IPv4 de los módulos Online Controller, separadas por espacio, coma o salto de línea. Obligatorio en modo local, opcional con el control local activado.",
     "401 - Accès non autorisé": "401 - Acceso no autorizado",

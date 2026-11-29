@@ -2,41 +2,8 @@
 
 require_once dirname(__FILE__) . '/../../../core/php/core.inc.php';
 include_file('core', 'authentification', 'php');
-include_file('core', 'daikinRCCloud', 'class', 'daikinRCCloud');
 if (!isConnect('admin')) {
     throw new Exception('{{401 - Accès non autorisé}}');
-}
-$pollingEstimate = array(
-    'valid' => false,
-    'total' => 200,
-    'pollsCron' => 0,
-    'pollsDay' => 0,
-    'pollsNight' => 0,
-    'energyStats' => 1,
-    'effectiveDayInterval' => 15,
-    'effectiveNightInterval' => 30,
-    'wsSafetyNetApplied' => false,
-);
-$pollingEstimateDetail = '';
-try {
-    $authMode = config::byKey('daikin_authMode', 'daikinRCCloud', 'developer_portal');
-    $dailyQuotaLimit = ($authMode === 'mobile_app') ? 3000 : (($authMode === 'local') ? 0 : 200);
-    config::save('daikin_dailyQuotaLimit', $dailyQuotaLimit, 'daikinRCCloud');
-
-    $pollingEstimate = daikinRCCloud::computePollingEstimate(array(
-        'dayInterval' => intval(config::byKey('daikin_polling_dayInterval', 'daikinRCCloud', 15)),
-        'nightInterval' => intval(config::byKey('daikin_polling_nightInterval', 'daikinRCCloud', 30)),
-        'nightStart' => intval(config::byKey('daikin_polling_nightStart', 'daikinRCCloud', 22)),
-        'nightEnd' => intval(config::byKey('daikin_polling_nightEnd', 'daikinRCCloud', 7)),
-        'authMode' => $authMode,
-        'enableWebSocket' => (bool) config::byKey('daikin_enableWebSocket', 'daikinRCCloud', 1),
-        'dailyQuotaLimit' => $dailyQuotaLimit,
-    ));
-    config::save('daikin_totalRqPerDay', intval($pollingEstimate['total']), 'daikinRCCloud');
-    config::save('daikin_pollingCronPerDay', intval($pollingEstimate['pollsCron']), 'daikinRCCloud');
-    $pollingEstimateDetail = daikinRCCloud::formatPollingEstimateDetail($pollingEstimate);
-} catch (\Exception $e) {
-    log::add('daikinRCCloud', 'error', '{{Erreur lors du chargement de la configuration : }} ' . $e->getMessage());
 }
 $displayPluginVersion = config::byKey('pluginVersion', 'daikinRCCloud', '—');
 $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
@@ -190,7 +157,7 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
                 <sup><i class="fas fa-question-circle tooltips" title="{{200 req/jour en Developer Portal, 3000 req/jour en Mobile App. Le WebSocket réduit le besoin de polling en mode Mobile App.}}"></i></sup>
             </label>
             <div class="col-sm-4">
-                <input class="configKey roundedLeft form-control" data-l1key="daikin_dailyQuotaLimit" readonly />
+                <input class="roundedLeft form-control" id="daikin_dailyQuotaLimit_display" readonly />
             </div>
         </div>
 
@@ -238,9 +205,8 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
                     <sup><i class="fas fa-question-circle tooltips" title="{{Estimation des GET cloud planifiés (polling + stats énergie), alignée sur le daemon daikintomqtt. Mise à jour automatique lors de la modification des réglages. Hors commandes et refresh post-action. +1 GET supplémentaire à chaque redémarrage du daemon.}}"></i></sup>
                 </label>
                 <div class="col-sm-8">
-                    <input class="configKey roundedLeft form-control" data-l1key="daikin_totalRqPerDay" readonly />
-                    <input class="configKey" data-l1key="daikin_pollingCronPerDay" type="hidden" />
-                    <p id="daikin-polling-estimate-detail" class="help-block" style="margin-bottom: 0;"><?php echo htmlspecialchars($pollingEstimateDetail, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <input class="roundedLeft form-control" id="daikin_totalRqPerDay_display" readonly />
+                    <p id="daikin-polling-estimate-detail" class="help-block" style="margin-bottom: 0;"></p>
                 </div>
             </div>
 

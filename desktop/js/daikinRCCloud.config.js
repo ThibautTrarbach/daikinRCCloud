@@ -51,7 +51,7 @@
     }
 
     /**
-     * Miroir de daikinRCCloud::computePollingEstimate() / daikintomqtt cron.ts
+     * Miroir de daikintomqtt cron.ts (seule copie côté plugin)
      */
     function computePollingEstimate(params) {
         var dayInterval = params.dayInterval;
@@ -116,18 +116,18 @@
 
     function formatPollingEstimateDetail(estimate) {
         if (!estimate.valid) {
-            return 'Intervalles invalides — estimation indisponible';
+            return "{{Intervalles invalides — estimation indisponible}}";
         }
 
-        var detail = estimate.pollsDay + ' polls jour (intervalle ' + estimate.effectiveDayInterval + ' min) + '
-            + estimate.pollsNight + ' polls nuit (intervalle ' + estimate.effectiveNightInterval + ' min) + '
-            + estimate.energyStats + ' stats énergie = ' + estimate.total + ' GET planifiés/jour';
+        var detail = estimate.pollsDay + ' ' + "{{polls jour (intervalle}}" + ' ' + estimate.effectiveDayInterval + ' ' + "{{min)}}" + ' + '
+            + estimate.pollsNight + ' ' + "{{polls nuit (intervalle}}" + ' ' + estimate.effectiveNightInterval + ' ' + "{{min)}}" + ' + '
+            + estimate.energyStats + ' ' + "{{stats énergie =}}" + ' ' + estimate.total + ' ' + "{{GET planifiés/jour}}";
 
         if (estimate.wsSafetyNetApplied) {
-            detail += ' — Filet WebSocket actif (Mobile App)';
+            detail += ' — ' + "{{Filet WebSocket actif (Mobile App)}}";
         }
 
-        detail += '. Hors commandes, refresh post-action et redémarrage du daemon (+1 GET).';
+        detail += '. ' + "{{Hors commandes, refresh post-action et redémarrage du daemon (+1 GET).}}";
 
         return detail;
     }
@@ -145,15 +145,15 @@
             dailyQuotaLimit: getDailyQuotaLimit(authMode)
         });
 
-        var totalInput = root.querySelector('.configKey[data-l1key="daikin_totalRqPerDay"]');
-        var cronInput = root.querySelector('.configKey[data-l1key="daikin_pollingCronPerDay"]');
+        var totalInput = root.querySelector('#daikin_totalRqPerDay_display');
+        var quotaInput = root.querySelector('#daikin_dailyQuotaLimit_display');
         var detailEl = root.querySelector('#daikin-polling-estimate-detail');
 
         if (totalInput) {
             totalInput.value = String(estimate.total);
         }
-        if (cronInput) {
-            cronInput.value = String(estimate.pollsCron);
+        if (quotaInput) {
+            quotaInput.value = String(getDailyQuotaLimit(authMode));
         }
         setTextIfChanged(detailEl, formatPollingEstimateDetail(estimate));
     }
