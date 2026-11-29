@@ -334,13 +334,8 @@
         watchConfigContainer();
     }
 
+    // Les valeurs arrivent ensuite par jeedom.config.load : setJeeValues émet un "change" (bubbles) capté plus haut
     boot(15);
-    setTimeout(function() {
-        boot(10);
-    }, 1000);
-    setTimeout(function() {
-        boot(5);
-    }, 2500);
 
     window.daikinRCCloud_initConfigUI = daikinRCCloud_initConfigUI;
     window.daikinRCCloud_computePollingEstimate = computePollingEstimate;

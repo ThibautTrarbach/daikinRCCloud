@@ -451,18 +451,3 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
 </form>
 
 <?php include_file('desktop', 'daikinRCCloud.config', 'js', 'daikinRCCloud'); ?>
-<script>
-(function() {
-    var remaining = 12;
-    function run() {
-        if (typeof daikinRCCloud_initConfigUI === 'function') {
-            daikinRCCloud_initConfigUI();
-        }
-        remaining -= 1;
-        if (remaining > 0) {
-            setTimeout(run, 400);
-        }
-    }
-    run();
-})();
-</script>
