@@ -33,7 +33,7 @@ Según el modo elegido:
 
 - **Developer Portal:** introduzca el **Client ID** y el **Client Secret** de su aplicación Daikin Developer.
 - **Mobile App:** introduzca su **email Onecta** y su **contraseña Onecta**, **y luego** el **Client ID** y el **Client Secret** en el bloque **Developer Portal (OAuth)** mostrado debajo. Este modo también se apoya en el OAuth del portal de desarrolladores: el procedimiento de autorización es el mismo que en Developer Portal (consulte [Autenticación]({{ site.baseurl }}/es_ES/authentification.html)).
-- **Solo local (LAN):** sin credenciales; introduzca las IP de sus módulos en la sección **Control local (LAN)** más abajo.
+- **Solo local (LAN):** sin credenciales; introduzca las IP de sus módulos o active el **Descubrimiento automático** en la sección **Control local (LAN)** más abajo.
 
 ### Cuota API diaria
 
@@ -56,12 +56,45 @@ Esta sección siempre es visible, sin marcar **Configuración avanzada**:
 
 | Ajuste | Descripción |
 |---------|-------------|
-| **Activar el control local** | Prioriza el HTTP local para los módulos Online Controller (`BRP069A42` / `A43` / `B41`) si son accesibles; si no, nube Onecta |
-| **Módulos locales (IP)** | IPv4 de los módulos **no vinculados a Onecta**, separadas por espacio / coma / línea. **Obligatorio** en modo Solo local: sin IP, el daemon no arranca (mensaje en la página Salud del daemon) |
+| **Activar el control local** | Prioriza el HTTP local para los módulos Online Controller **compatibles con LAN** (ver la tabla más abajo) si son accesibles; si no, nube Onecta |
+| **Módulos locales (IP)** | IPv4 de los módulos **no vinculados a Onecta**, separadas por espacio / coma / línea. En modo Solo local, **obligatorio** salvo si el **Descubrimiento automático** está activado: sin IP ni descubrimiento, el daemon no arranca (mensaje en la página Salud del daemon) |
+| **Descubrimiento automático** | Busca los módulos por broadcast UDP (desactivado por defecto, daemon ≥ 2.3.0). Ver **Descubrimiento automático** más abajo |
 | **Timeout LAN** | Timeout HTTP local (predeterminado 5000 ms) |
 | **Intervalo polling LAN** | Refresco HTTP local periódico (predeterminado 60 s, rango 5–300). Independiente del polling cloud y de la cuota Onecta |
 
-Solo en los equipos **compatibles con LAN** (`BRP069A42` / `A43` / `B41`, o insignia Local), el campo **IP local (override)** fuerza la dirección LAN. Está oculto para los demás modelos. Reinicie el daemon tras la modificación.
+Solo en los equipos **compatibles con LAN** (ver la tabla más abajo, o insignia Local), el campo **IP local (override)** fuerza la dirección LAN. Está oculto para los demás modelos. Reinicie el daemon tras la modificación.
+
+### Gateways compatibles con LAN
+
+El control local solo funciona con los gateways que exponen la API HTTP LAN clásica. El modelo es el que aparece en **Información del dispositivo** (`modelInfo` enviado por Onecta); un sufijo de revisión (`BRP084A42-1`) se ignora.
+
+| Gateway | Compatible con LAN |
+|---------|--------------------|
+| `BRP069A41`, `BRP069A42`, `BRP069A43`, `BRP069A44` | Sí |
+| `BRP069B41`, `BRP069B42`, `BRP069B45` | Sí |
+| `BRP069A4x`, `BRP069B4x` (nombres de familia enviados por Onecta) | Sí (daemon ≥ 2.3.0) |
+| `BRP084A42` (firmware < 2.8) | Sí |
+| `BRP084A42` con firmware ≥ 2.8 | No: API JSON, no soportada |
+| `BRP069C*` (p. ej. `BRP069C4x`) | No: solo nube |
+| `BRP069A61`, `BRP069A62`, `BRP069A78` | No: solo nube |
+| `BRP072C*` | No: HTTPS con clave, no implementado |
+
+Antes del daemon 2.3.0, un gateway enviado por Onecta con un nombre de familia (`BRP069A4x` / `BRP069B4x`) solo funcionaba en modo híbrido con una **IP local (override)** introducida a mano.
+
+### Descubrimiento automático
+
+Opción **Descubrimiento automático** (desactivada por defecto, daemon ≥ 2.3.0): el daemon envía un broadcast UDP al puerto 30050 (respuestas recibidas en el puerto 30000), al arrancar y luego cada 5 minutos aproximadamente.
+
+- En modo **Solo local (LAN)**: los módulos encontrados se añaden automáticamente y se siguen sus cambios de IP. La lista **Módulos locales (IP)** pasa a ser opcional.
+- En modo híbrido (control local activado con una cuenta Onecta): el descubrimiento solo busca la IP de los dispositivos cloud, por su dirección MAC. La IP utilizada es, por prioridad: **IP local (override)**, luego descubrimiento, luego la IP enviada por Onecta.
+
+Límites de red:
+
+- Jeedom y los módulos deben estar en la **misma red (misma VLAN)**: el broadcast no atraviesa los routers.
+- Jeedom en **Docker**: use `network_mode: host`. En red bridge, el broadcast no llega a la LAN.
+- El **puerto UDP 30000** debe estar libre en la máquina Jeedom.
+
+Si el descubrimiento no encuentra un módulo, introduzca su IP a mano.
 
 Insignia del equipo: **Cloud** / **Local** / **Ambos** (según `_device.accessMode`).
 

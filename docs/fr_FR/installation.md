@@ -13,7 +13,7 @@ Assurez-vous d'avoir :
 
 - Jeedom **4.4** ou plus récent
 - Un accès au cloud Daikin : **Developer Portal** (Client ID / Client Secret) ou **Mobile App** (email / mot de passe Onecta + Client ID / Client Secret) — voir [Authentification]({{ site.baseurl }}/fr_FR/authentification.html)
-- Ou, sans cloud : des modules **Online Controller** (`BRP069A42` / `A43` / `B41`) joignables en LAN, pour le mode **Local uniquement (LAN)**
+- Ou, sans cloud : des modules **Online Controller** (`BRP069A4x` / `B4x`, `BRP084A42`) joignables en LAN, pour le mode **Local uniquement (LAN)**
 - En mode cloud : vos appareils Daikin déjà configurés et visibles dans l'application Onecta
 
 ## Étape 1 : Installer le plugin

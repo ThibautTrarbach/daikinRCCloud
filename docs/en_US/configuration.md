@@ -35,7 +35,7 @@ Depending on the chosen mode:
 
 - **Developer Portal:** enter the **Client ID** and **Client Secret** of your Daikin Developer application.
 - **Mobile App:** enter your **Onecta email** and **Onecta password**, **then** the **Client ID** and **Client Secret** in the **Developer Portal (OAuth)** block shown below. This mode also relies on the developer portal OAuth: the authorization procedure is the same as in Developer Portal mode (see [Authentication]({{ site.baseurl }}/en_US/authentification.html)).
-- **Local only (LAN):** no credentials; enter your modules' IPs in the **Local control (LAN)** section below.
+- **Local only (LAN):** no credentials; enter your modules' IPs or enable **Automatic discovery** in the **Local control (LAN)** section below.
 
 ### Daily API quota
 
@@ -58,12 +58,45 @@ This section is always visible, without ticking **Advanced configuration**:
 
 | Setting | Description |
 |---------|-------------|
-| **Enable local control** | Prioritizes local HTTP for Online Controller modules (`BRP069A42` / `A43` / `B41`) when reachable; otherwise Onecta cloud |
-| **Local modules (IP)** | IPv4 addresses of modules **not linked to Onecta**, separated by space / comma / new line. **Required** in Local only mode: without an IP, the daemon does not start (message on the daemon health page) |
+| **Enable local control** | Prioritizes local HTTP for **LAN-compatible** Online Controller modules (see the table below) when reachable; otherwise Onecta cloud |
+| **Local modules (IP)** | IPv4 addresses of modules **not linked to Onecta**, separated by space / comma / new line. In Local only mode, **required** unless **Automatic discovery** is enabled: without an IP or discovery, the daemon does not start (message on the daemon health page) |
+| **Automatic discovery** | Finds modules by UDP broadcast (disabled by default, daemon ≥ 2.3.0). See **Automatic discovery** below |
 | **LAN timeout** | Local HTTP timeout (default 5000 ms) |
 | **LAN polling interval** | Periodic local HTTP refresh (default 60 s, range 5–300). Independent of cloud polling and the Onecta quota |
 
-On **LAN-compatible** devices only (`BRP069A42` / `A43` / `B41`, or Local badge), the **Local IP (override)** field forces the LAN address. It is hidden for other models. Restart the daemon after any change.
+On **LAN-compatible** devices only (see the table below, or Local badge), the **Local IP (override)** field forces the LAN address. It is hidden for other models. Restart the daemon after any change.
+
+### LAN-compatible gateways
+
+Local control only works with gateways that expose the classic LAN HTTP API. The model is the one shown in **Device information** (`modelInfo` reported by Onecta); a revision suffix (`BRP084A42-1`) is ignored.
+
+| Gateway | LAN-compatible |
+|---------|----------------|
+| `BRP069A41`, `BRP069A42`, `BRP069A43`, `BRP069A44` | Yes |
+| `BRP069B41`, `BRP069B42`, `BRP069B45` | Yes |
+| `BRP069A4x`, `BRP069B4x` (family names reported by Onecta) | Yes (daemon ≥ 2.3.0) |
+| `BRP084A42` (firmware < 2.8) | Yes |
+| `BRP084A42` with firmware ≥ 2.8 | No: JSON API, not supported |
+| `BRP069C*` (e.g. `BRP069C4x`) | No: cloud only |
+| `BRP069A61`, `BRP069A62`, `BRP069A78` | No: cloud only |
+| `BRP072C*` | No: HTTPS with key, not implemented |
+
+Before daemon 2.3.0, a gateway reported by Onecta under a family name (`BRP069A4x` / `BRP069B4x`) only worked in hybrid mode with a manually entered **Local IP (override)**.
+
+### Automatic discovery
+
+**Automatic discovery** option (disabled by default, daemon ≥ 2.3.0): the daemon sends a UDP broadcast on port 30050 (replies received on port 30000), at startup then about every 5 minutes.
+
+- In **Local only (LAN)** mode: the modules found are added automatically and their IP changes are tracked. The **Local modules (IP)** list becomes optional.
+- In hybrid mode (local control enabled with an Onecta account): discovery only looks up the IP of cloud devices, by their MAC address. The IP used is, by priority: **Local IP (override)**, then discovery, then the IP reported by Onecta.
+
+Network limits:
+
+- Jeedom and the modules must be on the **same network (same VLAN)**: the broadcast does not cross routers.
+- Jeedom in **Docker**: use `network_mode: host`. On a bridge network, the broadcast does not reach the LAN.
+- **UDP port 30000** must be free on the Jeedom machine.
+
+If discovery does not find a module, enter its IP manually.
 
 Device badge: **Cloud** / **Local** / **Both** (from `_device.accessMode`).
 

@@ -13,7 +13,7 @@ Esta página responde a los problemas más frecuentes encontrados con el plugin 
 |----------|--------|
 | Insignia **Ambos** pero comandos por la nube | LAN inaccesible (`controlPath` = `degraded_cloud`): compruebe IP / VLAN / firewall, o introduzca **IP local (override)** |
 | El módulo local no aparece | Compruebe las IP en **Control local (LAN)**, reinicie el daemon, logs `localTransport` |
-| La insignia sigue en **Cloud** en un A42/A43/B41 | Active el control local; confirme el modelo; si no, override de IP |
+| La insignia sigue en **Cloud** en un módulo compatible con LAN | Active el control local; confirme el modelo; si no, override de IP |
 | El daemon no arranca en modo **Solo local** | La página Salud del daemon indica «introduzca al menos una dirección IP de módulo»: introduzca al menos una IP en **Módulos locales (IP)**, guarde y reinicie |
 
 ## Mis equipos no aparecen

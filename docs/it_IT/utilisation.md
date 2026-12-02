@@ -121,6 +121,24 @@ I contatori vengono aggiornati automaticamente ogni giorno (intorno alle 23:58 p
 
 ---
 
+## Funzioni disponibili in LAN
+
+Con il controllo locale (gateway compatibile, daemon ≥ 2.3.0), i seguenti comandi sono controllabili anche in LAN, con gli stessi nomi del cloud. Un modulo **Solo locale** espone solo ciò che l'unità dichiara.
+
+| Funzione | Comandi | Limiti in LAN |
+|----------|---------|---------------|
+| Modalità **Powerful** / **Econo** / **Streamer** | `_powerfulMode`, `_econoMode`, `_streamerMode`, `_isPowerfulModeActive` | Secondo l'unità. Alcune Emura rifiutano la modalità speciale in locale: un dispositivo **Entrambi** (cloud + LAN) passa allora dal cloud |
+| **Limitazione di potenza** | `_demandControlCurrentMode` (off / auto / fissa), `_demandControlFixed` (da 40 a 100 %, a passi di 5) | La modalità programmata non è controllabile in LAN |
+| **Consumo** riscaldamento / raffreddamento (giorno / settimana / mese) | `_heatingConsumptionD/W/M`, `_coolingConsumptionD/W/M` | Aggiornato circa ogni 10 minuti. L'orologio dei moduli mai collegati al cloud viene impostato automaticamente |
+
+Un modulo **Solo locale** appare con il modello `BRP069B4x` (prima `BRP069A42`).
+
+### Comandi Warning State / Caution State di un modulo locale
+
+Su un modulo **Solo locale**, le info `_isInWarningState` e `_isInCautionState` valevano sempre `off`: il daemon 2.3.0 non le pubblica più. Il plugin non elimina i comandi che il daemon smette di pubblicare: restano sul dispositivo con l'ultimo valore. Puoi eliminarli a mano nella scheda **Comandi**; non verranno ricreati.
+
+---
+
 ## Dispositivi multizona
 
 Alcuni modelli, in particolare le pompe di calore **Altherma**, dispongono di più zone indipendenti. In questo caso, vedrai comandi separati per ciascuna zona:

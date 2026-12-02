@@ -72,6 +72,7 @@ function daikinRCCloud_configurePlugin($isUpdate = false) {
     config::save('daikin_publishOnDelta', daikinRCCloud_getConfigValue('daikin_publishOnDelta', 1), 'daikinRCCloud');
     config::save('daikin_authMode', daikinRCCloud_getConfigValue('daikin_authMode', 'developer_portal'), 'daikinRCCloud');
     config::save('daikin_enableWebSocket', daikinRCCloud_getConfigValue('daikin_enableWebSocket', 1), 'daikinRCCloud');
+    config::save('daikin_local_discovery', daikinRCCloud_getConfigValue('daikin_local_discovery', 0), 'daikinRCCloud');
     config::save('daikin_httpTransport', daikinRCCloud_getConfigValue('daikin_httpTransport', 'node'), 'daikinRCCloud');
     config::save('daikin_dependency_type', daikinRCCloud_getConfigValue('daikin_dependency_type', 'branch'), 'daikinRCCloud');
 

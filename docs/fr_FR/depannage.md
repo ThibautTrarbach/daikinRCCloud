@@ -13,7 +13,7 @@ Cette page répond aux problèmes les plus fréquents rencontrés avec le plugin
 |----------|--------|
 | Pastille **Les deux** mais commandes via le cloud | LAN injoignable (`controlPath` = `degraded_cloud`) : vérifier IP / VLAN / firewall, ou renseigner **IP locale (override)** |
 | Module local n’apparaît pas | Vérifier les IP dans **Contrôle local (LAN)**, redémarrer le daemon, logs `localTransport` |
-| Pastille reste **Cloud** sur un A42/A43/B41 | Activer le contrôle local ; confirmer le modèle ; sinon override IP |
+| Pastille reste **Cloud** sur un module compatible LAN | Activer le contrôle local ; confirmer le modèle ; sinon override IP |
 | Le daemon ne démarre pas en mode **Local uniquement** | La page Santé du démon indique « renseignez au moins une adresse IP de module » : saisissez au moins une IP dans **Modules locaux (IP)**, sauvegardez, redémarrez |
 
 ## Mes équipements n'apparaissent pas

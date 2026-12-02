@@ -121,6 +121,24 @@ Les compteurs sont mis à jour automatiquement chaque jour (vers 23h58 par défa
 
 ---
 
+## Fonctions disponibles en LAN
+
+Avec le contrôle local (passerelle compatible, daemon ≥ 2.3.0), les commandes suivantes sont aussi pilotables en LAN, sous les mêmes noms qu’en cloud. Un module **Local uniquement** n’expose que ce que l’unité annonce.
+
+| Fonction | Commandes | Limites en LAN |
+|----------|-----------|----------------|
+| Modes **Powerful** / **Econo** / **Streamer** | `_powerfulMode`, `_econoMode`, `_streamerMode`, `_isPowerfulModeActive` | Selon l’unité. Certaines Emura refusent le mode spécial en local : un appareil **Les deux** (cloud + LAN) repasse alors par le cloud |
+| **Limitation de puissance** | `_demandControlCurrentMode` (off / auto / fixe), `_demandControlFixed` (40 à 100 %, par pas de 5) | Le mode programmé n’est pas pilotable en LAN |
+| **Consommation** chauffage / refroidissement (jour / semaine / mois) | `_heatingConsumptionD/W/M`, `_coolingConsumptionD/W/M` | Actualisée toutes les 10 minutes environ. L’horloge des modules jamais reliés au cloud est réglée automatiquement |
+
+Un module **Local uniquement** apparaît avec le modèle `BRP069B4x` (auparavant `BRP069A42`).
+
+### Commandes Warning State / Caution State d’un module local
+
+Sur un module **Local uniquement**, les infos `_isInWarningState` et `_isInCautionState` valaient toujours `off` : le daemon 2.3.0 ne les publie plus. Le plugin ne supprime pas les commandes que le daemon cesse de publier : elles restent sur l’équipement avec leur dernière valeur. Vous pouvez les supprimer à la main dans l’onglet **Commandes** ; elles ne seront pas recréées.
+
+---
+
 ## Appareils multi-zones
 
 Certains modèles, notamment les pompes à chaleur **Altherma**, disposent de plusieurs zones indépendantes. Dans ce cas, vous verrez des commandes séparées pour chaque zone :

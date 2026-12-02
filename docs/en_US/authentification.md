@@ -27,7 +27,7 @@ To control your Daikin devices from Jeedom, choose a connection mode: Onecta clo
 ### Local only mode (LAN)
 
 1. Select **Local only (LAN)**.
-2. Enter the **IPv4** addresses of the Online Controller modules (`BRP069A42` / `A43` / `B41`).
+2. Enter the **IPv4** addresses of the Online Controller modules (`BRP069A4x` / `B4x`, `BRP084A42`), or enable **Automatic discovery**.
 3. Save and restart the daemon.
 
 No Onecta account is required: the cloud client is not started.

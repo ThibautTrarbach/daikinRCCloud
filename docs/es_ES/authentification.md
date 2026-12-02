@@ -27,7 +27,7 @@ Para controlar sus dispositivos Daikin desde Jeedom, elija un modo de conexión:
 ### Modo Solo local (LAN)
 
 1. Seleccione **Solo local (LAN)**.
-2. Introduzca las **IPv4** de los módulos Online Controller (`BRP069A42` / `A43` / `B41`).
+2. Introduzca las **IPv4** de los módulos Online Controller (`BRP069A4x` / `B4x`, `BRP084A42`), o active el **Descubrimiento automático**.
 3. Guarde y reinicie el daemon.
 
 No se requiere ninguna cuenta Onecta: el cliente cloud no se inicia.

@@ -13,7 +13,7 @@ This page answers the most common issues with the Daikin ONECTA plugin.
 |---------|---------------|
 | **Both** badge but commands go through the cloud | LAN unreachable (`controlPath` = `degraded_cloud`): check IP / VLAN / firewall, or set **Local IP (override)** |
 | Local module does not appear | Check the IPs in **Local control (LAN)**, restart the daemon, check `localTransport` logs |
-| Badge stays **Cloud** on an A42/A43/B41 | Enable local control; confirm the model; otherwise use the IP override |
+| Badge stays **Cloud** on a LAN-compatible module | Enable local control; confirm the model; otherwise use the IP override |
 | Daemon does not start in **Local only** mode | The daemon health page says "enter at least one module IP address": enter at least one IP in **Local modules (IP)**, save, restart |
 
 ## My devices do not appear

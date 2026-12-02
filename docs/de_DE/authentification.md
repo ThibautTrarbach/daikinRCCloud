@@ -27,7 +27,7 @@ Um Ihre Daikin-Geräte von Jeedom aus zu steuern, wählen Sie einen Verbindungsm
 ### Modus „Nur lokal“ (LAN)
 
 1. Wählen Sie **Nur lokal (LAN)**.
-2. Tragen Sie die **IPv4-Adressen** der Online-Controller-Module ein (`BRP069A42` / `A43` / `B41`).
+2. Tragen Sie die **IPv4-Adressen** der Online-Controller-Module ein (`BRP069A4x` / `B4x`, `BRP084A42`) oder aktivieren Sie die **Automatische Erkennung**.
 3. Speichern Sie und starten Sie den Daemon neu.
 
 Es ist kein Onecta-Konto erforderlich: Der Cloud-Client wird nicht gestartet.

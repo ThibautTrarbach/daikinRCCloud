@@ -5,7 +5,7 @@ title: Daikin ONECTA Documentation
 
 # Daikin ONECTA Documentation
 
-The **Daikin ONECTA** plugin lets you control and monitor your ONECTA-compatible Daikin equipment directly from Jeedom: air conditioners, Altherma heat pumps, and other devices connected via the Daikin cloud. Local **Online Controller** modules (BRP069A42/A43/B41) can also be controlled over the LAN (preferred) through the daemon.
+The **Daikin ONECTA** plugin lets you control and monitor your ONECTA-compatible Daikin equipment directly from Jeedom: air conditioners, Altherma heat pumps, and other devices connected via the Daikin cloud. Local **Online Controller** modules (BRP069A4x / B4x, BRP084A42) can also be controlled over the LAN (preferred) through the daemon.
 
 ## What is this plugin for?
 

@@ -7,6 +7,21 @@ title: Daikin ONECTA Changelog (Beta)
 
 All notable changes to this plugin will be documented on this page.
 
+## [1.2.0] - 2026-12-02
+
+> Daemon **2.3.0** required for automatic discovery and the new LAN functions (a 2.2.0 daemon still starts, without these functions)
+
+### Added — Plugin
+- **Automatic discovery** option (`daikin_local_discovery`, disabled by default) in the **Local control (LAN)** section: the daemon finds modules by UDP broadcast. In **Local only** mode, the IP list becomes optional: the daemon starts without an IP when discovery is enabled
+- New LAN functions of daemon 2.3.0, created by the command auto-discovery (nothing to configure): Powerful / Econo / Streamer modes, demand control (off / auto / fixed 40–100 %), heating / cooling consumption per day / week / month
+
+### Changed — Plugin
+- LAN-compatible gateways aligned with daemon 2.3.0: `BRP069A41` to `A44`, `BRP069B41` / `B42` / `B45`, Onecta family names `BRP069A4x` / `BRP069B4x` and `BRP084A42` (revision suffix `-1` ignored). Hybrid mode works with the family names reported by Onecta, without a manual IP override, and the **Local IP (override)** field is shown for these models
+- A **Local only** device appears with the `BRP069B4x` model (instead of `BRP069A42`). Its `_isInWarningState` / `_isInCautionState` infos (always `off`) are no longer published: the plugin does not delete them, you can delete them manually
+
+### Changed — Documentation
+- LAN-compatible gateways table, automatic discovery and its network limits, functions available over LAN
+
 ## [1.1.0] - 2026-11-29
 
 > Minimum required daemon version: **2.2.0** (the plugin refuses to start an older daemon; reinstall the dependencies)

@@ -121,6 +121,24 @@ Counters are updated automatically each day (around 11:58 PM by default).
 
 ---
 
+## Functions available over LAN
+
+With local control (compatible gateway, daemon ≥ 2.3.0), the following commands can also be controlled over the LAN, under the same names as in the cloud. A **Local only** module only exposes what the unit announces.
+
+| Function | Commands | LAN limits |
+|----------|----------|------------|
+| **Powerful** / **Econo** / **Streamer** modes | `_powerfulMode`, `_econoMode`, `_streamerMode`, `_isPowerfulModeActive` | Depends on the unit. Some Emura units refuse the special mode locally: a **Both** device (cloud + LAN) then falls back to the cloud |
+| **Demand control** (power limitation) | `_demandControlCurrentMode` (off / auto / fixed), `_demandControlFixed` (40 to 100 %, in steps of 5) | The scheduled mode cannot be controlled over the LAN |
+| Heating / cooling **consumption** (day / week / month) | `_heatingConsumptionD/W/M`, `_coolingConsumptionD/W/M` | Refreshed about every 10 minutes. The clock of modules never linked to the cloud is set automatically |
+
+A **Local only** module appears with the `BRP069B4x` model (previously `BRP069A42`).
+
+### Warning State / Caution State commands of a local module
+
+On a **Local only** module, the `_isInWarningState` and `_isInCautionState` infos were always `off`: daemon 2.3.0 no longer publishes them. The plugin does not delete commands the daemon stops publishing: they stay on the device with their last value. You can delete them manually in the **Commands** tab; they will not be recreated.
+
+---
+
 ## Multi-zone devices
 
 Some models, especially **Altherma** heat pumps, have several independent zones. In that case, you will see separate commands for each zone:

@@ -10,7 +10,11 @@
     "Hors commandes, refresh post-action et redémarrage du daemon (+1 GET).": "Sin contar comandos, refresco tras acción y reinicio del daemon (+1 GET)."
   },
   "plugins/daikinRCCloud/plugin_info/configuration.php": {
-    "Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local, optionnel avec le contrôle local activé.": "Direcciones IPv4 de los módulos Online Controller, separadas por espacio, coma o salto de línea. Obligatorio en modo local, opcional con el control local activado.",
+    "Mode local : aucun compte Onecta. Le daemon pilote uniquement les modules Online Controller via HTTP LAN (BRP069A4x / B4x, BRP084A42). Pas de quota cloud.": "Modo local: sin cuenta Onecta. El daemon solo controla los módulos Online Controller por HTTP LAN (BRP069A4x / B4x, BRP084A42). Sin cuota cloud.",
+    "Priorise le HTTP local pour les modules Online Controller (BRP069A4x / B4x, BRP084A42) quand ils sont joignables, sinon cloud Onecta. Nécessite un redémarrage du daemon.": "Prioriza el HTTP local para los módulos Online Controller (BRP069A4x / B4x, BRP084A42) cuando son accesibles; si no, nube Onecta. Requiere reiniciar el daemon.",
+    "Découverte automatique": "Descubrimiento automático",
+    "Recherche les modules Online Controller du réseau par broadcast UDP, au démarrage puis périodiquement. En mode local, les modules trouvés sont ajoutés et la liste d'IP devient facultative ; sinon, seule l'IP des appareils cloud est retrouvée. Le broadcast ne traverse ni les VLAN ni un Docker en réseau bridge (port UDP 30000 libre requis). Nécessite un redémarrage du daemon et daikintomqtt 2.3.0.": "Busca los módulos Online Controller de la red por broadcast UDP, al arrancar y luego periódicamente. En modo local, los módulos encontrados se añaden y la lista de IP pasa a ser opcional; si no, solo se busca la IP de los dispositivos cloud. El broadcast no atraviesa VLAN ni una red Docker en modo bridge (el puerto UDP 30000 debe estar libre). Requiere reiniciar el daemon y daikintomqtt 2.3.0.",
+    "Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local sans découverte automatique, optionnel sinon.": "Direcciones IPv4 de los módulos Online Controller, separadas por espacio, coma o salto de línea. Obligatorio en modo local sin descubrimiento automático, opcional en los demás casos.",
     "401 - Accès non autorisé": "401 - Acceso no autorizado",
     "Informations globales": "Información global",
     "Version du plugin": "Versión del plugin",
@@ -182,6 +186,7 @@
     "En mode Mobile App, le daemon s'appuie aussi sur l'OAuth Developer Portal : renseignez le Client ID et le Client Secret ci-dessous, puis suivez la procédure d'autorisation (voir le tutoriel).": "En modo Mobile App, el daemon también se apoya en el OAuth Developer Portal: introduzca el Client ID y el Client Secret a continuación y siga el procedimiento de autorización (ver el tutorial)."
   },
   "plugins/daikinRCCloud/desktop/php/daikinRCCloud.php": {
+    "Force l'IP LAN pour le contrôle local (modules BRP069A4x / B4x, BRP084A42 uniquement). Laisser vide pour l'IP trouvée automatiquement (découverte ou cloud).": "Fuerza la IP LAN para el control local (solo módulos BRP069A4x / B4x, BRP084A42). Dejar vacío para la IP encontrada automáticamente (descubrimiento o nube).",
     "401 - Accès non autorisé": "401 - Acceso no autorizado",
     "Gestion": "Gestión",
     "Configuration": "Configuración",
@@ -258,7 +263,7 @@
     "Aucune méthode correspondante à": "Ningún método correspondiente a"
   },
   "plugins/daikinRCCloud/core/class/daikinRCCloud.class.php": {
-    "Mode local : renseignez au moins une adresse IP de module": "Modo local: introduzca al menos una dirección IP de módulo",
+    "Mode local : renseignez au moins une adresse IP de module ou activez la découverte automatique": "Modo local: introduzca al menos una dirección IP de módulo o active el descubrimiento automático",
     "Veuillez vérifier la configuration": "Por favor verifique la configuración",
     "Le plugin mqtt2 n'est pas installé": "El plugin mqtt2 no está instalado",
     "Le démon mqtt2 n'est pas demarré": "El daemon mqtt2 no está iniciado",
