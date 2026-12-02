@@ -1,19 +1,31 @@
 ---
 layout: default
-title: Limits und Best Practices - Daikin ONECTA
+title: Limits und Best Practices - Daikin Unified
 ---
 
 # Limits und Best Practices
 
-Daikin begrenzt, wie oft Jeedom pro Tag die Cloud abfragen kann. Diese Seite erklärt, warum diese Grenze existiert und wie Sie sie optimieren.
+Das Plugin aktualisiert Ihre Geräte in der Cloud und lokal nicht auf dieselbe Weise. Diese Seite erklärt die Grenzen jedes Modus und wie Sie den besten Kompromiss zwischen Reaktionsfähigkeit und Kontingent erzielen.
 
-## Warum eine Grenze?
+## Auf einen Blick
+
+| Modus | Grenze | Reaktionsfähigkeit |
+|-------|--------|--------------------|
+| **Nur lokal** | Kein Kontingent: Alles bleibt in Ihrem Netzwerk | Einstellbares LAN-Polling (Standard 60 s, 5–300 s) |
+| **Cloud** | Von Daikin auferlegtes Tageskontingent (200 oder 3000) | Cloud-Polling (standardmäßig 15 / 30 Min.), Echtzeit im Mobile-App-Modus |
+| **Hybrid** | Cloud-Kontingent, aber per LAN erreichbare Geräte werden lokal aktualisiert und gesteuert | LAN-Polling für lokale Geräte |
+
+Sind Ihre Gateways LAN-kompatibel, ist die **lokale Steuerung** der beste Weg zu mehr Reaktionsfähigkeit, ohne das Cloud-Kontingent zu verbrauchen.
+
+## Das Cloud-Kontingent
+
+### Warum eine Grenze?
 
 Damit das Plugin funktioniert, muss es regelmäßig Daikin nach dem Status Ihrer Geräte fragen (Temperatur, Modus, Ein/Aus usw.). Jede Anfrage zählt zu einem **Tageskontingent**, das von Daikin festgelegt wird. Dieses Kontingent wird täglich um Mitternacht zurückgesetzt.
 
-Dies ist keine Plugin-Beschränkung, sondern eine Regel, die vom Daikin-ONECTA-Cloud-Dienst auferlegt wird.
+Dies ist keine Plugin-Beschränkung, sondern eine Regel, die von der Daikin-Cloud (Onecta) auferlegt wird. Sie betrifft die lokale Steuerung nicht.
 
-## Kontingent nach Verbindungsmodus
+### Kontingent nach Verbindungsmodus
 
 | Verbindungsmodus | Erlaubte Anfragen pro Tag |
 |-----------------|-------------------------|
@@ -21,7 +33,7 @@ Dies ist keine Plugin-Beschränkung, sondern eine Regel, die vom Daikin-ONECTA-C
 | **Mobile App** | 3000 |
 | **Nur lokal (LAN)** | Kein Kontingent (keine Cloud); LAN-Polling einstellbar (Standard 60 s) |
 
-## Was verbraucht Kontingent?
+### Was verbraucht Kontingent?
 
 | Aktion | Verbrauch |
 |--------|-------------|

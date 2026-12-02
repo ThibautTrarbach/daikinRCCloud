@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Utilisation - Daikin ONECTA
+title: Utilisation - Daikin Unified
 ---
 
 # Utilisation
@@ -9,10 +9,10 @@ Cette page explique comment utiliser vos appareils Daikin au quotidien dans Jeed
 
 ## Retrouver vos équipements
 
-1. Ouvrez **Plugins → Daikin ONECTA**.
+1. Ouvrez **Plugins → Daikin Unified**.
 2. Vos appareils apparaissent sous **Mes équipements**, sous forme de cartes.
 
-Ils sont ajoutés **automatiquement** lors de la première synchronisation (cloud Onecta). Les modules **locaux uniquement** (Online Controller) s’ajoutent via les IP renseignées dans la configuration plugin.
+Ils sont ajoutés **automatiquement** : depuis votre compte Daikin en cloud, ou depuis les IP (ou la découverte automatique) en local.
 
 Chaque carte affiche une pastille :
 
@@ -32,7 +32,7 @@ Vous verrez toujours un équipement nommé **Daikin - Daikin2MQTT Bridge**. C'es
 | Supervision | Rate Limit, Modules List, WebSocket Connected |
 | Actions globales | Refresh All Devices |
 
-Vos **vrais appareils Daikin** (climatiseur, pompe à chaleur, etc.) apparaissent séparément sous le nom **Daikin - {nom}**, tel que défini dans l'application Onecta.
+Vos **vrais appareils Daikin** (climatiseur, pompe à chaleur, etc.) apparaissent séparément sous le nom **Daikin - {nom}**, tel que défini dans l'application Onecta (ou d'après le module en local).
 
 ### Personnaliser un équipement
 
@@ -227,4 +227,4 @@ Les champs **Min**, **Max** et **Unité** sont grisés : ils sont fournis par le
 
 ---
 
-[Précédent : Authentification]({{ site.baseurl }}/fr_FR/authentification.html) — [Suivant : Limites et bonnes pratiques]({{ site.baseurl }}/fr_FR/quota-api.html)
+[Précédent : Modes de connexion]({{ site.baseurl }}/fr_FR/authentification.html) — [Suivant : Limites et bonnes pratiques]({{ site.baseurl }}/fr_FR/quota-api.html)

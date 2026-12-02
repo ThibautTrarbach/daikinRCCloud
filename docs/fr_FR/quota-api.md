@@ -1,19 +1,31 @@
 ---
 layout: default
-title: Limites et bonnes pratiques - Daikin ONECTA
+title: Limites et bonnes pratiques - Daikin Unified
 ---
 
 # Limites et bonnes pratiques
 
-Daikin impose une limite au nombre de fois que Jeedom peut interroger le cloud par jour. Cette page explique pourquoi cette limite existe et comment l'optimiser.
+Le plugin ne rafraîchit pas vos appareils de la même façon en cloud et en local. Cette page explique les limites de chaque mode et comment obtenir le meilleur compromis entre réactivité et quota.
 
-## Pourquoi une limite ?
+## En résumé
+
+| Mode | Limite | Réactivité |
+|------|--------|------------|
+| **Local uniquement** | Aucun quota : tout reste sur votre réseau | Polling LAN réglable (défaut 60 s, 5–300 s) |
+| **Cloud** | Quota journalier imposé par Daikin (200 ou 3000) | Polling cloud (15 / 30 min par défaut), temps réel en Mobile App |
+| **Hybride** | Quota cloud, mais les appareils joignables en LAN sont rafraîchis et pilotés en local | Polling LAN pour les appareils locaux |
+
+Si vos passerelles sont compatibles LAN, le **contrôle local** est le meilleur moyen de gagner en réactivité sans consommer le quota cloud.
+
+## Le quota cloud
+
+### Pourquoi une limite ?
 
 Pour fonctionner, le plugin doit régulièrement demander à Daikin l'état de vos appareils (température, mode, marche/arrêt…). Chaque demande compte dans un **quota journalier** fixé par Daikin. Ce quota se réinitialise chaque jour à minuit.
 
-Ce n'est pas une limitation du plugin, mais une règle imposée par le service cloud Daikin ONECTA.
+Ce n'est pas une limitation du plugin, mais une règle imposée par le cloud Daikin (Onecta). Elle ne concerne pas le contrôle local.
 
-## Quota selon votre mode de connexion
+### Quota selon votre mode de connexion
 
 | Mode de connexion | Interrogations autorisées par jour |
 |-------------------|-----------------------------------|
@@ -21,7 +33,7 @@ Ce n'est pas une limitation du plugin, mais une règle imposée par le service c
 | **Mobile App** | 3000 |
 | **Local uniquement (LAN)** | Aucun quota (pas de cloud) ; polling LAN réglable (défaut 60 s) |
 
-## Qu'est-ce qui consomme le quota ?
+### Qu'est-ce qui consomme le quota ?
 
 | Action | Consommation |
 |--------|-------------|

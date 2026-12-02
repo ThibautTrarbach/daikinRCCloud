@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Fehlerbehebung - Daikin ONECTA
+title: Fehlerbehebung - Daikin Unified
 ---
 
 # Fehlerbehebung
 
-Diese Seite beantwortet die häufigsten Probleme mit dem Daikin-ONECTA-Plugin.
+Diese Seite beantwortet die häufigsten Probleme mit dem Daikin-Unified-Plugin.
 
 ## Lokale Steuerung (LAN)
 
@@ -14,7 +14,7 @@ Diese Seite beantwortet die häufigsten Probleme mit dem Daikin-ONECTA-Plugin.
 | Badge **Beide**, aber Befehle laufen über die Cloud | LAN nicht erreichbar (`controlPath` = `degraded_cloud`): IP / VLAN / Firewall prüfen oder **Lokale IP (Override)** eintragen |
 | Lokales Modul erscheint nicht | IPs unter **Lokale Steuerung (LAN)** prüfen, Daemon neu starten, Logs `localTransport` |
 | Badge bleibt **Cloud** bei einem LAN-kompatiblen Modul | Lokale Steuerung aktivieren; Modell bestätigen; sonst IP-Override |
-| Daemon startet im Modus **Nur lokal** nicht | Die Daemon-Gesundheitsseite meldet „Lokaler Modus: Geben Sie mindestens eine Modul-IP-Adresse ein“: tragen Sie mindestens eine IP unter **Lokale Module (IP)** ein, speichern und starten Sie neu |
+| Daemon startet im Modus **Nur lokal** nicht | Die Daemon-Gesundheitsseite meldet „Lokaler Modus: Geben Sie mindestens eine Modul-IP-Adresse ein“: tragen Sie mindestens eine IP unter **Lokale Module (IP)** ein oder aktivieren Sie die **Automatische Erkennung**, speichern und starten Sie neu |
 
 ## Meine Geräte erscheinen nicht
 
@@ -23,8 +23,8 @@ Diese Seite beantwortet die häufigsten Probleme mit dem Daikin-ONECTA-Plugin.
 1. Läuft der **Plugin-Daemon**? (Werkzeuge → Gesundheit)
 2. Ist das **mqtt2**-Plugin installiert, aktiv und läuft es?
 3. Sind **Abhängigkeiten** installiert? (Schaltfläche „Abhängigkeiten neu installieren")
-4. Sind Ihre **Daikin-Zugangsdaten** korrekt?
-5. Sind Ihre Geräte in der **Daikin Onecta**-App auf Ihrem Smartphone sichtbar?
+4. **In der Cloud:** Sind Ihre Daikin-Zugangsdaten korrekt und Ihre Geräte in der **Daikin Onecta**-App sichtbar?
+5. **Lokal:** Sind die IPs eingetragen (oder die Erkennung aktiviert) und befinden sich die Module im selben Netzwerk wie Jeedom? Siehe oben **Lokale Steuerung (LAN)**.
 
 **Maßnahmen:**
 
@@ -56,7 +56,7 @@ Nach der Behebung den Plugin-Dienst neu starten.
 ### Developer-Portal-Modus (und OAuth-Teil des Mobile-App-Modus)
 
 - Prüfen Sie, ob Client ID und Client Secret korrekt sind.
-- Wenn Daikin Ihren Schlüssel ungültig gemacht hat, starten Sie das Verbindungsverfahren erneut (siehe [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html)).
+- Wenn Daikin Ihren Schlüssel ungültig gemacht hat, starten Sie das Verbindungsverfahren erneut (siehe [Verbindungsmodi]({{ site.baseurl }}/de_DE/authentification.html)).
 - Prüfen Sie, ob der Authentifizierungsport (Standard: 8765) nicht blockiert wird.
 
 ## Meine Befehle reagieren nicht
@@ -64,9 +64,9 @@ Nach der Behebung den Plugin-Dienst neu starten.
 1. Ist das Gerät in Jeedom **aktiviert**?
 2. Wird ein **Fehlercode** am Gerät angezeigt? (Tab Gerät)
 3. Läuft der Plugin-Dienst noch?
-4. Ist das **Tageskontingent erschöpft**? (siehe [Limits und Best Practices]({{ site.baseurl }}/de_DE/quota-api.html))
+4. Ist in der Cloud das **Tageskontingent erschöpft**? (siehe [Limits und Best Practices]({{ site.baseurl }}/de_DE/quota-api.html))
 
-Versuchen Sie, denselben Befehl über die Daikin-Onecta-App auf Ihrem Smartphone zu senden. Wenn es dort auch nicht funktioniert, liegt das Problem beim Gerät oder der Daikin-Cloud, nicht bei Jeedom.
+Versuchen Sie in der Cloud, denselben Befehl über die Daikin-Onecta-App auf Ihrem Smartphone zu senden. Wenn es dort auch nicht funktioniert, liegt das Problem beim Gerät oder der Daikin-Cloud, nicht bei Jeedom.
 
 ## Wenige Befehle auf meinem Gerät
 
@@ -82,7 +82,7 @@ Wenn Ihr Modell sehr neu ist, melden Sie es im [Jeedom-Forum](https://community.
 
 Wenn das Plugin Cloud-Verbindungsfehler anzeigt (Timeouts, Blockaden):
 
-1. Öffnen Sie **Plugins → Daikin ONECTA → Konfiguration → Erweiterte Konfiguration**.
+1. Öffnen Sie **Plugins → Daikin Unified → Konfiguration → Erweiterte Konfiguration**.
 2. Ändern Sie **HTTP-Transport** von „Node.js" zu „curl".
 3. Speichern und Dienst neu starten.
 

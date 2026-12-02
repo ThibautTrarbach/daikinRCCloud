@@ -92,7 +92,7 @@ function openUrlInNewTab(url) {
 }
 
 function buildDebugCommunityPostUrl(debugReport, gatewayModelResolved) {
-  const title = '[Daikin ONECTA] Endpoint Incomplet ou manquant — ' + gatewayModelResolved
+  const title = '[Daikin Unified] Endpoint Incomplet ou manquant — ' + gatewayModelResolved
   const body = 'Bonjour,\n\nVoici un rapport de debug emis par le plugin :\n\n```\n' + debugReport + '\n```'
   const params = new URLSearchParams({
     title: title,

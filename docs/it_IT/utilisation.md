@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Utilizzo - Daikin ONECTA
+title: Utilizzo - Daikin Unified
 ---
 
 # Utilizzo
@@ -9,10 +9,10 @@ Questa pagina spiega come utilizzare i dispositivi Daikin quotidianamente in Jee
 
 ## Trovare i dispositivi
 
-1. Apri **Plugin → Daikin ONECTA**.
+1. Apri **Plugin → Daikin Unified**.
 2. I tuoi dispositivi appaiono in **I miei dispositivi**, sotto forma di schede.
 
-Vengono aggiunti **automaticamente** durante la prima sincronizzazione (cloud Onecta). I moduli **solo locali** (Online Controller) vengono aggiunti tramite gli IP inseriti nella configurazione del plugin.
+Vengono aggiunti **automaticamente**: dal tuo account Daikin in cloud, oppure dagli IP (o dal rilevamento automatico) in locale.
 
 Ogni scheda mostra un badge:
 
@@ -32,7 +32,7 @@ Vedrai sempre un dispositivo chiamato **Daikin - Daikin2MQTT Bridge**. È normal
 | Supervisione | Rate Limit, Modules List, WebSocket Connected |
 | Azioni globali | Refresh All Devices |
 
-I tuoi **veri dispositivi Daikin** (climatizzatore, pompa di calore, ecc.) appaiono separatamente come **Daikin - {nome}**, come definito nell'app Onecta.
+I tuoi **veri dispositivi Daikin** (climatizzatore, pompa di calore, ecc.) appaiono separatamente come **Daikin - {nome}**, come definito nell'app Onecta (o in base al modulo in locale).
 
 ### Personalizzare un dispositivo
 
@@ -227,4 +227,4 @@ I campi **Min**, **Max** e **Unità** sono disattivati (grigi): sono forniti dal
 
 ---
 
-[Precedente: Autenticazione]({{ site.baseurl }}/it_IT/authentification.html) — [Successivo: Limiti e buone pratiche]({{ site.baseurl }}/it_IT/quota-api.html)
+[Precedente: Modalità di connessione]({{ site.baseurl }}/it_IT/authentification.html) — [Successivo: Limiti e buone pratiche]({{ site.baseurl }}/it_IT/quota-api.html)

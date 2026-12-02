@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Installazione - Daikin ONECTA
+title: Installazione - Daikin Unified
 ---
 
 # Installazione
@@ -9,17 +9,16 @@ Questa guida illustra passo dopo passo l'installazione del plugin e la visualizz
 
 ## Prima di iniziare
 
-Assicurati di disporre di:
+Assicurati di avere Jeedom **4.4** o successivo e di sapere come raggiungerai i tuoi dispositivi (vedi [Modalità di connessione]({{ site.baseurl }}/it_IT/authentification.html)):
 
-- Jeedom **4.4** o versione successiva
-- Accesso al cloud Daikin: **Developer Portal** (Client ID / Client Secret) o **Mobile App** (email / password Onecta + Client ID / Client Secret) — vedi [Autenticazione]({{ site.baseurl }}/it_IT/authentification.html)
-- Oppure, senza cloud: moduli **Online Controller** (`BRP069A4x` / `B4x`, `BRP084A42`) raggiungibili in LAN, per la modalità **Solo locale (LAN)**
-- In modalità cloud: i tuoi dispositivi Daikin già configurati e visibili nell'app Onecta
+- **Locale:** moduli **Online Controller** compatibili LAN (`BRP069A4x` / `B4x`, `BRP084A42`) raggiungibili nella stessa rete di Jeedom
+- **Cloud:** accesso **Developer Portal** (Client ID / Client Secret) o **Mobile App** (email / password Onecta + Client ID / Client Secret), con i dispositivi visibili nell'app Onecta
+- **Ibrido:** entrambi
 
 ## Passo 1: Installare il plugin
 
 1. Apri **Plugin → Gestione plugin** in Jeedom.
-2. Cerca **Daikin ONECTA**.
+2. Cerca **Daikin Unified**.
 3. Fai clic su **Installa**, quindi su **Attiva**.
 
 ## Passo 2: Installare il plugin mqtt2
@@ -34,29 +33,32 @@ Il plugin **mqtt2** è **obbligatorio**. Funge da relè interno tra il plugin Da
 
 Il plugin richiede componenti aggiuntivi per funzionare. Jeedom li installa automaticamente:
 
-1. Vai alla pagina del plugin **Daikin ONECTA**.
+1. Vai alla pagina del plugin **Daikin Unified**.
 2. Fai clic su **Reinstalla dipendenze** (o usa il pulsante dedicato nella gestione plugin).
 3. Attendi il completamento dell'installazione (può richiedere alcuni minuti).
 
 > **Nota:** dopo ogni aggiornamento del plugin, reinstalla le dipendenze se Jeedom te lo chiede.
 
-## Passo 4: Configurare la connessione Daikin
+## Passo 4: Scegliere la modalità di connessione
 
-1. Apri **Plugin → Daikin ONECTA → Configurazione**.
-2. Scegli la modalità di autenticazione: **Developer Portal (OAuth)**, **Mobile App** o **Solo locale (LAN)**.
-3. Inserisci le credenziali corrispondenti: Client ID / Client Secret in Developer Portal; email / password Onecta **e** Client ID / Client Secret in Mobile App; in Solo locale, gli IP dei moduli nella sezione **Controllo locale (LAN)** (nessuna procedura OAuth).
+1. Apri **Plugin → Daikin Unified → Configurazione**.
+2. Scegli la **Modalità di autenticazione**:
+   - **Solo locale (LAN)**: inserisci gli IP dei moduli nella sezione **Controllo locale (LAN)**, oppure attiva il **Rilevamento automatico**. Nessun account, nessuna procedura OAuth.
+   - **Developer Portal (OAuth)**: inserisci Client ID / Client Secret.
+   - **Mobile App**: inserisci email / password Onecta **e** Client ID / Client Secret.
+3. Per la modalità **ibrida**, scegli una modalità cloud e spunta **Attiva il controllo locale** nella sezione **Controllo locale (LAN)**.
 4. Fai clic su **Salva**.
-5. Avvia il servizio del plugin, poi segui la procedura OAuth descritta in [Autenticazione]({{ site.baseurl }}/it_IT/authentification.html). È necessaria nelle modalità Developer Portal **e** Mobile App, non in Solo locale.
+5. In modalità cloud (Developer Portal o Mobile App), avvia il servizio del plugin, poi segui la procedura OAuth descritta in [Modalità di connessione]({{ site.baseurl }}/it_IT/authentification.html).
 
 ## Passo 5: Avviare il servizio del plugin
 
 1. Vai su **Strumenti → Salute** (o sulla pagina del plugin).
-2. Avvia il **daemon** del plugin Daikin ONECTA.
+2. Avvia il **daemon** del plugin Daikin Unified.
 3. Verifica che lo stato indichi **In esecuzione**.
 
 ## Passo 6: Verificare i dispositivi
 
-1. Torna su **Plugin → Daikin ONECTA**.
+1. Torna su **Plugin → Daikin Unified**.
 2. I tuoi dispositivi Daikin dovrebbero apparire in **I miei dispositivi**.
 
 Se non compare alcun dispositivo, consulta la pagina [Risoluzione problemi]({{ site.baseurl }}/it_IT/depannage.html).

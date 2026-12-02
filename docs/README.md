@@ -1,4 +1,4 @@
-# Documentation Daikin ONECTA
+# Documentation Daikin Unified
 
 Cette documentation est hébergée sur GitHub Pages à l'adresse [docs.daikinrccloud.trarbach.dev](https://docs.daikinrccloud.trarbach.dev).
 
@@ -20,9 +20,9 @@ Documentation orientée **utilisateurs** du plugin Jeedom :
 | `index.md` | Accueil : à quoi sert le plugin, ce qu'on peut faire |
 | `installation.md` | Premiers pas : installer le plugin et faire apparaître les appareils |
 | `configuration.md` | Réglages du plugin en langage accessible |
-| `authentification.md` | Se connecter à son compte Daikin Onecta |
+| `authentification.md` | Modes de connexion : cloud, local, hybride |
 | `utilisation.md` | Usage quotidien : commandes, dashboard, scénarios |
-| `quota-api.md` | Limites cloud Daikin et bonnes pratiques |
+| `quota-api.md` | Quota cloud, polling local et bonnes pratiques |
 | `depannage.md` | Problèmes courants et aide communautaire |
 | `changelog.md` | Historique des modifications |
 | `changelog_beta.md` | Changelog version beta |

@@ -330,6 +330,6 @@
     "Migration daemon V1 → V2 : branche mise à jour vers release-beta": "Daemon V1 → V2 migration: branch updated to release-beta"
   },
   "info.json": {
-    "Plugin pour gérer les appareils Daikin via le cloud ONECTA": "Plugin to manage Daikin devices via ONECTA cloud"
+    "Plugin pour piloter les appareils Daikin en cloud (Onecta), en local (LAN) ou les deux": "Plugin to control Daikin devices via the cloud (Onecta), locally (LAN) or both"
   }
 }

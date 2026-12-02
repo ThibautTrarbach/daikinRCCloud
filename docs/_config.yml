@@ -1,6 +1,6 @@
 theme: jekyll-theme-cayman
-title: Daikin ONECTA - Documentation
-description: Documentation du plugin Daikin ONECTA pour Jeedom
+title: Daikin Unified - Documentation
+description: Documentation du plugin Daikin Unified pour Jeedom (cloud, local, hybride)
 show_downloads: false
 baseurl: /
 url: https://docs.daikinRCCloud.trarbach.dev

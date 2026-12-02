@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Configuration - Daikin ONECTA
+title: Configuration - Daikin Unified
 ---
 
 # Configuration
 
-The configuration page is located in **Plugins → Daikin ONECTA → Configuration**.
+The configuration page is located in **Plugins → Daikin Unified → Configuration**.
 
 Most users only need to change the **Daikin connection** section (and **Local control (LAN)** if they have an Online Controller module). Other settings are available via the **Advanced configuration** checkbox.
 
@@ -13,7 +13,7 @@ Most users only need to change the **Daikin connection** section (and **Local co
 
 ## Daikin connection
 
-This is the most important section. It links Jeedom to your Daikin account.
+This is the most important section: it defines how Jeedom reaches your devices (cloud, local or both).
 
 ### Authentication mode
 
@@ -25,21 +25,19 @@ Three modes are available:
 | **Mobile App** | Onecta account credentials (mobile app) **+ Developer Portal (OAuth) setup** | 3000 requests/day |
 | **Local only (LAN)** | No Onecta account: Online Controller modules over local HTTP | None (no cloud) |
 
-See the [Authentication]({{ site.baseurl }}/en_US/authentification.html) page for details on each mode.
-
-See the [Authentication]({{ site.baseurl }}/en_US/authentification.html) page for details on each mode.
+**Hybrid** mode is obtained by choosing a cloud mode and then enabling **Local control (LAN)** below. See [Connection modes]({{ site.baseurl }}/en_US/authentification.html) to choose.
 
 ### Credentials
 
 Depending on the chosen mode:
 
 - **Developer Portal:** enter the **Client ID** and **Client Secret** of your Daikin Developer application.
-- **Mobile App:** enter your **Onecta email** and **Onecta password**, **then** the **Client ID** and **Client Secret** in the **Developer Portal (OAuth)** block shown below. This mode also relies on the developer portal OAuth: the authorization procedure is the same as in Developer Portal mode (see [Authentication]({{ site.baseurl }}/en_US/authentification.html)).
+- **Mobile App:** enter your **Onecta email** and **Onecta password**, **then** the **Client ID** and **Client Secret** in the **Developer Portal (OAuth)** block shown below. This mode also relies on the developer portal OAuth: the authorization procedure is the same as in Developer Portal mode (see [Connection modes]({{ site.baseurl }}/en_US/authentification.html)).
 - **Local only (LAN):** no credentials; enter your modules' IPs or enable **Automatic discovery** in the **Local control (LAN)** section below.
 
 ### Daily API quota
 
-This field displays the maximum number of cloud requests allowed per day according to your connection mode. It is calculated automatically and cannot be edited.
+This field displays the maximum number of cloud requests allowed per day according to your connection mode (not applicable in Local only mode). It is calculated automatically and cannot be edited.
 
 To understand what this means in practice, see [Limits and best practices]({{ site.baseurl }}/en_US/quota-api.html).
 
@@ -106,9 +104,9 @@ Device badge: **Cloud** / **Local** / **Both** (from `_device.accessMode`).
 
 Check **Advanced configuration** to show additional settings. **Most users can leave the default values.**
 
-### Update frequency
+### Update frequency (cloud)
 
-These settings determine how often Jeedom queries the Daikin cloud for your device status.
+These settings determine how often Jeedom queries the Daikin cloud for your device status. In local mode, the **LAN polling interval** of the **Local control (LAN)** section applies.
 
 | Setting | Default | Description |
 |---------|--------|-------------|
@@ -182,4 +180,4 @@ After any change, rerun dependency installation.
 
 ---
 
-[Previous: Installation]({{ site.baseurl }}/en_US/installation.html) — [Next: Authentication]({{ site.baseurl }}/en_US/authentification.html)
+[Previous: Installation]({{ site.baseurl }}/en_US/installation.html) — [Next: Connection modes]({{ site.baseurl }}/en_US/authentification.html)

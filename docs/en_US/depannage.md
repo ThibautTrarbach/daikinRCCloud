@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Troubleshooting - Daikin ONECTA
+title: Troubleshooting - Daikin Unified
 ---
 
 # Troubleshooting
 
-This page answers the most common issues with the Daikin ONECTA plugin.
+This page answers the most common issues with the Daikin Unified plugin.
 
 ## Local control (LAN)
 
@@ -14,7 +14,7 @@ This page answers the most common issues with the Daikin ONECTA plugin.
 | **Both** badge but commands go through the cloud | LAN unreachable (`controlPath` = `degraded_cloud`): check IP / VLAN / firewall, or set **Local IP (override)** |
 | Local module does not appear | Check the IPs in **Local control (LAN)**, restart the daemon, check `localTransport` logs |
 | Badge stays **Cloud** on a LAN-compatible module | Enable local control; confirm the model; otherwise use the IP override |
-| Daemon does not start in **Local only** mode | The daemon health page says "enter at least one module IP address": enter at least one IP in **Local modules (IP)**, save, restart |
+| Daemon does not start in **Local only** mode | The daemon health page says "enter at least one module IP address": enter at least one IP in **Local modules (IP)** or enable **Automatic discovery**, save, restart |
 
 ## My devices do not appear
 
@@ -23,8 +23,8 @@ This page answers the most common issues with the Daikin ONECTA plugin.
 1. Is the **plugin daemon** running? (Tools → Health)
 2. Is the **mqtt2** plugin installed, active, and running?
 3. Are **dependencies** installed? ("Reinstall dependencies" button)
-4. Are your **Daikin credentials** correct?
-5. Are your devices visible in the **Daikin Onecta** app on your phone?
+4. **In cloud mode:** are your Daikin credentials correct, and your devices visible in the **Daikin Onecta** app?
+5. **In local mode:** are the IPs entered (or discovery enabled), and the modules on the same network as Jeedom? See **Local control (LAN)** above.
 
 **Actions:**
 
@@ -56,7 +56,7 @@ After fixing, restart the plugin service.
 ### Developer Portal mode (and OAuth part of Mobile App mode)
 
 - Verify Client ID and Client Secret are correct.
-- If Daikin invalidated your key, restart the connection procedure (see [Authentication]({{ site.baseurl }}/en_US/authentification.html)).
+- If Daikin invalidated your key, restart the connection procedure (see [Connection modes]({{ site.baseurl }}/en_US/authentification.html)).
 - Verify the authentication port (default: 8765) is not blocked.
 
 ## My commands don't respond
@@ -64,9 +64,9 @@ After fixing, restart the plugin service.
 1. Is the device **enabled** in Jeedom?
 2. Is there an **error code** shown on the device? (Device tab)
 3. Is the plugin service still **running**?
-4. Is the **daily quota exhausted**? (see [Limits and best practices]({{ site.baseurl }}/en_US/quota-api.html))
+4. In cloud mode, is the **daily quota exhausted**? (see [Limits and best practices]({{ site.baseurl }}/en_US/quota-api.html))
 
-Try sending the same command from the Daikin Onecta app on your phone. If it doesn't work there either, the issue is with the device or Daikin cloud, not Jeedom.
+In cloud mode, try sending the same command from the Daikin Onecta app on your phone. If it doesn't work there either, the issue is with the device or Daikin cloud, not Jeedom.
 
 ## Few commands on my device
 
@@ -82,7 +82,7 @@ If your model is very recent, report it on the [Jeedom forum](https://community.
 
 If the plugin shows cloud connection errors (timeouts, blocks):
 
-1. Open **Plugins → Daikin ONECTA → Configuration → Advanced configuration**.
+1. Open **Plugins → Daikin Unified → Configuration → Advanced configuration**.
 2. Change **HTTP transport** from "Node.js" to "curl".
 3. Save and restart the service.
 

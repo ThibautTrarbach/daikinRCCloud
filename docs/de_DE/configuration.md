@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Konfiguration - Daikin ONECTA
+title: Konfiguration - Daikin Unified
 ---
 
 # Konfiguration
 
-Die Konfigurationsseite befindet sich unter **Plugins → Daikin ONECTA → Konfiguration**.
+Die Konfigurationsseite befindet sich unter **Plugins → Daikin Unified → Konfiguration**.
 
 Die meisten Benutzer müssen nur den Abschnitt **Daikin-Verbindung** ändern (und **Lokale Steuerung (LAN)**, wenn sie ein Online-Controller-Modul besitzen). Weitere Einstellungen sind über das Kontrollkästchen **Erweiterte Konfiguration** verfügbar.
 
@@ -13,7 +13,7 @@ Die meisten Benutzer müssen nur den Abschnitt **Daikin-Verbindung** ändern (un
 
 ## Daikin-Verbindung
 
-Dies ist der wichtigste Abschnitt. Er verknüpft Jeedom mit Ihrem Daikin-Konto.
+Dies ist der wichtigste Abschnitt: Er legt fest, wie Jeedom Ihre Geräte erreicht (Cloud, lokal oder beides).
 
 ### Authentifizierungsmodus
 
@@ -25,21 +25,19 @@ Drei Modi sind verfügbar:
 | **Mobile App** | Onecta-Kontozugangsdaten (Mobile App) **+ Developer-Portal-Konfiguration (OAuth)** | 3000 Anfragen/Tag |
 | **Nur lokal (LAN)** | Kein Onecta-Konto: Online-Controller-Module über lokales HTTP | Keines (keine Cloud) |
 
-Details zu jedem Modus finden Sie auf der Seite [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html).
-
-Details zu jedem Modus finden Sie auf der Seite [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html).
+Den **Hybrid-Modus** erhalten Sie, indem Sie einen Cloud-Modus wählen und anschließend unten die **Lokale Steuerung (LAN)** aktivieren. Zur Auswahl siehe [Verbindungsmodi]({{ site.baseurl }}/de_DE/authentification.html).
 
 ### Zugangsdaten
 
 Je nach gewähltem Modus:
 
 - **Developer Portal:** Geben Sie die **Client ID** und das **Client Secret** Ihrer Daikin-Developer-Anwendung ein.
-- **Mobile App:** Geben Sie Ihre **Onecta-E-Mail** und Ihr **Onecta-Passwort** ein, **danach** die **Client ID** und das **Client Secret** im darunter angezeigten Block **Developer Portal (OAuth)**. Dieser Modus stützt sich ebenfalls auf das OAuth des Developer Portals: Das Autorisierungsverfahren ist dasselbe wie im Developer-Portal-Modus (siehe [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html)).
+- **Mobile App:** Geben Sie Ihre **Onecta-E-Mail** und Ihr **Onecta-Passwort** ein, **danach** die **Client ID** und das **Client Secret** im darunter angezeigten Block **Developer Portal (OAuth)**. Dieser Modus stützt sich ebenfalls auf das OAuth des Developer Portals: Das Autorisierungsverfahren ist dasselbe wie im Developer-Portal-Modus (siehe [Verbindungsmodi]({{ site.baseurl }}/de_DE/authentification.html)).
 - **Nur lokal (LAN):** keine Zugangsdaten; tragen Sie die IPs Ihrer Module ein oder aktivieren Sie die **Automatische Erkennung** im Abschnitt **Lokale Steuerung (LAN)** weiter unten ein.
 
 ### Tägliches API-Kontingent
 
-Dieses Feld zeigt die maximale Anzahl der pro Tag erlaubten Cloud-Anfragen gemäß Ihrem Verbindungsmodus an. Es wird automatisch berechnet und kann nicht bearbeitet werden.
+Dieses Feld zeigt die maximale Anzahl der pro Tag erlaubten Cloud-Anfragen gemäß Ihrem Verbindungsmodus an (im Modus „Nur lokal“ gegenstandslos). Es wird automatisch berechnet und kann nicht bearbeitet werden.
 
 Um zu verstehen, was dies in der Praxis bedeutet, siehe [Limits und Best Practices]({{ site.baseurl }}/de_DE/quota-api.html).
 
@@ -106,9 +104,9 @@ Geräte-Badge: **Cloud** / **Lokal** / **Beide** (gemäß `_device.accessMode`).
 
 Aktivieren Sie **Erweiterte Konfiguration**, um zusätzliche Einstellungen anzuzeigen. **Die meisten Benutzer können die Standardwerte beibehalten.**
 
-### Aktualisierungsfrequenz
+### Aktualisierungsfrequenz (Cloud)
 
-Diese Einstellungen legen fest, wie oft Jeedom die Daikin-Cloud nach dem Status Ihrer Geräte abfragt.
+Diese Einstellungen legen fest, wie oft Jeedom die Daikin-Cloud nach dem Status Ihrer Geräte abfragt. Im lokalen Betrieb gilt stattdessen das **LAN-Polling-Intervall** im Abschnitt **Lokale Steuerung (LAN)**.
 
 | Einstellung | Standard | Beschreibung |
 |---------|--------|-------------|
@@ -182,4 +180,4 @@ Führen Sie nach jeder Änderung die Abhängigkeitsinstallation erneut aus.
 
 ---
 
-[Vorherige: Installation]({{ site.baseurl }}/de_DE/installation.html) — [Weiter: Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html)
+[Vorherige: Installation]({{ site.baseurl }}/de_DE/installation.html) — [Weiter: Verbindungsmodi]({{ site.baseurl }}/de_DE/authentification.html)

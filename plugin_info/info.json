@@ -1,13 +1,13 @@
 {
 	"id" : "daikinRCCloud",
-	"name" : "Daikin ONECTA",
-	"pluginVersion": "1.2.0",
+	"name" : "Daikin Unified",
+	"pluginVersion": "2.0.0",
 	"description" : {
-		"fr_FR": "Plugin pour gérer les appareils Daikin via le cloud ONECTA",
-		"en_US": "Plugin to manage Daikin devices via ONECTA cloud",
-		"es_ES": "Plugin para gestionar dispositivos Daikin a través de la nube ONECTA",
-		"de_DE": "Plugin zur Verwaltung von Daikin-Geräten über die ONECTA-Cloud",
-		"it_IT": "Plugin per gestire i dispositivi Daikin tramite il cloud ONECTA"
+		"fr_FR": "Plugin pour piloter les appareils Daikin en cloud (Onecta), en local (LAN) ou les deux",
+		"en_US": "Plugin to control Daikin devices via the cloud (Onecta), locally (LAN) or both",
+		"es_ES": "Plugin para controlar dispositivos Daikin en la nube (Onecta), en local (LAN) o ambos",
+		"de_DE": "Plugin zur Steuerung von Daikin-Geräten über die Cloud (Onecta), lokal (LAN) oder beides",
+		"it_IT": "Plugin per controllare i dispositivi Daikin tramite cloud (Onecta), in locale (LAN) o entrambi"
 	},
 	"licence" : "AGPL",
 	"author" : "Thibaut Trarbach & Sagitaz",

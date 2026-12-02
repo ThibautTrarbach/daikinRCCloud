@@ -1,11 +1,24 @@
 ---
 layout: default
-title: Changelog Daikin ONECTA (Beta)
+title: Changelog Daikin Unified (Beta)
 ---
 
-# Changelog Daikin ONECTA
+# Changelog Daikin Unified
 
 Toutes les modifications notables de ce plugin seront documentées sur cette page.
+
+## [2.0.0] - 2026-12-02
+
+> Le plugin devient **Daikin Unified** : un seul plugin pour piloter vos appareils Daikin en cloud, en local (LAN) ou les deux. L'identifiant technique (`daikinRCCloud`) ne change pas : équipements, commandes, réglages et logs sont conservés, aucune action n'est requise.
+
+### Modifié — Plugin
+- Nom affiché **Daikin Unified** (au lieu de **Daikin ONECTA**) dans les menus Jeedom, le panel mobile et le post communauté pré-rempli
+- Description du plugin : cloud Onecta et/ou contrôle local LAN
+
+### Modifié — Documentation
+- Documentation réorganisée autour des trois modes de connexion (cloud, local, hybride) au lieu du seul cloud Onecta
+- La page **Authentification** devient **Modes de connexion** : comparatif des modes, mise en place du mode Local uniquement et du mode hybride
+- **Limites et bonnes pratiques** : comparatif quota cloud / polling local
 
 ## [1.2.0] - 2026-12-02
 

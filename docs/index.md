@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Daikin ONECTA Documentation
+title: Daikin Unified Documentation
 ---
 
-# Daikin ONECTA Documentation
+# Daikin Unified Documentation
 
-Welcome to the Daikin ONECTA plugin documentation for Jeedom.
+Welcome to the Daikin Unified plugin documentation for Jeedom.
 
 ## Available Languages
 

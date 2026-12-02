@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Dépannage - Daikin ONECTA
+title: Dépannage - Daikin Unified
 ---
 
 # Dépannage
 
-Cette page répond aux problèmes les plus fréquents rencontrés avec le plugin Daikin ONECTA.
+Cette page répond aux problèmes les plus fréquents rencontrés avec le plugin Daikin Unified.
 
 ## Contrôle local (LAN)
 
@@ -14,7 +14,7 @@ Cette page répond aux problèmes les plus fréquents rencontrés avec le plugin
 | Pastille **Les deux** mais commandes via le cloud | LAN injoignable (`controlPath` = `degraded_cloud`) : vérifier IP / VLAN / firewall, ou renseigner **IP locale (override)** |
 | Module local n’apparaît pas | Vérifier les IP dans **Contrôle local (LAN)**, redémarrer le daemon, logs `localTransport` |
 | Pastille reste **Cloud** sur un module compatible LAN | Activer le contrôle local ; confirmer le modèle ; sinon override IP |
-| Le daemon ne démarre pas en mode **Local uniquement** | La page Santé du démon indique « renseignez au moins une adresse IP de module » : saisissez au moins une IP dans **Modules locaux (IP)**, sauvegardez, redémarrez |
+| Le daemon ne démarre pas en mode **Local uniquement** | La page Santé du démon indique « renseignez au moins une adresse IP de module » : saisissez au moins une IP dans **Modules locaux (IP)** ou activez la **Découverte automatique**, sauvegardez, redémarrez |
 
 ## Mes équipements n'apparaissent pas
 
@@ -23,8 +23,8 @@ Cette page répond aux problèmes les plus fréquents rencontrés avec le plugin
 1. Le **deamon du plugin** est-il démarré ? (Outils → Santé)
 2. Le plugin **mqtt2** est-il installé, activé et démarré ?
 3. Les **dépendances** sont-elles installées ? (bouton « Réinstaller les dépendances »)
-4. Vos **identifiants Daikin** sont-ils corrects ?
-5. Vos appareils sont-ils bien visibles dans l'application **Daikin Onecta** sur votre téléphone ?
+4. **En cloud :** vos identifiants Daikin sont-ils corrects, et vos appareils visibles dans l'application **Daikin Onecta** ?
+5. **En local :** les IP sont-elles renseignées (ou la découverte activée), et les modules sur le même réseau que Jeedom ? Voir **Contrôle local (LAN)** ci-dessus.
 
 **Actions :**
 
@@ -56,7 +56,7 @@ Après correction, redémarrez le service du plugin.
 ### Mode Developer Portal (et partie OAuth du mode Mobile App)
 
 - Vérifiez que le Client ID et le Client Secret sont corrects.
-- Si Daikin a invalidé votre clé, recommencez la procédure de connexion (voir [Authentification]({{ site.baseurl }}/fr_FR/authentification.html)).
+- Si Daikin a invalidé votre clé, recommencez la procédure de connexion (voir [Modes de connexion]({{ site.baseurl }}/fr_FR/authentification.html)).
 - Vérifiez que le port d'authentification (défaut : 8765) n'est pas bloqué.
 
 ## Mes commandes ne réagissent pas
@@ -64,9 +64,9 @@ Après correction, redémarrez le service du plugin.
 1. L'équipement est-il **activé** dans Jeedom ?
 2. Y a-t-il un **code erreur** affiché sur l'équipement ? (onglet Équipement)
 3. Le service du plugin est-il toujours **démarré** ?
-4. Le quota journalier est-il **épuisé** ? (voir [Limites et bonnes pratiques]({{ site.baseurl }}/fr_FR/quota-api.html))
+4. En cloud, le quota journalier est-il **épuisé** ? (voir [Limites et bonnes pratiques]({{ site.baseurl }}/fr_FR/quota-api.html))
 
-Essayez d'envoyer la même commande depuis l'application Daikin Onecta sur votre téléphone. Si elle ne fonctionne pas non plus, le problème vient de l'appareil ou du cloud Daikin, pas de Jeedom.
+En cloud, essayez d'envoyer la même commande depuis l'application Daikin Onecta sur votre téléphone. Si elle ne fonctionne pas non plus, le problème vient de l'appareil ou du cloud Daikin, pas de Jeedom.
 
 ## Peu de commandes sur mon appareil
 
@@ -82,7 +82,7 @@ Si votre modèle est très récent, signalez-le sur le [forum Jeedom](https://co
 
 Si le plugin affiche des erreurs de connexion au cloud Daikin (timeouts, blocages) :
 
-1. Ouvrez **Plugins → Daikin ONECTA → Configuration → Configuration avancée**.
+1. Ouvrez **Plugins → Daikin Unified → Configuration → Configuration avancée**.
 2. Passez le **Transport HTTP** de « Node.js » à « curl ».
 3. Sauvegardez et redémarrez le service.
 

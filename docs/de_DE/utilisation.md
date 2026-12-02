@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Nutzung - Daikin ONECTA
+title: Nutzung - Daikin Unified
 ---
 
 # Nutzung
@@ -9,10 +9,10 @@ Diese Seite erklärt, wie Sie Ihre Daikin-Geräte im Alltag in Jeedom nutzen: Ge
 
 ## Geräte finden
 
-1. Öffnen Sie **Plugins → Daikin ONECTA**.
+1. Öffnen Sie **Plugins → Daikin Unified**.
 2. Ihre Geräte erscheinen unter **Meine Geräte** als Karten.
 
-Sie werden **automatisch** bei der ersten Synchronisation (Onecta-Cloud) hinzugefügt. **Nur lokale** Module (Online Controller) werden über die in der Plugin-Konfiguration eingetragenen IPs hinzugefügt.
+Sie werden **automatisch** hinzugefügt: über Ihr Daikin-Konto in der Cloud oder über die IPs (bzw. die automatische Erkennung) im lokalen Betrieb.
 
 Jede Karte zeigt ein Badge:
 
@@ -32,7 +32,7 @@ Sie sehen immer ein Gerät namens **Daikin - Daikin2MQTT Bridge**. Das ist norma
 | Überwachung | Rate Limit, Modules List, WebSocket Connected |
 | Globale Aktionen | Refresh All Devices |
 
-Ihre **echten Daikin-Geräte** (Klimaanlage, Wärmepumpe usw.) erscheinen separat als **Daikin - {Name}**, wie in der Onecta-App definiert.
+Ihre **echten Daikin-Geräte** (Klimaanlage, Wärmepumpe usw.) erscheinen separat als **Daikin - {Name}**, wie in der Onecta-App definiert (bzw. nach dem Modul im lokalen Betrieb).
 
 ### Gerät anpassen
 
@@ -227,4 +227,4 @@ Die Felder **Min**, **Max** und **Einheit** sind ausgegraut: Sie werden vom Daem
 
 ---
 
-[Vorherige: Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html) — [Weiter: Limits und Best Practices]({{ site.baseurl }}/de_DE/quota-api.html)
+[Vorherige: Verbindungsmodi]({{ site.baseurl }}/de_DE/authentification.html) — [Weiter: Limits und Best Practices]({{ site.baseurl }}/de_DE/quota-api.html)

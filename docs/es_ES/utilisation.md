@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Uso - Daikin ONECTA
+title: Uso - Daikin Unified
 ---
 
 # Uso
@@ -9,10 +9,10 @@ Esta página explica cómo utilizar sus dispositivos Daikin a diario en Jeedom: 
 
 ## Encontrar sus equipos
 
-1. Abra **Plugins → Daikin ONECTA**.
+1. Abra **Plugins → Daikin Unified**.
 2. Sus dispositivos aparecen en **Mis equipos**, en forma de tarjetas.
 
-Se añaden **automáticamente** durante la primera sincronización (nube Onecta). Los módulos **solo locales** (Online Controller) se añaden mediante las IP introducidas en la configuración del plugin.
+Se añaden **automáticamente**: desde su cuenta Daikin en la nube, o desde las IP (o el descubrimiento automático) en local.
 
 Cada tarjeta muestra una insignia:
 
@@ -32,7 +32,7 @@ Siempre verá un equipo llamado **Daikin - Daikin2MQTT Bridge**. Es normal: se t
 | Supervisión | Rate Limit, Modules List, WebSocket Connected |
 | Acciones globales | Refresh All Devices |
 
-Sus **verdaderos dispositivos Daikin** (climatizador, bomba de calor, etc.) aparecen por separado como **Daikin - {nombre}**, tal como se define en la aplicación Onecta.
+Sus **verdaderos dispositivos Daikin** (climatizador, bomba de calor, etc.) aparecen por separado como **Daikin - {nombre}**, tal como se define en la aplicación Onecta (o según el módulo en local).
 
 ### Personalizar un equipo
 
@@ -227,4 +227,4 @@ Los campos **Min**, **Max** y **Unidad** están atenuados: los proporciona el da
 
 ---
 
-[Anterior: Autenticación]({{ site.baseurl }}/es_ES/authentification.html) — [Siguiente: Límites y buenas prácticas]({{ site.baseurl }}/es_ES/quota-api.html)
+[Anterior: Modos de conexión]({{ site.baseurl }}/es_ES/authentification.html) — [Siguiente: Límites y buenas prácticas]({{ site.baseurl }}/es_ES/quota-api.html)

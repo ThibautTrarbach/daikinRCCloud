@@ -1,19 +1,31 @@
 ---
 layout: default
-title: Límites y buenas prácticas - Daikin ONECTA
+title: Límites y buenas prácticas - Daikin Unified
 ---
 
 # Límites y buenas prácticas
 
-Daikin impone un límite al número de veces que Jeedom puede consultar la nube por día. Esta página explica por qué existe este límite y cómo optimizarlo.
+El plugin no actualiza sus dispositivos de la misma manera en la nube y en local. Esta página explica los límites de cada modo y cómo obtener el mejor equilibrio entre reactividad y cuota.
 
-## ¿Por qué un límite?
+## En resumen
+
+| Modo | Límite | Reactividad |
+|------|--------|-------------|
+| **Solo local** | Sin cuota: todo se queda en su red | Polling LAN ajustable (predeterminado 60 s, 5–300 s) |
+| **Nube** | Cuota diaria impuesta por Daikin (200 o 3000) | Polling en la nube (15 / 30 min por defecto), tiempo real en Mobile App |
+| **Híbrido** | Cuota de la nube, pero los dispositivos accesibles por LAN se actualizan y se controlan en local | Polling LAN para los dispositivos locales |
+
+Si sus pasarelas son compatibles con LAN, el **control local** es la mejor forma de ganar reactividad sin consumir la cuota de la nube.
+
+## La cuota de la nube
+
+### ¿Por qué un límite?
 
 Para funcionar, el plugin debe solicitar regularmente a Daikin el estado de sus dispositivos (temperatura, modo, encendido/apagado…). Cada solicitud cuenta en una **cuota diaria** fijada por Daikin. Esta cuota se reinicia cada día a medianoche.
 
-No es una limitación del plugin, sino una regla impuesta por el servicio en la nube Daikin ONECTA.
+No es una limitación del plugin, sino una regla impuesta por la nube Daikin (Onecta). No afecta al control local.
 
-## Cuota según su modo de conexión
+### Cuota según su modo de conexión
 
 | Modo de conexión | Consultas autorizadas por día |
 |-------------------|-----------------------------------|
@@ -21,7 +33,7 @@ No es una limitación del plugin, sino una regla impuesta por el servicio en la 
 | **Mobile App** | 3000 |
 | **Solo local (LAN)** | Sin cuota (sin nube); polling LAN ajustable (predeterminado 60 s) |
 
-## ¿Qué consume la cuota?
+### ¿Qué consume la cuota?
 
 | Acción | Consumo |
 |--------|-------------|

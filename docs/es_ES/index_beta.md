@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Documentación Daikin ONECTA (Beta)
+title: Documentación Daikin Unified (Beta)
 ---
 
-# Documentación Daikin ONECTA
+# Documentación Daikin Unified
 
-Documentación de usuario del plugin Daikin ONECTA para Jeedom.
+Documentación de usuario del plugin Daikin Unified para Jeedom.
 
 ## Índice
 
@@ -14,9 +14,9 @@ Documentación de usuario del plugin Daikin ONECTA para Jeedom.
 | [Inicio]({{ site.baseurl }}/es_ES/) | Presentación, funcionalidades, compatibilidad |
 | [Instalación]({{ site.baseurl }}/es_ES/installation.html) | Primeros pasos para hacer aparecer sus dispositivos |
 | [Configuración]({{ site.baseurl }}/es_ES/configuration.html) | Ajustes del plugin |
-| [Autenticación]({{ site.baseurl }}/es_ES/authentification.html) | Conectarse a su cuenta Daikin |
+| [Modos de conexión]({{ site.baseurl }}/es_ES/authentification.html) | Elegir y poner en marcha nube, local o híbrido |
 | [Uso]({{ site.baseurl }}/es_ES/utilisation.html) | Controlar sus dispositivos a diario |
-| [Límites y buenas prácticas]({{ site.baseurl }}/es_ES/quota-api.html) | Comprender los límites de la nube Daikin |
+| [Límites y buenas prácticas]({{ site.baseurl }}/es_ES/quota-api.html) | Cuota de la nube, polling local, reactividad |
 | [Resolución de problemas]({{ site.baseurl }}/es_ES/depannage.html) | Resolver los problemas habituales |
 
 ## Enlaces útiles

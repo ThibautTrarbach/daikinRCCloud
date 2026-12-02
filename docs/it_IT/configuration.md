@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Configurazione - Daikin ONECTA
+title: Configurazione - Daikin Unified
 ---
 
 # Configurazione
 
-La pagina di configurazione si trova in **Plugin → Daikin ONECTA → Configurazione**.
+La pagina di configurazione si trova in **Plugin → Daikin Unified → Configurazione**.
 
 La maggior parte degli utenti deve modificare solo la sezione **Connessione Daikin** (e **Controllo locale (LAN)** se possiede un modulo Online Controller). Le altre impostazioni sono disponibili tramite la casella **Configurazione avanzata**.
 
@@ -13,7 +13,7 @@ La maggior parte degli utenti deve modificare solo la sezione **Connessione Daik
 
 ## Connessione Daikin
 
-È la sezione più importante. Collega Jeedom al tuo account Daikin.
+È la sezione più importante: definisce come Jeedom raggiunge i tuoi dispositivi (cloud, locale o entrambi).
 
 ### Modalità di autenticazione
 
@@ -25,19 +25,19 @@ Sono disponibili tre modalità:
 | **Mobile App** | Credenziali account Onecta (app mobile) **+ configurazione Developer Portal (OAuth)** | 3000 richieste/giorno |
 | **Solo locale (LAN)** | Nessun account Onecta: moduli Online Controller via HTTP locale | Nessuna (niente cloud) |
 
-Consulta la pagina [Autenticazione]({{ site.baseurl }}/it_IT/authentification.html) per i dettagli su ciascuna modalità.
+La modalità **ibrida** si ottiene scegliendo una modalità cloud e attivando poi il **Controllo locale (LAN)** qui sotto. Consulta [Modalità di connessione]({{ site.baseurl }}/it_IT/authentification.html) per scegliere.
 
 ### Credenziali
 
 A seconda della modalità scelta:
 
 - **Developer Portal:** inserisci il **Client ID** e il **Client Secret** della tua applicazione Daikin Developer.
-- **Mobile App:** inserisci l'**email Onecta** e la **password Onecta**, **poi** il **Client ID** e il **Client Secret** nel blocco **Developer Portal (OAuth)** mostrato sotto. Questa modalità si basa anche sull'OAuth del portale sviluppatori: la procedura di autorizzazione è la stessa della modalità Developer Portal (vedi [Autenticazione]({{ site.baseurl }}/it_IT/authentification.html)).
+- **Mobile App:** inserisci l'**email Onecta** e la **password Onecta**, **poi** il **Client ID** e il **Client Secret** nel blocco **Developer Portal (OAuth)** mostrato sotto. Questa modalità si basa anche sull'OAuth del portale sviluppatori: la procedura di autorizzazione è la stessa della modalità Developer Portal (vedi [Modalità di connessione]({{ site.baseurl }}/it_IT/authentification.html)).
 - **Solo locale (LAN):** nessuna credenziale; inserisci gli IP dei moduli o attiva il **Rilevamento automatico** nella sezione **Controllo locale (LAN)** qui sotto.
 
 ### Quota API giornaliera
 
-Questo campo mostra il numero massimo di richieste cloud consentite al giorno in base alla modalità di connessione. Viene calcolato automaticamente e non è modificabile.
+Questo campo mostra il numero massimo di richieste cloud consentite al giorno in base alla modalità di connessione (non applicabile in Solo locale). Viene calcolato automaticamente e non è modificabile.
 
 Per capire cosa significa nella pratica, consulta [Limiti e buone pratiche]({{ site.baseurl }}/it_IT/quota-api.html).
 
@@ -104,9 +104,9 @@ Badge del dispositivo: **Cloud** / **Locale** / **Entrambi** (secondo `_device.a
 
 Seleziona **Configurazione avanzata** per mostrare impostazioni aggiuntive. **La maggior parte degli utenti può lasciare i valori predefiniti.**
 
-### Frequenza di aggiornamento
+### Frequenza di aggiornamento (cloud)
 
-Queste impostazioni determinano la frequenza con cui Jeedom interroga il cloud Daikin per lo stato dei dispositivi.
+Queste impostazioni determinano la frequenza con cui Jeedom interroga il cloud Daikin per lo stato dei dispositivi. In locale si applica invece l'**Intervallo polling LAN** della sezione **Controllo locale (LAN)**.
 
 | Impostazione | Predefinito | Descrizione |
 |--------------|-------------|-------------|
@@ -180,4 +180,4 @@ Dopo ogni modifica, reinstalla le dipendenze.
 
 ---
 
-[Precedente: Installazione]({{ site.baseurl }}/it_IT/installation.html) — [Successivo: Autenticazione]({{ site.baseurl }}/it_IT/authentification.html)
+[Precedente: Installazione]({{ site.baseurl }}/it_IT/installation.html) — [Successivo: Modalità di connessione]({{ site.baseurl }}/it_IT/authentification.html)

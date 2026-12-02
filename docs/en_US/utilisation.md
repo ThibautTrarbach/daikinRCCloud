@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Usage - Daikin ONECTA
+title: Usage - Daikin Unified
 ---
 
 # Usage
@@ -9,10 +9,10 @@ This page explains how to use your Daikin devices day to day in Jeedom: find you
 
 ## Find your devices
 
-1. Open **Plugins → Daikin ONECTA**.
+1. Open **Plugins → Daikin Unified**.
 2. Your devices appear under **My devices**, as cards.
 
-They are added **automatically** during the first sync (Onecta cloud). **Local-only** modules (Online Controller) are added through the IPs entered in the plugin configuration.
+They are added **automatically**: from your Daikin account in cloud mode, or from the IPs (or automatic discovery) in local mode.
 
 Each card shows a badge:
 
@@ -32,7 +32,7 @@ You will always see a device named **Daikin - Daikin2MQTT Bridge**. This is norm
 | Monitoring | Rate Limit, Modules List, WebSocket Connected |
 | Global actions | Refresh All Devices |
 
-Your **real Daikin devices** (air conditioner, heat pump, etc.) appear separately as **Daikin - {name}**, as defined in the Onecta app.
+Your **real Daikin devices** (air conditioner, heat pump, etc.) appear separately as **Daikin - {name}**, as defined in the Onecta app (or from the module in local mode).
 
 ### Customize a device
 
@@ -227,4 +227,4 @@ The **Min**, **Max** and **Unit** fields are greyed out: they are provided by th
 
 ---
 
-[Previous: Authentication]({{ site.baseurl }}/en_US/authentification.html) — [Next: Limits and best practices]({{ site.baseurl }}/en_US/quota-api.html)
+[Previous: Connection modes]({{ site.baseurl }}/en_US/authentification.html) — [Next: Limits and best practices]({{ site.baseurl }}/en_US/quota-api.html)
