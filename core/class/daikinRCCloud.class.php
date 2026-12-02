@@ -57,6 +57,9 @@ class daikinRCCloud extends eqLogic
         'controlPath',
     );
 
+    /** Passerelles Online Controller compatibles LAN : alignées sur LanCompatibility.ts du daemon et sur desktop/js/daikinRCCloud.js */
+    const LAN_COMPATIBLE_GATEWAY_MODELS = array('BRP069A41', 'BRP069A42', 'BRP069A43', 'BRP069A44', 'BRP069A4X', 'BRP069B41', 'BRP069B42', 'BRP069B45', 'BRP069B4X', 'BRP084A42');
+
     /**
      * Modèles Online Controller compatibles LAN (aligné daemon).
      * @param string $model
@@ -65,7 +68,8 @@ class daikinRCCloud extends eqLogic
     public static function isLanCompatibleGatewayModel($model)
     {
         $normalized = strtoupper(preg_replace('/\s+/', '', trim((string) $model)));
-        return in_array($normalized, array('BRP069A42', 'BRP069A43', 'BRP069B41'), true);
+        // « BRP084A42-1 » : suffixe de révision matérielle
+        return in_array(preg_replace('/-\d+$/', '', $normalized), self::LAN_COMPATIBLE_GATEWAY_MODELS, true);
     }
 
     /**
@@ -244,11 +248,12 @@ class daikinRCCloud extends eqLogic
                 $return['launchable_message'] = '{{Le démon mqtt2 n\'est pas demarré}}';
             }
         }
-        // Le daemon refuse de démarrer en mode local sans IP : le dire ici plutôt qu'un simple NOK
+        // Le daemon refuse de démarrer en mode local sans IP ni découverte : le dire ici plutôt qu'un simple NOK
         if (config::byKey('daikin_authMode', 'daikinRCCloud', 'developer_portal') === 'local'
-            && count(self::parseLocalDeviceIps(config::byKey('daikin_local_devices', 'daikinRCCloud', ''))) === 0) {
+            && count(self::parseLocalDeviceIps(config::byKey('daikin_local_devices', 'daikinRCCloud', ''))) === 0
+            && config::byKey('daikin_local_discovery', 'daikinRCCloud', 0) != 1) {
             $return['launchable'] = 'nok';
-            $return['launchable_message'] = '{{Mode local : renseignez au moins une adresse IP de module}}';
+            $return['launchable_message'] = '{{Mode local : renseignez au moins une adresse IP de module ou activez la découverte automatique}}';
         }
         return $return;
     }
@@ -405,6 +410,7 @@ class daikinRCCloud extends eqLogic
             'timeoutMs' => intval(config::byKey('daikin_local_timeoutMs', 'daikinRCCloud', 5000) ?? 5000),
             'probeIntervalMinutes' => intval(config::byKey('daikin_local_probeIntervalMinutes', 'daikinRCCloud', 5) ?? 5),
             'pollIntervalSeconds' => $pollInterval,
+            'discovery' => config::byKey('daikin_local_discovery', 'daikinRCCloud', 0) == 1,
             'devices' => $localDevices,
             'overrides' => $localOverrides,
         );

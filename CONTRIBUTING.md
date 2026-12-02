@@ -1,6 +1,6 @@
 # Contributing Guide
 
-Thank you for your interest in contributing to the Daikin ONECTA plugin! This document provides guidelines for contributing to the project.
+Thank you for your interest in contributing to the Daikin Unified plugin! This document provides guidelines for contributing to the project.
 
 ## 🚀 How to Contribute
 

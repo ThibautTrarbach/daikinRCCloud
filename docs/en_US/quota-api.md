@@ -1,19 +1,31 @@
 ---
 layout: default
-title: Limits and best practices - Daikin ONECTA
+title: Limits and best practices - Daikin Unified
 ---
 
 # Limits and best practices
 
-Daikin limits how many times Jeedom can query the cloud per day. This page explains why this limit exists and how to optimize it.
+The plugin does not refresh your devices the same way in cloud and local mode. This page explains the limits of each mode and how to get the best compromise between responsiveness and quota.
 
-## Why a limit?
+## In short
+
+| Mode | Limit | Responsiveness |
+|------|-------|----------------|
+| **Local only** | No quota: everything stays on your network | Adjustable LAN polling (default 60 s, 5–300 s) |
+| **Cloud** | Daily quota imposed by Daikin (200 or 3000) | Cloud polling (15 / 30 min by default), real time in Mobile App |
+| **Hybrid** | Cloud quota, but devices reachable on the LAN are refreshed and controlled locally | LAN polling for local devices |
+
+If your gateways are LAN-compatible, **local control** is the best way to gain responsiveness without using cloud quota.
+
+## The cloud quota
+
+### Why a limit?
 
 To work, the plugin must regularly ask Daikin for your device status (temperature, mode, on/off, etc.). Each request counts toward a **daily quota** set by Daikin. This quota resets every day at midnight.
 
-This is not a plugin limitation, but a rule imposed by the Daikin ONECTA cloud service.
+This is not a plugin limitation, but a rule imposed by the Daikin cloud (Onecta). It does not apply to local control.
 
-## Quota by connection mode
+### Quota by connection mode
 
 | Connection mode | Allowed requests per day |
 |-----------------|-------------------------|
@@ -21,7 +33,7 @@ This is not a plugin limitation, but a rule imposed by the Daikin ONECTA cloud s
 | **Mobile App** | 3000 |
 | **Local only (LAN)** | No quota (no cloud); LAN polling adjustable (default 60 s) |
 
-## What consumes quota?
+### What consumes quota?
 
 | Action | Consumption |
 |--------|-------------|

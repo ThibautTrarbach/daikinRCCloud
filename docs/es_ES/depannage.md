@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Resolución de problemas - Daikin ONECTA
+title: Resolución de problemas - Daikin Unified
 ---
 
 # Resolución de problemas
 
-Esta página responde a los problemas más frecuentes encontrados con el plugin Daikin ONECTA.
+Esta página responde a los problemas más frecuentes encontrados con el plugin Daikin Unified.
 
 ## Control local (LAN)
 
@@ -13,8 +13,8 @@ Esta página responde a los problemas más frecuentes encontrados con el plugin 
 |----------|--------|
 | Insignia **Ambos** pero comandos por la nube | LAN inaccesible (`controlPath` = `degraded_cloud`): compruebe IP / VLAN / firewall, o introduzca **IP local (override)** |
 | El módulo local no aparece | Compruebe las IP en **Control local (LAN)**, reinicie el daemon, logs `localTransport` |
-| La insignia sigue en **Cloud** en un A42/A43/B41 | Active el control local; confirme el modelo; si no, override de IP |
-| El daemon no arranca en modo **Solo local** | La página Salud del daemon indica «introduzca al menos una dirección IP de módulo»: introduzca al menos una IP en **Módulos locales (IP)**, guarde y reinicie |
+| La insignia sigue en **Cloud** en un módulo compatible con LAN | Active el control local; confirme el modelo; si no, override de IP |
+| El daemon no arranca en modo **Solo local** | La página Salud del daemon indica «introduzca al menos una dirección IP de módulo»: introduzca al menos una IP en **Módulos locales (IP)** o active el **Descubrimiento automático**, guarde y reinicie |
 
 ## Mis equipos no aparecen
 
@@ -23,8 +23,8 @@ Esta página responde a los problemas más frecuentes encontrados con el plugin 
 1. ¿Está **iniciado el daemon del plugin**? (Herramientas → Salud)
 2. ¿Está el plugin **mqtt2** instalado, activado e iniciado?
 3. ¿Están **instaladas las dependencias**? (botón «Reinstalar dependencias»)
-4. ¿Son correctas sus **credenciales Daikin**?
-5. ¿Son visibles sus dispositivos en la aplicación **Daikin Onecta** en su teléfono?
+4. **En la nube:** ¿son correctas sus credenciales Daikin y son visibles sus dispositivos en la aplicación **Daikin Onecta**?
+5. **En local:** ¿están introducidas las IP (o activado el descubrimiento) y están los módulos en la misma red que Jeedom? Consulte **Control local (LAN)** más arriba.
 
 **Acciones:**
 
@@ -56,7 +56,7 @@ Tras la corrección, reinicie el servicio del plugin.
 ### Modo Developer Portal (y parte OAuth del modo Mobile App)
 
 - Compruebe que el Client ID y el Client Secret son correctos.
-- Si Daikin ha invalidado su clave, reinicie el procedimiento de conexión (véase [Autenticación]({{ site.baseurl }}/es_ES/authentification.html)).
+- Si Daikin ha invalidado su clave, reinicie el procedimiento de conexión (véase [Modos de conexión]({{ site.baseurl }}/es_ES/authentification.html)).
 - Compruebe que el puerto de autenticación (predeterminado: 8765) no está bloqueado.
 
 ## Mis comandos no reaccionan
@@ -64,9 +64,9 @@ Tras la corrección, reinicie el servicio del plugin.
 1. ¿Está **activado** el equipo en Jeedom?
 2. ¿Hay un **código de error** mostrado en el equipo? (pestaña Equipo)
 3. ¿Sigue **iniciado** el servicio del plugin?
-4. ¿Está **agotada** la cuota diaria? (véase [Límites y buenas prácticas]({{ site.baseurl }}/es_ES/quota-api.html))
+4. En la nube, ¿está **agotada** la cuota diaria? (véase [Límites y buenas prácticas]({{ site.baseurl }}/es_ES/quota-api.html))
 
-Pruebe a enviar el mismo comando desde la aplicación Daikin Onecta en su teléfono. Si tampoco funciona, el problema proviene del dispositivo o de la nube Daikin, no de Jeedom.
+En la nube, pruebe a enviar el mismo comando desde la aplicación Daikin Onecta en su teléfono. Si tampoco funciona, el problema proviene del dispositivo o de la nube Daikin, no de Jeedom.
 
 ## Pocos comandos en mi dispositivo
 
@@ -82,7 +82,7 @@ Si su modelo es muy reciente, repórtelo en el [foro Jeedom](https://community.j
 
 Si el plugin muestra errores de conexión a la nube Daikin (timeouts, bloqueos):
 
-1. Abra **Plugins → Daikin ONECTA → Configuración → Configuración avanzada**.
+1. Abra **Plugins → Daikin Unified → Configuración → Configuración avanzada**.
 2. Cambie el **Transporte HTTP** de «Node.js» a «curl».
 3. Guarde y reinicie el servicio.
 

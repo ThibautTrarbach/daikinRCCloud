@@ -1,11 +1,39 @@
 ---
 layout: default
-title: Changelog Daikin ONECTA (Beta)
+title: Changelog Daikin Unified (Beta)
 ---
 
-# Changelog Daikin ONECTA
+# Changelog Daikin Unified
 
 Tutte le modifiche notevoli di questo plugin saranno documentate su questa pagina.
+
+## [2.0.0] - 2026-12-02
+
+> Il plugin diventa **Daikin Unified**: un unico plugin per controllare i dispositivi Daikin in cloud, in locale (LAN) o in entrambi i modi. L'identificativo tecnico (`daikinRCCloud`) non cambia: dispositivi, comandi, impostazioni e log vengono mantenuti, nessuna azione richiesta.
+
+### Modificato — Plugin
+- Nome visualizzato **Daikin Unified** (invece di **Daikin ONECTA**) nei menu Jeedom, nel pannello mobile e nel post community precompilato
+- Descrizione del plugin: cloud Onecta e/o controllo locale LAN
+
+### Modificato — Documentazione
+- Documentazione riorganizzata attorno alle tre modalità di connessione (cloud, locale, ibrida) invece del solo cloud Onecta
+- La pagina **Autenticazione** diventa **Modalità di connessione**: confronto delle modalità, configurazione della modalità Solo locale e della modalità ibrida
+- **Limiti e buone pratiche**: confronto quota cloud / polling locale
+
+## [1.2.0] - 2026-12-02
+
+> Daemon **2.3.0** richiesto per il rilevamento automatico e le nuove funzioni LAN (un daemon 2.2.0 si avvia comunque, senza queste funzioni)
+
+### Aggiunto — Plugin
+- Opzione **Rilevamento automatico** (`daikin_local_discovery`, disattivata per impostazione predefinita) nella sezione **Controllo locale (LAN)**: il daemon cerca i moduli tramite broadcast UDP. In modalità **Solo locale** l'elenco IP diventa facoltativo: il daemon si avvia senza IP se il rilevamento è attivo
+- Nuove funzioni LAN del daemon 2.3.0, create dal rilevamento automatico dei comandi (nulla da configurare): modalità Powerful / Econo / Streamer, limitazione di potenza (off / auto / fissa 40–100 %), consumo riscaldamento / raffreddamento per giorno / settimana / mese
+
+### Modificato — Plugin
+- Gateway compatibili LAN allineati al daemon 2.3.0: da `BRP069A41` a `A44`, `BRP069B41` / `B42` / `B45`, nomi di famiglia Onecta `BRP069A4x` / `BRP069B4x` e `BRP084A42` (suffisso di revisione `-1` ignorato). La modalità ibrida funziona con i nomi di famiglia inviati da Onecta, senza override IP manuale, e il campo **IP locale (override)** viene mostrato per questi modelli
+- Un dispositivo **Solo locale** appare con il modello `BRP069B4x` (invece di `BRP069A42`). Le sue info `_isInWarningState` / `_isInCautionState` (sempre `off`) non vengono più pubblicate: il plugin non le elimina, puoi eliminarle a mano
+
+### Modificato — Documentazione
+- Tabella dei gateway compatibili LAN, rilevamento automatico e relativi limiti di rete, funzioni disponibili in LAN
 
 ## [1.1.0] - 2026-11-29
 

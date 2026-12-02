@@ -243,7 +243,7 @@
                                     </div>
                                     <div class="form-group" id="daikin_localIpOverride_group" style="display:none;">
                                         <label class="col-sm-6 control-label">{{IP locale (override)}}
-                                            <sup><i class="fas fa-question-circle tooltips" title="{{Force l'IP LAN pour le contrôle local (BRP069A42 / A43 / B41 uniquement). Laisser vide pour l'IP cloud auto.}}"></i></sup>
+                                            <sup><i class="fas fa-question-circle tooltips" title="{{Force l'IP LAN pour le contrôle local (modules BRP069A4x / B4x, BRP084A42 uniquement). Laisser vide pour l'IP trouvée automatiquement (découverte ou cloud).}}"></i></sup>
                                         </label>
                                         <div class="col-sm-6">
                                             <input type="text" class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="localIpOverride" placeholder="192.168.x.x" />

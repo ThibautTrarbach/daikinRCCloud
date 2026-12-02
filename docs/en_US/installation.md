@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Installation - Daikin ONECTA
+title: Installation - Daikin Unified
 ---
 
 # Installation
@@ -9,17 +9,16 @@ This guide walks you through installing the plugin and making your Daikin device
 
 ## Before you start
 
-Make sure you have:
+Make sure you have Jeedom **4.4** or newer, and that you know how you will reach your devices (see [Connection modes]({{ site.baseurl }}/en_US/authentification.html)):
 
-- Jeedom **4.4** or newer
-- Cloud Daikin access: **Developer Portal** (Client ID / Client Secret) or **Mobile App** (Onecta email / password + Client ID / Client Secret) — see [Authentication]({{ site.baseurl }}/en_US/authentification.html)
-- Or, without cloud: **Online Controller** modules (`BRP069A42` / `A43` / `B41`) reachable on the LAN, for **Local only (LAN)** mode
-- In cloud mode: your Daikin devices already configured and visible in the Onecta app
+- **Local:** LAN-compatible **Online Controller** modules (`BRP069A4x` / `B4x`, `BRP084A42`) reachable on the same network as Jeedom
+- **Cloud:** **Developer Portal** access (Client ID / Client Secret) or **Mobile App** access (Onecta email / password + Client ID / Client Secret), and your devices visible in the Onecta app
+- **Hybrid:** both
 
 ## Step 1: Install the plugin
 
 1. Open **Plugins → Plugin management** in Jeedom.
-2. Search for **Daikin ONECTA**.
+2. Search for **Daikin Unified**.
 3. Click **Install**, then **Activate**.
 
 ## Step 2: Install the mqtt2 plugin
@@ -34,29 +33,32 @@ The **mqtt2** plugin is **mandatory**. It acts as an internal relay between the 
 
 The plugin needs additional components to work. Jeedom installs them automatically:
 
-1. Go to the **Daikin ONECTA** plugin page.
+1. Go to the **Daikin Unified** plugin page.
 2. Click **Reinstall dependencies** (or use the dedicated button in plugin management).
 3. Wait for the installation to finish (this may take a few minutes).
 
 > **Note:** after each plugin update, rerun dependency installation if Jeedom asks you to.
 
-## Step 4: Configure the Daikin connection
+## Step 4: Choose the connection mode
 
-1. Open **Plugins → Daikin ONECTA → Configuration**.
-2. Choose the authentication mode: **Developer Portal (OAuth)**, **Mobile App** or **Local only (LAN)**.
-3. Enter the corresponding credentials: Client ID / Client Secret in Developer Portal mode; Onecta email / password **and** Client ID / Client Secret in Mobile App mode; in Local only mode, the module IPs in the **Local control (LAN)** section (no OAuth procedure).
+1. Open **Plugins → Daikin Unified → Configuration**.
+2. Choose the **Authentication mode**:
+   - **Local only (LAN)**: enter the module IPs in the **Local control (LAN)** section, or enable **Automatic discovery**. No account, no OAuth procedure.
+   - **Developer Portal (OAuth)**: enter the Client ID / Client Secret.
+   - **Mobile App**: enter the Onecta email / password **and** the Client ID / Client Secret.
+3. For **hybrid** mode, choose a cloud mode and check **Enable local control** in the **Local control (LAN)** section.
 4. Click **Save**.
-5. Start the plugin service, then follow the OAuth procedure in [Authentication]({{ site.baseurl }}/en_US/authentification.html). It is required in Developer Portal **and** Mobile App modes, not in Local only mode.
+5. In cloud mode (Developer Portal or Mobile App), start the plugin service then follow the OAuth procedure in [Connection modes]({{ site.baseurl }}/en_US/authentification.html).
 
 ## Step 5: Start the plugin service
 
 1. Go to **Tools → Health** (or the plugin page).
-2. Start the Daikin ONECTA plugin **daemon**.
+2. Start the Daikin Unified plugin **daemon**.
 3. Check that the status shows **Running**.
 
 ## Step 6: Check your devices
 
-1. Return to **Plugins → Daikin ONECTA**.
+1. Return to **Plugins → Daikin Unified**.
 2. Your Daikin devices should appear under **My devices**.
 
 If no device appears, see the [Troubleshooting]({{ site.baseurl }}/en_US/depannage.html) page.

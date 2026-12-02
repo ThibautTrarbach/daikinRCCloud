@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Konfiguration - Daikin ONECTA
+title: Konfiguration - Daikin Unified
 ---
 
 # Konfiguration
 
-Die Konfigurationsseite befindet sich unter **Plugins → Daikin ONECTA → Konfiguration**.
+Die Konfigurationsseite befindet sich unter **Plugins → Daikin Unified → Konfiguration**.
 
 Die meisten Benutzer müssen nur den Abschnitt **Daikin-Verbindung** ändern (und **Lokale Steuerung (LAN)**, wenn sie ein Online-Controller-Modul besitzen). Weitere Einstellungen sind über das Kontrollkästchen **Erweiterte Konfiguration** verfügbar.
 
@@ -13,7 +13,7 @@ Die meisten Benutzer müssen nur den Abschnitt **Daikin-Verbindung** ändern (un
 
 ## Daikin-Verbindung
 
-Dies ist der wichtigste Abschnitt. Er verknüpft Jeedom mit Ihrem Daikin-Konto.
+Dies ist der wichtigste Abschnitt: Er legt fest, wie Jeedom Ihre Geräte erreicht (Cloud, lokal oder beides).
 
 ### Authentifizierungsmodus
 
@@ -25,21 +25,19 @@ Drei Modi sind verfügbar:
 | **Mobile App** | Onecta-Kontozugangsdaten (Mobile App) **+ Developer-Portal-Konfiguration (OAuth)** | 3000 Anfragen/Tag |
 | **Nur lokal (LAN)** | Kein Onecta-Konto: Online-Controller-Module über lokales HTTP | Keines (keine Cloud) |
 
-Details zu jedem Modus finden Sie auf der Seite [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html).
-
-Details zu jedem Modus finden Sie auf der Seite [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html).
+Den **Hybrid-Modus** erhalten Sie, indem Sie einen Cloud-Modus wählen und anschließend unten die **Lokale Steuerung (LAN)** aktivieren. Zur Auswahl siehe [Verbindungsmodi]({{ site.baseurl }}/de_DE/authentification.html).
 
 ### Zugangsdaten
 
 Je nach gewähltem Modus:
 
 - **Developer Portal:** Geben Sie die **Client ID** und das **Client Secret** Ihrer Daikin-Developer-Anwendung ein.
-- **Mobile App:** Geben Sie Ihre **Onecta-E-Mail** und Ihr **Onecta-Passwort** ein, **danach** die **Client ID** und das **Client Secret** im darunter angezeigten Block **Developer Portal (OAuth)**. Dieser Modus stützt sich ebenfalls auf das OAuth des Developer Portals: Das Autorisierungsverfahren ist dasselbe wie im Developer-Portal-Modus (siehe [Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html)).
-- **Nur lokal (LAN):** keine Zugangsdaten; tragen Sie die IPs Ihrer Module im Abschnitt **Lokale Steuerung (LAN)** weiter unten ein.
+- **Mobile App:** Geben Sie Ihre **Onecta-E-Mail** und Ihr **Onecta-Passwort** ein, **danach** die **Client ID** und das **Client Secret** im darunter angezeigten Block **Developer Portal (OAuth)**. Dieser Modus stützt sich ebenfalls auf das OAuth des Developer Portals: Das Autorisierungsverfahren ist dasselbe wie im Developer-Portal-Modus (siehe [Verbindungsmodi]({{ site.baseurl }}/de_DE/authentification.html)).
+- **Nur lokal (LAN):** keine Zugangsdaten; tragen Sie die IPs Ihrer Module ein oder aktivieren Sie die **Automatische Erkennung** im Abschnitt **Lokale Steuerung (LAN)** weiter unten ein.
 
 ### Tägliches API-Kontingent
 
-Dieses Feld zeigt die maximale Anzahl der pro Tag erlaubten Cloud-Anfragen gemäß Ihrem Verbindungsmodus an. Es wird automatisch berechnet und kann nicht bearbeitet werden.
+Dieses Feld zeigt die maximale Anzahl der pro Tag erlaubten Cloud-Anfragen gemäß Ihrem Verbindungsmodus an (im Modus „Nur lokal“ gegenstandslos). Es wird automatisch berechnet und kann nicht bearbeitet werden.
 
 Um zu verstehen, was dies in der Praxis bedeutet, siehe [Limits und Best Practices]({{ site.baseurl }}/de_DE/quota-api.html).
 
@@ -58,12 +56,45 @@ Dieser Abschnitt ist immer sichtbar, ohne **Erweiterte Konfiguration** anzukreuz
 
 | Einstellung | Beschreibung |
 |-------------|--------------|
-| **Lokale Steuerung aktivieren** | Bevorzugt lokales HTTP für Online-Controller-Module (`BRP069A42` / `A43` / `B41`), wenn sie erreichbar sind; andernfalls Onecta-Cloud |
-| **Lokale Module (IP)** | IPv4-Adressen der **nicht mit Onecta verbundenen** Module, getrennt durch Leerzeichen / Komma / Zeilenumbruch. Im Modus „Nur lokal“ **erforderlich**: ohne IP startet der Daemon nicht (Meldung auf der Daemon-Gesundheitsseite) |
+| **Lokale Steuerung aktivieren** | Bevorzugt lokales HTTP für **LAN-kompatible** Online-Controller-Module (siehe Tabelle unten), wenn sie erreichbar sind; andernfalls Onecta-Cloud |
+| **Lokale Module (IP)** | IPv4-Adressen der **nicht mit Onecta verbundenen** Module, getrennt durch Leerzeichen / Komma / Zeilenumbruch. Im Modus „Nur lokal“ **erforderlich**, außer wenn die **Automatische Erkennung** aktiviert ist: ohne IP und ohne Erkennung startet der Daemon nicht (Meldung auf der Daemon-Gesundheitsseite) |
+| **Automatische Erkennung** | Sucht Module per UDP-Broadcast (standardmäßig deaktiviert, Daemon ≥ 2.3.0). Siehe **Automatische Erkennung** unten |
 | **LAN-Timeout** | Lokaler HTTP-Timeout (Standard 5000 ms) |
 | **LAN-Polling-Intervall** | Periodische lokale HTTP-Aktualisierung (Standard 60 s, Bereich 5–300). Unabhängig vom Cloud-Polling und vom Onecta-Kontingent |
 
-Nur bei **LAN-kompatiblen** Geräten (`BRP069A42` / `A43` / `B41` oder Badge Lokal) erzwingt das Feld **Lokale IP (Override)** die LAN-Adresse. Bei anderen Modellen ist es ausgeblendet. Starten Sie den Daemon nach einer Änderung neu.
+Nur bei **LAN-kompatiblen** Geräten (siehe Tabelle unten, oder Badge Lokal) erzwingt das Feld **Lokale IP (Override)** die LAN-Adresse. Bei anderen Modellen ist es ausgeblendet. Starten Sie den Daemon nach einer Änderung neu.
+
+### LAN-kompatible Gateways
+
+Die lokale Steuerung funktioniert nur mit Gateways, die die klassische LAN-HTTP-API bereitstellen. Maßgeblich ist das unter **Geräteinformationen** angezeigte Modell (`modelInfo` von Onecta); ein Revisionssuffix (`BRP084A42-1`) wird ignoriert.
+
+| Gateway | LAN-kompatibel |
+|---------|----------------|
+| `BRP069A41`, `BRP069A42`, `BRP069A43`, `BRP069A44` | Ja |
+| `BRP069B41`, `BRP069B42`, `BRP069B45` | Ja |
+| `BRP069A4x`, `BRP069B4x` (von Onecta gemeldete Familiennamen) | Ja (Daemon ≥ 2.3.0) |
+| `BRP084A42` (Firmware < 2.8) | Ja |
+| `BRP084A42` mit Firmware ≥ 2.8 | Nein: JSON-API, nicht unterstützt |
+| `BRP069C*` (z. B. `BRP069C4x`) | Nein: nur Cloud |
+| `BRP069A61`, `BRP069A62`, `BRP069A78` | Nein: nur Cloud |
+| `BRP072C*` | Nein: HTTPS mit Schlüssel, nicht implementiert |
+
+Vor Daemon 2.3.0 funktionierte ein von Onecta unter einem Familiennamen (`BRP069A4x` / `BRP069B4x`) gemeldetes Gateway im Hybridmodus nur mit manuell eingetragener **Lokaler IP (Override)**.
+
+### Automatische Erkennung
+
+Option **Automatische Erkennung** (standardmäßig deaktiviert, Daemon ≥ 2.3.0): Der Daemon sendet einen UDP-Broadcast auf Port 30050 (Antworten auf Port 30000), beim Start und danach etwa alle 5 Minuten.
+
+- Im Modus **Nur lokal (LAN)**: Gefundene Module werden automatisch hinzugefügt und ihre IP-Änderungen verfolgt. Die Liste **Lokale Module (IP)** wird optional.
+- Im Hybridmodus (lokale Steuerung mit Onecta-Konto aktiviert): Die Erkennung ermittelt nur die IP der Cloud-Geräte anhand ihrer MAC-Adresse. Verwendete IP nach Priorität: **Lokale IP (Override)**, dann Erkennung, dann von Onecta gemeldete IP.
+
+Netzwerkgrenzen:
+
+- Jeedom und die Module müssen im **selben Netzwerk (selben VLAN)** sein: Der Broadcast überquert keine Router.
+- Jeedom unter **Docker**: Verwenden Sie `network_mode: host`. Im Bridge-Netzwerk erreicht der Broadcast das LAN nicht.
+- Der **UDP-Port 30000** muss auf dem Jeedom-Rechner frei sein.
+
+Findet die Erkennung ein Modul nicht, tragen Sie seine IP manuell ein.
 
 Geräte-Badge: **Cloud** / **Lokal** / **Beide** (gemäß `_device.accessMode`).
 
@@ -73,9 +104,9 @@ Geräte-Badge: **Cloud** / **Lokal** / **Beide** (gemäß `_device.accessMode`).
 
 Aktivieren Sie **Erweiterte Konfiguration**, um zusätzliche Einstellungen anzuzeigen. **Die meisten Benutzer können die Standardwerte beibehalten.**
 
-### Aktualisierungsfrequenz
+### Aktualisierungsfrequenz (Cloud)
 
-Diese Einstellungen legen fest, wie oft Jeedom die Daikin-Cloud nach dem Status Ihrer Geräte abfragt.
+Diese Einstellungen legen fest, wie oft Jeedom die Daikin-Cloud nach dem Status Ihrer Geräte abfragt. Im lokalen Betrieb gilt stattdessen das **LAN-Polling-Intervall** im Abschnitt **Lokale Steuerung (LAN)**.
 
 | Einstellung | Standard | Beschreibung |
 |---------|--------|-------------|
@@ -149,4 +180,4 @@ Führen Sie nach jeder Änderung die Abhängigkeitsinstallation erneut aus.
 
 ---
 
-[Vorherige: Installation]({{ site.baseurl }}/de_DE/installation.html) — [Weiter: Authentifizierung]({{ site.baseurl }}/de_DE/authentification.html)
+[Vorherige: Installation]({{ site.baseurl }}/de_DE/installation.html) — [Weiter: Verbindungsmodi]({{ site.baseurl }}/de_DE/authentification.html)

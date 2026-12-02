@@ -1,46 +1,54 @@
 ---
 layout: default
-title: Autenticación - Daikin ONECTA
+title: Modos de conexión - Daikin Unified
 ---
 
-# Autenticación
+# Modos de conexión
 
-Para controlar sus dispositivos Daikin desde Jeedom, elija un modo de conexión: nube Onecta, o **solo local** (LAN, sin cuenta Daikin).
+Daikin Unified puede llegar a sus dispositivos de dos formas, **nube** y **local**, y combinarlas. Elija el modo en **Plugins → Daikin Unified → Configuración**, campo **Modo de autenticación**, y active si es necesario el **Control local (LAN)**.
 
 ## ¿Qué modo elegir?
 
-**Developer Portal** es el modo de funcionamiento **oficial** propuesto por Daikin (API pública del portal de desarrolladores).
+| | Solo local | Nube — Developer Portal | Nube — Mobile App | Híbrido (nube + local) |
+|---|------------|-------------------------|-------------------|------------------------|
+| **Principio** | HTTP en su red, módulo Online Controller | API oficial de Daikin | API de la aplicación Onecta | Nube + LAN, el local tiene prioridad |
+| **Cuenta Daikin** | Ninguna | Client ID + Client Secret | Email + contraseña Onecta **y** Client ID + Client Secret | La del modo nube elegido |
+| **Internet requerido** | No | Sí | Sí | Sí (la LAN sigue funcionando sin él) |
+| **Cuota diaria** | Ninguna | 200 consultas | 3000 consultas | La del modo nube, menos solicitada |
+| **Actualizaciones** | Polling LAN (60 s por defecto) | Polling en la nube | Tiempo real (WebSocket) | Polling LAN + nube |
+| **Dispositivos** | Pasarelas compatibles con LAN | Todos los de la aplicación Onecta | Todos los de la aplicación Onecta | Todos; LAN para los compatibles |
+| **Estado** | Soportado | Oficial Daikin (recomendado en la nube) | No oficial — puede romperse en cualquier momento | Soportado |
 
-**Mobile App** **no está soportado oficialmente** por Daikin. Se basa en una API no pública dedicada a la aplicación móvil oficial: este modo puede **dejar de funcionar en cualquier momento** sin aviso.
+En resumen:
 
-| | Developer Portal (recomendado) | Mobile App | Solo local |
-|---|-------------------------------|------------|------------------|
-| **Estado** | Oficial Daikin | No oficial — puede romperse en cualquier momento | LAN HTTP (Online Controller) |
-| **Credenciales** | Client ID + Client Secret | Email + contraseña Onecta **y** Client ID + Client Secret | Ninguna (IP de la LAN) |
-| **¿Misma cuenta que la app móvil?** | No (cuenta de desarrollador separada) | Sí (+ aplicación en el portal de desarrolladores) | No |
-| **Cuota diaria** | 200 consultas | 3000 consultas | Ninguna |
-| **Actualizaciones en tiempo real** | No | Sí | Polling LAN |
-| **Configuración** | Procedimiento OAuth | Procedimiento OAuth + 2 campos | Lista de IP |
+- **¿Todos sus dispositivos tienen una pasarela compatible con LAN?** El modo **Solo local** basta: sin cuenta, sin cuota, sin depender de Internet.
+- **¿Algunos dispositivos solo son accesibles por la nube** (pasarelas `BRP069C*`, `BRP069A6x`…)? Elija un modo nube. **Developer Portal** es el modo oficial de Daikin; **Mobile App** se basa en una API no pública que puede dejar de funcionar sin aviso.
+- **¿Quiere lo mejor de ambos?** Elija un modo nube y active el **control local**: es el modo **híbrido**.
 
 > **Importante:** el modo **Mobile App** también se apoya en el OAuth del portal de desarrolladores. Debe **realizar el procedimiento Developer Portal** (creación de la aplicación, Client ID / Secret, Redirect URI y autorización) **además** de introducir el email y la contraseña Onecta.
 
-### Modo Solo local (LAN)
+---
 
-1. Seleccione **Solo local (LAN)**.
-2. Introduzca las **IPv4** de los módulos Online Controller (`BRP069A42` / `A43` / `B41`).
-3. Guarde y reinicie el daemon.
+## Modo Solo local (LAN)
 
-No se requiere ninguna cuenta Onecta: el cliente cloud no se inicia.
+El plugin controla los módulos **Online Controller** compatibles con LAN directamente en su red. No se requiere ninguna cuenta Daikin: el cliente cloud no se inicia.
+
+1. Abra **Plugins → Daikin Unified → Configuración**.
+2. Seleccione **Solo local (LAN)**.
+3. En la sección **Control local (LAN)**, introduzca las **IPv4** de sus módulos (`BRP069A4x` / `B4x`, `BRP084A42`), o active el **Descubrimiento automático**.
+4. Guarde e inicie (o reinicie) el daemon.
+
+Los dispositivos aparecen con la insignia **Local**. Consulte [Configuración]({{ site.baseurl }}/es_ES/configuration.html) para la lista de pasarelas compatibles y los límites de red del descubrimiento.
 
 ---
 
 ## Modo Developer Portal
 
-Este modo utiliza una aplicación creada en el [portal de desarrolladores Daikin](https://developer.cloud.daikineurope.com/). Es el funcionamiento **oficial** de Daikin. Cuota: 200 consultas/día. Se requiere el procedimiento OAuth para la primera conexión.
+Modo **nube oficial** de Daikin. Este modo utiliza una aplicación creada en el [portal de desarrolladores Daikin](https://developer.cloud.daikineurope.com/). Es el funcionamiento **oficial** de Daikin. Cuota: 200 consultas/día. Se requiere el procedimiento OAuth para la primera conexión.
 
 ### Configuración inicial
 
-1. Abra **Plugins → Daikin ONECTA → Configuración**.
+1. Abra **Plugins → Daikin Unified → Configuración**.
 2. Seleccione **Developer Portal (OAuth)**.
 3. Introduzca el **Client ID** y el **Client Secret** de su aplicación.
 4. Haga clic en **Guardar**.
@@ -112,7 +120,7 @@ Este modo utiliza la misma cuenta que la aplicación **Daikin Onecta** o **Daiki
 
 ### Configuración
 
-1. Abra **Plugins → Daikin ONECTA → Configuración**.
+1. Abra **Plugins → Daikin Unified → Configuración**.
 2. Seleccione **Mobile App**.
 3. Introduzca su **email Onecta**.
 4. Introduzca su **contraseña Onecta**.
@@ -133,6 +141,18 @@ Este modo utiliza la misma cuenta que la aplicación **Daikin Onecta** o **Daiki
 - Si ha cambiado su contraseña Onecta, actualícela en la configuración del plugin.
 - Compruebe que el **Client ID** / **Client Secret** están introducidos y que la autorización OAuth se ha realizado (consulte «En caso de problema» del [modo Developer Portal](#modo-developer-portal)).
 - Reinicie el servicio del plugin tras cualquier modificación.
+
+## Modo híbrido (nube + local)
+
+El modo híbrido combina un modo nube (Developer Portal o Mobile App) y el control local:
+
+1. Configure primero su modo nube (véase más arriba) y compruebe que sus dispositivos aparecen.
+2. En la sección **Control local (LAN)**, marque **Activar el control local**.
+3. Guarde y reinicie el daemon.
+
+Los dispositivos cuya pasarela es compatible con LAN pasan a la insignia **Ambos**: el daemon los controla en local en cuanto responden, y vuelve a la nube si no. Los demás siguen en **Cloud**. La IP local se encuentra automáticamente (IP comunicada por Onecta, o **Descubrimiento automático**); si es necesario, fuércela con el campo **IP local (override)** del equipo.
+
+La nube sigue siendo útil para las funciones que solo expone Daikin (programaciones Onecta, actualizaciones de firmware…) y para los dispositivos no compatibles con LAN.
 
 ---
 

@@ -1,21 +1,33 @@
 ---
 layout: default
-title: Daikin ONECTA Documentation
+title: Daikin Unified Documentation
 ---
 
-# Daikin ONECTA Documentation
+# Daikin Unified Documentation
 
-The **Daikin ONECTA** plugin lets you control and monitor your ONECTA-compatible Daikin equipment directly from Jeedom: air conditioners, Altherma heat pumps, and other devices connected via the Daikin cloud. Local **Online Controller** modules (BRP069A42/A43/B41) can also be controlled over the LAN (preferred) through the daemon.
+**Daikin Unified** controls and monitors your Daikin devices from Jeedom (air conditioners, Altherma heat pumps…), **however they are connected**: through the Daikin cloud (Onecta), directly on your local network (**Online Controller** modules), or both at once. In Jeedom, all your devices look the same and offer the same commands.
+
+> This plugin was previously named **Daikin ONECTA**. Only the name changes: your equipment, commands and settings are kept.
+
+## One integration, three ways to connect
+
+| Mode | How it works | Who it is for |
+|------|--------------|---------------|
+| **Cloud** | The plugin goes through the Daikin cloud, like the Onecta app (**Developer Portal** or **Mobile App** account) | All devices visible in the Onecta app |
+| **Local** | The plugin talks directly to the device's Wi-Fi module on your network, with no Internet and no Daikin account | Devices fitted with a LAN-compatible **Online Controller** module |
+| **Both (hybrid)** | Cloud + LAN: local is used as soon as it responds, the cloud takes over otherwise | Mixed installations, or to gain responsiveness and save cloud quota |
+
+Each device shows a **Cloud**, **Local** or **Both** badge so you know how it is controlled. To choose your mode, see [Connection modes]({{ site.baseurl }}/en_US/authentification.html).
 
 ## What is this plugin for?
 
-With this plugin, you can integrate your Daikin devices into your Jeedom installation like any other home automation equipment:
+With this plugin, you can integrate your Daikin devices into Jeedom like any other home automation equipment:
 
-- Display their status on your **dashboard**
+- Display their status on your **dashboard** (optional dedicated HVAC widget)
 - Control them via **scenarios** or **voice commands**
 - Automate heating, air conditioning, or ventilation based on your habits
 
-Your devices are **discovered automatically** once the plugin is properly configured. There is no “Add equipment” button: if your air conditioner appears in the Daikin Onecta app on your phone, it can appear in Jeedom.
+Your devices are **discovered automatically** once the plugin is configured: through your Daikin account in cloud mode, through their IP or network discovery in local mode. There is no “Add equipment” button.
 
 ## What you can do
 
@@ -29,15 +41,13 @@ Your devices are **discovered automatically** once the plugin is properly config
 | **Temperatures** | View indoor and outdoor temperature |
 | **Humidity** | View indoor humidity (model-dependent) |
 | **Consumption** | Track energy consumption in kWh (day, week, month) |
-| **Schedules** | Enable or disable schedules configured in Onecta |
+| **Schedules** | Enable or disable schedules configured in Onecta (cloud) |
 | **Holiday mode** | Enable away mode (model-dependent) |
-| **Update** | Start a firmware update if Daikin offers one |
+| **Update** | Start a firmware update if Daikin offers one (cloud) |
 
-> **Note:** the exact commands depend on your device model. Most recent Onecta models are supported automatically, even if they are not listed below.
+> **Note:** the exact commands depend on your model and connection mode. In local mode, a device only exposes what its module reports (see [Usage]({{ site.baseurl }}/en_US/utilisation.html)).
 
 ## Compatible equipment
-
-The plugin supports the following ranges in particular:
 
 | Range / type | Examples |
 |--------------|----------|
@@ -46,26 +56,30 @@ The plugin supports the following ranges in particular:
 | Dual-zone heat pump | Daikin Altherma (heating + hot water) |
 | Multi-zone air conditioning | Installations with multiple zones |
 
-If your model is not listed explicitly, the plugin attempts to support it automatically thanks to **automatic support for recent models** (option enabled by default in advanced configuration).
+- **In cloud mode:** any device visible in the Daikin Onecta app. Models not listed are supported thanks to **automatic support for recent models** (enabled by default).
+- **In local mode:** devices fitted with a LAN-compatible **Online Controller** gateway (`BRP069A4x`, `BRP069B4x`, `BRP084A42`…). The exact list is in [Configuration]({{ site.baseurl }}/en_US/configuration.html#lan-compatible-gateways).
 
 ## What you need
 
-| Prerequisite | Detail |
-|--------------|--------|
-| **Jeedom** | Version 4.4 or higher |
-| **mqtt2 plugin** | Required — installed and active on your Jeedom |
-| **Daikin account** | **Developer Portal** (app on [developer.cloud.daikineurope.com](https://developer.cloud.daikineurope.com/)) or **Mobile App** (Onecta account + Client ID / Client Secret); or, without cloud, **Online Controller** modules on the LAN (**Local only**) |
-| **Internet access** | Required to communicate with the Daikin cloud |
+| Prerequisite | Cloud | Local |
+|--------------|-------|-------|
+| **Jeedom** 4.4 or higher | Yes | Yes |
+| **mqtt2 plugin** installed and active | Yes | Yes |
+| **Daikin account** | **Developer Portal** or **Mobile App** | No |
+| **Internet access** | Yes | No (same local network as the devices) |
+| **LAN-compatible Online Controller module** | No | Yes |
+
+In hybrid mode, you need the prerequisites of both columns.
 
 ## Table of contents
 
 | Page | Description |
 |------|-------------|
 | [Installation]({{ site.baseurl }}/en_US/installation.html) | Install the plugin and make your devices appear |
-| [Configuration]({{ site.baseurl }}/en_US/configuration.html) | Plugin settings |
-| [Authentication]({{ site.baseurl }}/en_US/authentification.html) | Connect to your Daikin account |
+| [Configuration]({{ site.baseurl }}/en_US/configuration.html) | Plugin settings (cloud, local, advanced) |
+| [Connection modes]({{ site.baseurl }}/en_US/authentification.html) | Choose and set up cloud, local or hybrid |
 | [Usage]({{ site.baseurl }}/en_US/utilisation.html) | Control your devices day to day |
-| [Limits and best practices]({{ site.baseurl }}/en_US/quota-api.html) | Understand Daikin cloud limits |
+| [Limits and best practices]({{ site.baseurl }}/en_US/quota-api.html) | Cloud quota, local polling, responsiveness |
 | [Troubleshooting]({{ site.baseurl }}/en_US/depannage.html) | Solve common problems |
 
 ## Useful links

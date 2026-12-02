@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Nature du projet
 
-Plugin **Jeedom** (PHP, id `daikinRCCloud`, nom affiché « Daikin ONECTA ») qui pilote des climatiseurs / PAC Daikin. Le plugin ne parle **pas** directement à Daikin : il orchestre un daemon Node.js externe, **daikintomqtt** (dépôt séparé `ThibautTrarbach/daikintomqtt`), et échange avec lui via le plugin Jeedom **mqtt2**.
+Plugin **Jeedom** (PHP, id `daikinRCCloud`, nom affiché « Daikin Unified », anciennement « Daikin ONECTA ») qui pilote des climatiseurs / PAC Daikin. Le plugin ne parle **pas** directement à Daikin : il orchestre un daemon Node.js externe, **daikintomqtt** (dépôt séparé `ThibautTrarbach/daikintomqtt`), et échange avec lui via le plugin Jeedom **mqtt2**.
 
 Il n'y a ni build ni linter dans ce dépôt. Des tests sans framework sont dans `tests/` : `tests/bootstrap.php` charge la classe du plugin avec des stubs du core Jeedom. Les lancer depuis la racine : `for f in tests/*_test.php; do wsl -d Ubuntu -- php "$f"; done`, `node tests/widget_state_test.js` et `bash tests/pre_install_clone_test.sh` (réseau). Le code s'exécute uniquement à l'intérieur d'une installation Jeedom (les `require_once __DIR__ . '/../../../../core/php/core.inc.php'` pointent vers le core Jeedom, absent ici). Vérification syntaxique possible localement : `php -l <fichier>`.
 
@@ -24,7 +24,7 @@ Il n'y a ni build ni linter dans ce dépôt. Des tests sans framework sont dans 
 
 ### Modes d'accès
 
-`daikin_authMode` : `developer_portal` (quota ~200 GET/jour), `mobile_app` (identifiants Onecta, WebSocket, quota ~3000), `local` (LAN uniquement, sans cloud). Le contrôle LAN (« Online Controller ») ne concerne que les passerelles `BRP069A42`, `BRP069A43`, `BRP069B41` (`isLanCompatibleGatewayModel`, à garder aligné avec le daemon et avec la copie JS dans `desktop/js/daikinRCCloud.js`). Les IP LAN viennent de `daikin_local_devices` (global) et de `localIpOverride` (par équipement, transmis en `overrides: {uuid: ip}`).
+`daikin_authMode` : `developer_portal` (quota ~200 GET/jour), `mobile_app` (identifiants Onecta, WebSocket, quota ~3000), `local` (LAN uniquement, sans cloud). Le contrôle LAN (« Online Controller ») ne concerne que les passerelles de `LAN_COMPATIBLE_GATEWAY_MODELS` (`BRP069A41`–`A44`, `BRP069A4X`, `BRP069B41`/`B42`/`B45`, `BRP069B4X`, `BRP084A42` ; suffixe de révision `-<chiffres>` ignoré) via `isLanCompatibleGatewayModel`, à garder aligné avec `LanCompatibility.ts` du daemon et avec la copie JS dans `desktop/js/daikinRCCloud.js` (vérifié par `tests/lan_test.php`). Les IP LAN viennent de `daikin_local_devices` (global), de la découverte UDP du daemon (`daikin_local_discovery`, daemon ≥ 2.3.0 ; en mode `local`, elle rend la liste d'IP facultative) et de `localIpOverride` (par équipement, transmis en `overrides: {uuid: ip}`). Priorité côté daemon : override, découverte, IP Onecta.
 
 ### Logique dupliquée à garder synchronisée
 

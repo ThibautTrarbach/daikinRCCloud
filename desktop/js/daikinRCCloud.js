@@ -92,7 +92,7 @@ function openUrlInNewTab(url) {
 }
 
 function buildDebugCommunityPostUrl(debugReport, gatewayModelResolved) {
-  const title = '[Daikin ONECTA] Endpoint Incomplet ou manquant — ' + gatewayModelResolved
+  const title = '[Daikin Unified] Endpoint Incomplet ou manquant — ' + gatewayModelResolved
   const body = 'Bonjour,\n\nVoici un rapport de debug emis par le plugin :\n\n```\n' + debugReport + '\n```'
   const params = new URLSearchParams({
     title: title,
@@ -227,9 +227,11 @@ function updateAccessModeBadge() {
   badge.replaceChildren(span)
 }
 
+// Copie de daikinRCCloud::LAN_COMPATIBLE_GATEWAY_MODELS (PHP) et de LanCompatibility.ts (daemon)
 function isLanCompatibleGatewayModel(raw) {
-  const model = String(raw || '').trim().toUpperCase().replace(/\s+/g, '')
-  return model === 'BRP069A42' || model === 'BRP069A43' || model === 'BRP069B41'
+  // « BRP084A42-1 » : suffixe de révision matérielle
+  const model = String(raw || '').trim().toUpperCase().replace(/\s+/g, '').replace(/-\d+$/, '')
+  return ['BRP069A41', 'BRP069A42', 'BRP069A43', 'BRP069A44', 'BRP069A4X', 'BRP069B41', 'BRP069B42', 'BRP069B45', 'BRP069B4X', 'BRP084A42'].includes(model)
 }
 
 function updateLocalIpOverrideVisibility() {

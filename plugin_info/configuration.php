@@ -60,7 +60,7 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
                     <small><i class="fas fa-info-circle"></i> {{Le mode Mobile App utilise vos identifiants Onecta (même compte que l'application mobile). Quota API : 3000 requêtes/jour. La configuration Developer Portal (Client ID / Secret et autorisation OAuth) est aussi requise.}}</small>
                 </div>
                 <div id="daikin-auth-quota-hint-local" class="alert alert-info" style="margin-bottom: 0; display:none;">
-                    <small><i class="fas fa-info-circle"></i> {{Mode local : aucun compte Onecta. Le daemon pilote uniquement les modules Online Controller via HTTP LAN (BRP069A42/A43/B41). Pas de quota cloud.}}</small>
+                    <small><i class="fas fa-info-circle"></i> {{Mode local : aucun compte Onecta. Le daemon pilote uniquement les modules Online Controller via HTTP LAN (BRP069A4x / B4x, BRP084A42). Pas de quota cloud.}}</small>
                 </div>
             </div>
         </div>
@@ -153,7 +153,7 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
         <legend><i class="fas fa-network-wired"></i> {{Contrôle local (LAN)}}</legend>
         <div class="form-group" id="daikin-local-enable">
             <label class="col-sm-3 control-label">{{Activer le contrôle local}}
-                <sup><i class="fas fa-question-circle tooltips" title="{{Priorise le HTTP local pour les modules Online Controller (BRP069A42/A43/B41) quand ils sont joignables, sinon cloud Onecta. Nécessite un redémarrage du daemon.}}"></i></sup>
+                <sup><i class="fas fa-question-circle tooltips" title="{{Priorise le HTTP local pour les modules Online Controller (BRP069A4x / B4x, BRP084A42) quand ils sont joignables, sinon cloud Onecta. Nécessite un redémarrage du daemon.}}"></i></sup>
             </label>
             <div class="col-sm-4">
                 <input type="checkbox" class="configKey" data-l1key="daikin_local_enabled" />
@@ -162,10 +162,18 @@ $displayDeamonVersion = config::byKey('deamonVersion', 'daikinRCCloud', '—');
         <div id="daikin-auth-local" style="display:none;">
             <div class="form-group">
                 <label class="col-sm-3 control-label">{{Modules locaux (IP)}}
-                    <sup><i class="fas fa-question-circle tooltips" title="{{Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local, optionnel avec le contrôle local activé.}}"></i></sup>
+                    <sup><i class="fas fa-question-circle tooltips" title="{{Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local sans découverte automatique, optionnel sinon.}}"></i></sup>
                 </label>
                 <div class="col-sm-6">
                     <textarea class="configKey form-control" data-l1key="daikin_local_devices" rows="3" placeholder="192.168.1.50"></textarea>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">{{Découverte automatique}}
+                    <sup><i class="fas fa-question-circle tooltips" title="{{Recherche les modules Online Controller du réseau par broadcast UDP, au démarrage puis périodiquement. En mode local, les modules trouvés sont ajoutés et la liste d'IP devient facultative ; sinon, seule l'IP des appareils cloud est retrouvée. Le broadcast ne traverse ni les VLAN ni un Docker en réseau bridge (port UDP 30000 libre requis). Nécessite un redémarrage du daemon et daikintomqtt 2.3.0.}}"></i></sup>
+                </label>
+                <div class="col-sm-4">
+                    <input type="checkbox" class="configKey" data-l1key="daikin_local_discovery" />
                 </div>
             </div>
             <div class="form-group">

@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Configurazione - Daikin ONECTA
+title: Configurazione - Daikin Unified
 ---
 
 # Configurazione
 
-La pagina di configurazione si trova in **Plugin → Daikin ONECTA → Configurazione**.
+La pagina di configurazione si trova in **Plugin → Daikin Unified → Configurazione**.
 
 La maggior parte degli utenti deve modificare solo la sezione **Connessione Daikin** (e **Controllo locale (LAN)** se possiede un modulo Online Controller). Le altre impostazioni sono disponibili tramite la casella **Configurazione avanzata**.
 
@@ -13,7 +13,7 @@ La maggior parte degli utenti deve modificare solo la sezione **Connessione Daik
 
 ## Connessione Daikin
 
-È la sezione più importante. Collega Jeedom al tuo account Daikin.
+È la sezione più importante: definisce come Jeedom raggiunge i tuoi dispositivi (cloud, locale o entrambi).
 
 ### Modalità di autenticazione
 
@@ -25,19 +25,19 @@ Sono disponibili tre modalità:
 | **Mobile App** | Credenziali account Onecta (app mobile) **+ configurazione Developer Portal (OAuth)** | 3000 richieste/giorno |
 | **Solo locale (LAN)** | Nessun account Onecta: moduli Online Controller via HTTP locale | Nessuna (niente cloud) |
 
-Consulta la pagina [Autenticazione]({{ site.baseurl }}/it_IT/authentification.html) per i dettagli su ciascuna modalità.
+La modalità **ibrida** si ottiene scegliendo una modalità cloud e attivando poi il **Controllo locale (LAN)** qui sotto. Consulta [Modalità di connessione]({{ site.baseurl }}/it_IT/authentification.html) per scegliere.
 
 ### Credenziali
 
 A seconda della modalità scelta:
 
 - **Developer Portal:** inserisci il **Client ID** e il **Client Secret** della tua applicazione Daikin Developer.
-- **Mobile App:** inserisci l'**email Onecta** e la **password Onecta**, **poi** il **Client ID** e il **Client Secret** nel blocco **Developer Portal (OAuth)** mostrato sotto. Questa modalità si basa anche sull'OAuth del portale sviluppatori: la procedura di autorizzazione è la stessa della modalità Developer Portal (vedi [Autenticazione]({{ site.baseurl }}/it_IT/authentification.html)).
-- **Solo locale (LAN):** nessuna credenziale; inserisci gli IP dei moduli nella sezione **Controllo locale (LAN)** qui sotto.
+- **Mobile App:** inserisci l'**email Onecta** e la **password Onecta**, **poi** il **Client ID** e il **Client Secret** nel blocco **Developer Portal (OAuth)** mostrato sotto. Questa modalità si basa anche sull'OAuth del portale sviluppatori: la procedura di autorizzazione è la stessa della modalità Developer Portal (vedi [Modalità di connessione]({{ site.baseurl }}/it_IT/authentification.html)).
+- **Solo locale (LAN):** nessuna credenziale; inserisci gli IP dei moduli o attiva il **Rilevamento automatico** nella sezione **Controllo locale (LAN)** qui sotto.
 
 ### Quota API giornaliera
 
-Questo campo mostra il numero massimo di richieste cloud consentite al giorno in base alla modalità di connessione. Viene calcolato automaticamente e non è modificabile.
+Questo campo mostra il numero massimo di richieste cloud consentite al giorno in base alla modalità di connessione (non applicabile in Solo locale). Viene calcolato automaticamente e non è modificabile.
 
 Per capire cosa significa nella pratica, consulta [Limiti e buone pratiche]({{ site.baseurl }}/it_IT/quota-api.html).
 
@@ -56,12 +56,45 @@ Questa sezione è sempre visibile, senza selezionare **Configurazione avanzata**
 
 | Impostazione | Descrizione |
 |--------------|-------------|
-| **Attiva il controllo locale** | Dà priorità all'HTTP locale per i moduli Online Controller (`BRP069A42` / `A43` / `B41`) se raggiungibili; altrimenti cloud Onecta |
-| **Moduli locali (IP)** | IPv4 dei moduli **non collegati a Onecta**, separati da spazio / virgola / a capo. **Obbligatorio** in modalità Solo locale: senza IP il daemon non si avvia (messaggio nella pagina Salute del daemon) |
+| **Attiva il controllo locale** | Dà priorità all'HTTP locale per i moduli Online Controller **compatibili LAN** (vedi la tabella sotto) se raggiungibili; altrimenti cloud Onecta |
+| **Moduli locali (IP)** | IPv4 dei moduli **non collegati a Onecta**, separati da spazio / virgola / a capo. In modalità Solo locale, **obbligatorio** salvo se il **Rilevamento automatico** è attivo: senza IP né rilevamento il daemon non si avvia (messaggio nella pagina Salute del daemon) |
+| **Rilevamento automatico** | Cerca i moduli tramite broadcast UDP (disattivato per impostazione predefinita, daemon ≥ 2.3.0). Vedi **Rilevamento automatico** sotto |
 | **Timeout LAN** | Timeout HTTP locale (predefinito 5000 ms) |
 | **Intervallo polling LAN** | Aggiornamento HTTP locale periodico (predefinito 60 s, intervallo 5–300). Indipendente dal polling cloud e dalla quota Onecta |
 
-Solo sui dispositivi **compatibili LAN** (`BRP069A42` / `A43` / `B41`, o badge Locale), il campo **IP locale (override)** forza l'indirizzo LAN. È nascosto per gli altri modelli. Riavvia il daemon dopo la modifica.
+Solo sui dispositivi **compatibili LAN** (vedi la tabella sotto, o badge Locale), il campo **IP locale (override)** forza l'indirizzo LAN. È nascosto per gli altri modelli. Riavvia il daemon dopo la modifica.
+
+### Gateway compatibili LAN
+
+Il controllo locale funziona solo con i gateway che espongono la classica API HTTP LAN. Il modello è quello mostrato in **Informazioni sul dispositivo** (`modelInfo` inviato da Onecta); un suffisso di revisione (`BRP084A42-1`) viene ignorato.
+
+| Gateway | Compatibile LAN |
+|---------|-----------------|
+| `BRP069A41`, `BRP069A42`, `BRP069A43`, `BRP069A44` | Sì |
+| `BRP069B41`, `BRP069B42`, `BRP069B45` | Sì |
+| `BRP069A4x`, `BRP069B4x` (nomi di famiglia inviati da Onecta) | Sì (daemon ≥ 2.3.0) |
+| `BRP084A42` (firmware < 2.8) | Sì |
+| `BRP084A42` con firmware ≥ 2.8 | No: API JSON, non supportata |
+| `BRP069C*` (es. `BRP069C4x`) | No: solo cloud |
+| `BRP069A61`, `BRP069A62`, `BRP069A78` | No: solo cloud |
+| `BRP072C*` | No: HTTPS con chiave, non implementato |
+
+Prima del daemon 2.3.0, un gateway inviato da Onecta con un nome di famiglia (`BRP069A4x` / `BRP069B4x`) funzionava in modalità ibrida solo con un **IP locale (override)** inserito a mano.
+
+### Rilevamento automatico
+
+Opzione **Rilevamento automatico** (disattivata per impostazione predefinita, daemon ≥ 2.3.0): il daemon invia un broadcast UDP sulla porta 30050 (risposte ricevute sulla porta 30000), all'avvio e poi circa ogni 5 minuti.
+
+- In modalità **Solo locale (LAN)**: i moduli trovati vengono aggiunti automaticamente e i loro cambi di IP vengono seguiti. L'elenco **Moduli locali (IP)** diventa facoltativo.
+- In modalità ibrida (controllo locale attivo con un account Onecta): il rilevamento cerca solo l'IP dei dispositivi cloud, tramite il loro indirizzo MAC. L'IP usato è, in ordine di priorità: **IP locale (override)**, poi rilevamento, poi l'IP inviato da Onecta.
+
+Limiti di rete:
+
+- Jeedom e i moduli devono essere sulla **stessa rete (stessa VLAN)**: il broadcast non attraversa i router.
+- Jeedom in **Docker**: usa `network_mode: host`. In rete bridge il broadcast non raggiunge la LAN.
+- La **porta UDP 30000** deve essere libera sulla macchina Jeedom.
+
+Se il rilevamento non trova un modulo, inseriscine l'IP a mano.
 
 Badge del dispositivo: **Cloud** / **Locale** / **Entrambi** (secondo `_device.accessMode`).
 
@@ -71,9 +104,9 @@ Badge del dispositivo: **Cloud** / **Locale** / **Entrambi** (secondo `_device.a
 
 Seleziona **Configurazione avanzata** per mostrare impostazioni aggiuntive. **La maggior parte degli utenti può lasciare i valori predefiniti.**
 
-### Frequenza di aggiornamento
+### Frequenza di aggiornamento (cloud)
 
-Queste impostazioni determinano la frequenza con cui Jeedom interroga il cloud Daikin per lo stato dei dispositivi.
+Queste impostazioni determinano la frequenza con cui Jeedom interroga il cloud Daikin per lo stato dei dispositivi. In locale si applica invece l'**Intervallo polling LAN** della sezione **Controllo locale (LAN)**.
 
 | Impostazione | Predefinito | Descrizione |
 |--------------|-------------|-------------|
@@ -147,4 +180,4 @@ Dopo ogni modifica, reinstalla le dipendenze.
 
 ---
 
-[Precedente: Installazione]({{ site.baseurl }}/it_IT/installation.html) — [Successivo: Autenticazione]({{ site.baseurl }}/it_IT/authentification.html)
+[Precedente: Installazione]({{ site.baseurl }}/it_IT/installation.html) — [Successivo: Modalità di connessione]({{ site.baseurl }}/it_IT/authentification.html)

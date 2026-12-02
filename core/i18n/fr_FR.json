@@ -10,7 +10,11 @@
     "Hors commandes, refresh post-action et redémarrage du daemon (+1 GET).": "Hors commandes, refresh post-action et redémarrage du daemon (+1 GET)."
   },
   "plugins/daikinRCCloud/plugin_info/configuration.php": {
-    "Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local, optionnel avec le contrôle local activé.": "Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local, optionnel avec le contrôle local activé.",
+    "Mode local : aucun compte Onecta. Le daemon pilote uniquement les modules Online Controller via HTTP LAN (BRP069A4x / B4x, BRP084A42). Pas de quota cloud.": "Mode local : aucun compte Onecta. Le daemon pilote uniquement les modules Online Controller via HTTP LAN (BRP069A4x / B4x, BRP084A42). Pas de quota cloud.",
+    "Priorise le HTTP local pour les modules Online Controller (BRP069A4x / B4x, BRP084A42) quand ils sont joignables, sinon cloud Onecta. Nécessite un redémarrage du daemon.": "Priorise le HTTP local pour les modules Online Controller (BRP069A4x / B4x, BRP084A42) quand ils sont joignables, sinon cloud Onecta. Nécessite un redémarrage du daemon.",
+    "Découverte automatique": "Découverte automatique",
+    "Recherche les modules Online Controller du réseau par broadcast UDP, au démarrage puis périodiquement. En mode local, les modules trouvés sont ajoutés et la liste d'IP devient facultative ; sinon, seule l'IP des appareils cloud est retrouvée. Le broadcast ne traverse ni les VLAN ni un Docker en réseau bridge (port UDP 30000 libre requis). Nécessite un redémarrage du daemon et daikintomqtt 2.3.0.": "Recherche les modules Online Controller du réseau par broadcast UDP, au démarrage puis périodiquement. En mode local, les modules trouvés sont ajoutés et la liste d'IP devient facultative ; sinon, seule l'IP des appareils cloud est retrouvée. Le broadcast ne traverse ni les VLAN ni un Docker en réseau bridge (port UDP 30000 libre requis). Nécessite un redémarrage du daemon et daikintomqtt 2.3.0.",
+    "Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local sans découverte automatique, optionnel sinon.": "Adresses IPv4 des modules Online Controller, séparées par espace, virgule ou retour ligne. Obligatoire en mode local sans découverte automatique, optionnel sinon.",
     "401 - Accès non autorisé": "401 - Accès non autorisé",
     "Informations globales": "Informations globales",
     "Version du plugin": "Version du plugin",
@@ -198,6 +202,7 @@
     "En mode Mobile App, le daemon s'appuie aussi sur l'OAuth Developer Portal : renseignez le Client ID et le Client Secret ci-dessous, puis suivez la procédure d'autorisation (voir le tutoriel).": "En mode Mobile App, le daemon s'appuie aussi sur l'OAuth Developer Portal : renseignez le Client ID et le Client Secret ci-dessous, puis suivez la procédure d'autorisation (voir le tutoriel)."
   },
   "plugins/daikinRCCloud/desktop/php/daikinRCCloud.php": {
+    "Force l'IP LAN pour le contrôle local (modules BRP069A4x / B4x, BRP084A42 uniquement). Laisser vide pour l'IP trouvée automatiquement (découverte ou cloud).": "Force l'IP LAN pour le contrôle local (modules BRP069A4x / B4x, BRP084A42 uniquement). Laisser vide pour l'IP trouvée automatiquement (découverte ou cloud).",
     "401 - Accès non autorisé": "401 - Accès non autorisé",
     "Gestion": "Gestion",
     "Configuration": "Configuration",
@@ -288,7 +293,7 @@
     "Aucune méthode correspondante à": "Aucune méthode correspondante à"
   },
   "plugins/daikinRCCloud/core/class/daikinRCCloud.class.php": {
-    "Mode local : renseignez au moins une adresse IP de module": "Mode local : renseignez au moins une adresse IP de module",
+    "Mode local : renseignez au moins une adresse IP de module ou activez la découverte automatique": "Mode local : renseignez au moins une adresse IP de module ou activez la découverte automatique",
     "Veuillez vérifier la configuration": "Veuillez vérifier la configuration",
     "Le plugin mqtt2 n'est pas installé": "Le plugin mqtt2 n'est pas installé",
     "Le démon mqtt2 n'est pas demarré": "Le démon mqtt2 n'est pas démarré",
@@ -325,6 +330,6 @@
     "Migration daemon V1 → V2 : branche mise à jour vers release-beta": "Migration daemon V1 → V2 : branche mise à jour vers release-beta"
   },
   "info.json": {
-    "Plugin pour gérer les appareils Daikin via le cloud ONECTA": "Plugin pour gérer les appareils Daikin via le cloud ONECTA"
+    "Plugin pour piloter les appareils Daikin en cloud (Onecta), en local (LAN) ou les deux": "Plugin pour piloter les appareils Daikin en cloud (Onecta), en local (LAN) ou les deux"
   }
 }

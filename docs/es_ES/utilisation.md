@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Uso - Daikin ONECTA
+title: Uso - Daikin Unified
 ---
 
 # Uso
@@ -9,10 +9,10 @@ Esta página explica cómo utilizar sus dispositivos Daikin a diario en Jeedom: 
 
 ## Encontrar sus equipos
 
-1. Abra **Plugins → Daikin ONECTA**.
+1. Abra **Plugins → Daikin Unified**.
 2. Sus dispositivos aparecen en **Mis equipos**, en forma de tarjetas.
 
-Se añaden **automáticamente** durante la primera sincronización (nube Onecta). Los módulos **solo locales** (Online Controller) se añaden mediante las IP introducidas en la configuración del plugin.
+Se añaden **automáticamente**: desde su cuenta Daikin en la nube, o desde las IP (o el descubrimiento automático) en local.
 
 Cada tarjeta muestra una insignia:
 
@@ -32,7 +32,7 @@ Siempre verá un equipo llamado **Daikin - Daikin2MQTT Bridge**. Es normal: se t
 | Supervisión | Rate Limit, Modules List, WebSocket Connected |
 | Acciones globales | Refresh All Devices |
 
-Sus **verdaderos dispositivos Daikin** (climatizador, bomba de calor, etc.) aparecen por separado como **Daikin - {nombre}**, tal como se define en la aplicación Onecta.
+Sus **verdaderos dispositivos Daikin** (climatizador, bomba de calor, etc.) aparecen por separado como **Daikin - {nombre}**, tal como se define en la aplicación Onecta (o según el módulo en local).
 
 ### Personalizar un equipo
 
@@ -118,6 +118,24 @@ Los contadores se actualizan automáticamente cada día (hacia las 23h58 por def
 | Activar / desactivar una programación Onecta | **Schedule** (según modelo) |
 | Activar el modo vacaciones | **Preset Away** (según modelo) |
 | Lanzar una actualización de firmware | **Firmware Update** (si Daikin la propone) |
+
+---
+
+## Funciones disponibles en LAN
+
+Con el control local (gateway compatible, daemon ≥ 2.3.0), los siguientes comandos también se pueden controlar por LAN, con los mismos nombres que en la nube. Un módulo **Solo local** solo expone lo que anuncia la unidad.
+
+| Función | Comandos | Límites en LAN |
+|---------|----------|----------------|
+| Modos **Powerful** / **Econo** / **Streamer** | `_powerfulMode`, `_econoMode`, `_streamerMode`, `_isPowerfulModeActive` | Según la unidad. Algunas Emura rechazan el modo especial en local: un dispositivo **Ambos** (nube + LAN) vuelve entonces a la nube |
+| **Limitación de potencia** | `_demandControlCurrentMode` (off / auto / fijo), `_demandControlFixed` (40 a 100 %, en pasos de 5) | El modo programado no se puede controlar por LAN |
+| **Consumo** de calefacción / refrigeración (día / semana / mes) | `_heatingConsumptionD/W/M`, `_coolingConsumptionD/W/M` | Actualizado cada 10 minutos aproximadamente. El reloj de los módulos nunca vinculados a la nube se ajusta automáticamente |
+
+Un módulo **Solo local** aparece con el modelo `BRP069B4x` (antes `BRP069A42`).
+
+### Comandos Warning State / Caution State de un módulo local
+
+En un módulo **Solo local**, las infos `_isInWarningState` y `_isInCautionState` siempre valían `off`: el daemon 2.3.0 ya no las publica. El plugin no elimina los comandos que el daemon deja de publicar: permanecen en el equipo con su último valor. Puede eliminarlos a mano en la pestaña **Comandos**; no se volverán a crear.
 
 ---
 
@@ -209,4 +227,4 @@ Los campos **Min**, **Max** y **Unidad** están atenuados: los proporciona el da
 
 ---
 
-[Anterior: Autenticación]({{ site.baseurl }}/es_ES/authentification.html) — [Siguiente: Límites y buenas prácticas]({{ site.baseurl }}/es_ES/quota-api.html)
+[Anterior: Modos de conexión]({{ site.baseurl }}/es_ES/authentification.html) — [Siguiente: Límites y buenas prácticas]({{ site.baseurl }}/es_ES/quota-api.html)
